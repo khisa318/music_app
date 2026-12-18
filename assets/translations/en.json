@@ -1,5 +1,10 @@
 {
   "home": "Home",
+  "good_morning": "Good morning",
+  "good_afternoon": "Good afternoon",
+  "good_evening": "Good evening",
+  "music": "Music",
+  "audiobooks": "Audiobooks",
   "search": "Search",
   "profile": "Profile",
   "library": "Library",

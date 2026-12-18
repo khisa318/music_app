@@ -1,6 +1,6 @@
 # MusiX Immersive UI Redesign Plan
 
-**Status:** Implementation started; Phase 0 complete  
+**Status:** Implementation in progress; Phase 3 complete
 **Source of truth:** This document. Read it in full at the start of every continuation session, then resume at the first unchecked phase.  
 **Created:** 2026-12-15  
 **User decision:** Change the whole app UI/theme to a Spotify-style **Immersive** look based on Revera. **Do not use or recreate Revera's Classic look.**
@@ -186,14 +186,14 @@ Desktop/tablet:
 
 ### Phase 3 — Immersive Home
 
-- [ ] Build `ImmersiveHomeScreen` using existing `HomeProvider`/`HomeViewModel` equivalent data flow.
-- [ ] Header: greeting from existing data with Home fallback, bell, profile disc.
-- [ ] Facet pills for All/Music/Podcasts/Audiobooks using existing localization and filters.
-- [ ] Shortcut grid: two columns on phones, more on large screens, 56px tiles, rounded artwork, accent text when playing.
-- [ ] First content section: hero carousel with large rounded cards, title/subtitle over scrim, next card peeking.
-- [ ] Remaining sections: square shelves; circular artwork for artists.
-- [ ] Preserve pull-to-refresh, pagination, long-press menus, prefetch, and playing-context highlighting.
-- [ ] Add skeleton/empty/error states in the same visual language.
+- [x] Build `ImmersiveHomeScreen` using existing `HomeScreenProvider`, `PersonalizedRecommendationProvider`, `TrendingProvider`, `PodcastProvider`, and existing queue/content-routing services.
+- [x] Header: time-based greeting with `home` fallback, bell/shortcut, profile disc, and scroll collapse.
+- [x] Facet pills for All/Music/Podcasts/Audiobooks using localized labels and existing content-type filters.
+- [x] Shortcut grid: two columns on phones, three/four on wider layouts, 56px rounded artwork, accent text when playing.
+- [x] First content section: hero carousel with large rounded cards, scrim title/subtitle, peeking next card, and page dots.
+- [x] Remaining sections: square shelves for content/songs and circular artwork for artists.
+- [x] Preserve pull-to-refresh, lazy shelf building/cached artwork, long-press song menus, and playing-context highlighting. Existing data source has no further pagination endpoint.
+- [x] Add skeleton/empty/error states in the same visual language.
 
 ### Phase 4 — Search and Library
 
@@ -275,13 +275,14 @@ Do not commit unless the user explicitly asks.
 
 - Planning: complete
 - Implementation: in progress
-- Current phase: Phase 2 complete; next is Phase 3 — Immersive Home
+- Current phase: Phase 3 complete; next is Phase 4 — Search and Library
 - Blockers: no Android device/emulator for mobile baseline visual capture
-- Last verified: baseline repo was clean at `d35b802`; remote Revera reference pinned at `a440e9d`.
+- Last verified: baseline repo was clean at `d35b802`; Immersive foundation committed/pushed as `cbdc3b5`; remote Revera reference pinned at `a440e9d`.
 - Baseline checks: `flutter analyze` clean (108.5s). `flutter test` reached `+236` tests and `(tearDownAll)` but did not exit within 10 minutes; treat this as a pre-existing baseline issue unless a code change introduces it.
 - Phase 0 verification: `dart format` clean; `flutter analyze` clean (24.5s).
 - Phase 1 verification: `dart format` clean; `flutter analyze` clean (84.9s); theme/palette tests `+19` passed. Google Fonts test fallback logs font load errors because runtime fetching is disabled, but tests pass.
 - Phase 2 verification: `dart format` clean; `flutter analyze` clean (21.9s); theme/palette/component tests `+23` passed.
+- Phase 3 verification: `dart format` clean for changed files; `flutter analyze` clean (18.6s); theme/palette/component/home tests `+28` passed. Google Fonts fallback logs remain non-fatal.
 
 ## Decision log
 
@@ -292,6 +293,7 @@ Do not commit unless the user explicitly asks.
 | 2026-12-15 | Build beside legacy UI, switch at the end | Avoid leaving the app broken across long sessions |
 | 2026-12-15 | Mobile tabs become Home/Library/Search | Matches Revera Immersive; profile/podcasts are relocated, not removed |
 | 2026-12-15 | Adapt design only; do not copy GPL source or assets | Licence safety |
+| 2026-12-18 | Add new Immersive Home labels to the English catalog and rely on `fallbackLocale: en` | Keeps strings localized without rewriting every locale |
 
 ## Change log
 
@@ -302,3 +304,4 @@ Do not commit unless the user explicitly asks.
 | 2026-12-15 | Phase 0: recorded Flutter 3.47.7, confirmed no Android emulator, added isolated Immersive tokens | `lib/core/immersive/immersive_tokens.dart`, `docs/immersive-ui-redesign.md` |
 | 2026-12-18 | Phase 1: Immersive theme/tokens, rose default accent, artwork-accent provider support, Inter typography, and tests | `lib/core/constants/app_colors.dart`, `lib/core/immersive/immersive_palette.dart`, `lib/core/providers/settings_provider.dart`, `lib/core/theme/app_theme.dart`, `test/app_theme_test.dart`, `test/immersive_palette_test.dart`, `docs/immersive-ui-redesign.md` |
 | 2026-12-18 | Phase 2: reusable Immersive glass, top bar, Home/Library/Search tab bar, mini-player host, bottom chrome/clearance, and widget tests | `lib/core/immersive/immersive_glass.dart`, `lib/core/immersive/immersive_components.dart`, `lib/core/immersive/immersive_mini_player.dart`, `test/immersive_components_test.dart`, `docs/immersive-ui-redesign.md` |
+| 2026-12-18 | Phase 3: Immersive Home screen with greeting header, facet pills, shortcut grid, hero carousel, square/circular shelves, podcast/audiobook facets, and state views | `assets/translations/en.json`, `lib/features/home/presentation/screens/immersive_home_screen.dart`, `lib/features/home/presentation/widgets/immersive_home_widgets.dart`, `test/immersive_home_widgets_test.dart`, `docs/immersive-ui-redesign.md` |
