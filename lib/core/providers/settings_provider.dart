@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_locales.dart';
+import '../immersive/immersive_palette.dart';
 import '../services/push_notification_service.dart';
 import '../services/settings_storage_service.dart';
 import '../../features/search/data/search_screen_services.dart';
@@ -19,6 +20,7 @@ class SettingsProvider with ChangeNotifier {
   static const String _notificationsKey = 'notifications';
   static const String _languageKey = 'language';
   static const String _accentColorKey = 'accentColor';
+  static const String _artworkAccentEnabledKey = 'artworkAccentEnabled';
   static const String _lyricsProviderKey = 'lyricsProvider';
   static const String _geminiApiKey = 'geminiApiKey';
   static const String _openAiApiKey = 'openAiApiKey';
@@ -73,6 +75,8 @@ class SettingsProvider with ChangeNotifier {
   String _language = 'English';
   Color _accentColor =
       MainScreenColors.secondaryPink; // default accent (first swatch)
+  Color? _artworkAccent;
+  bool _artworkAccentEnabled = false;
   String _progressBarStyle = 'Default';
 
   String _animationType = 'Animation 1';
@@ -108,6 +112,14 @@ class SettingsProvider with ChangeNotifier {
   bool get notificationsEnabled => _notificationsEnabled;
   String get language => _language;
   Color get accentColor => _accentColor;
+  Color? get artworkAccent => _artworkAccent;
+  bool get artworkAccentEnabled => _artworkAccentEnabled;
+  Color get effectiveAccentColor => ImmersivePalette.resolve(
+    userAccent: _accentColor,
+    artworkAccent: _artworkAccent,
+    artworkAccentEnabled: _artworkAccentEnabled,
+    adaptiveColorEnabled: _adaptiveColorEnabled,
+  );
   bool get isGridView => _isGridView;
 
   List<String> get includedFolders => _includedFolders;
@@ -448,7 +460,24 @@ class SettingsProvider with ChangeNotifier {
 
   set accentColor(Color value) {
     _accentColor = value;
+    _artworkAccent = null;
+    _artworkAccentEnabled = false;
     _saveToPrefs(_accentColorKey, value.toARGB32());
+    _saveToPrefs(_artworkAccentEnabledKey, false);
+    notifyListeners();
+  }
+
+  set artworkAccent(Color? value) {
+    if (_artworkAccent == value) return;
+    _artworkAccent = value;
+    notifyListeners();
+  }
+
+  set artworkAccentEnabled(bool value) {
+    if (_artworkAccentEnabled == value) return;
+    _artworkAccentEnabled = value;
+    if (!value) _artworkAccent = null;
+    _saveToPrefs(_artworkAccentEnabledKey, value);
     notifyListeners();
   }
 
@@ -461,6 +490,9 @@ class SettingsProvider with ChangeNotifier {
     await box.put(_adaptiveColorKey, value);
 
     if (value) {
+      _artworkAccentEnabled = false;
+      _artworkAccent = null;
+      await box.put(_artworkAccentEnabledKey, false);
       _backupAccentColorValue = _accentColor.toARGB32();
       await box.put(_backupAccentColorKey, _backupAccentColorValue!);
 
@@ -534,6 +566,9 @@ class SettingsProvider with ChangeNotifier {
       _accentColor = MainScreenColors.secondaryPink;
     }
 
+    _artworkAccentEnabled =
+        (box.get(_artworkAccentEnabledKey) as bool?) ?? false;
+    _artworkAccent = null;
     _adaptiveColorEnabled = (box.get(_adaptiveColorKey) as bool?) ?? false;
     _backupAccentColorValue = box.get(_backupAccentColorKey) as int?;
 

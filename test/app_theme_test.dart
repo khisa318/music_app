@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:music_app/core/constants/app_colors.dart';
+import 'package:music_app/core/immersive/immersive_tokens.dart';
 import 'package:music_app/core/theme/app_theme.dart';
 
 const Color _pink = Color(0xFFFF4FE3);
@@ -9,6 +11,10 @@ const Color _gold = Color(0xFFB8860B);
 Color _accentOf(ThemeData theme) => theme.extension<MusiXAccent>()!.color;
 
 void main() {
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
   group('AppTheme carries the accent', () {
     test('the light theme takes its primary from the accent', () {
       final theme = AppTheme.lightTheme(_pink);
@@ -64,6 +70,43 @@ void main() {
       );
       expect(light.brightness, Brightness.light);
       expect(dark.brightness, Brightness.dark);
+    });
+  });
+
+  group('Immersive theme', () {
+    const accent = Color(0xFFFF4F7B);
+
+    test('a fresh install starts on the Immersive rose accent', () {
+      expect(MainScreenColors.secondaryPink, accent);
+    });
+
+    test('dark immersive theme uses black chrome and Inter type', () {
+      final theme = AppTheme.immersiveDarkTheme(accent);
+
+      expect(theme.scaffoldBackgroundColor, Colors.transparent);
+      expect(theme.colorScheme.primary, accent);
+      expect(theme.colorScheme.surface, ImmersiveTokens.page);
+      expect(theme.appBarTheme.backgroundColor, Colors.transparent);
+      expect(theme.dialogTheme.backgroundColor, ImmersiveTokens.raisedSurface);
+      expect(
+        theme.textTheme.bodyLarge?.fontFamily,
+        startsWith(ImmersiveTokens.fontFamily),
+      );
+      expect(theme.extension<MusiXAccent>()!.color, accent);
+    });
+
+    test('light immersive theme keeps controls readable on white chrome', () {
+      final theme = AppTheme.immersiveLightTheme(accent);
+
+      expect(theme.colorScheme.onSurface, ImmersiveTokens.lightPrimaryText);
+      expect(
+        theme.dialogTheme.backgroundColor,
+        ImmersiveTokens.lightRaisedSurface,
+      );
+      expect(
+        theme.textTheme.bodyMedium?.color,
+        ImmersiveTokens.lightSecondaryText,
+      );
     });
   });
 

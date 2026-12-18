@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_dimens.dart';
+import '../immersive/immersive_tokens.dart';
 
 /// The accent the reader picked, carried on the [ThemeData] itself.
 ///
@@ -49,6 +51,18 @@ class AppTheme {
     accentColor,
     surface: MainScreenColors.darkSurfaceColor,
     text: MainScreenColors.darkTextColor,
+  );
+
+  static ThemeData immersiveLightTheme(Color accentColor) => _buildImmersive(
+    ThemeData.light(),
+    accentColor,
+    brightness: Brightness.light,
+  );
+
+  static ThemeData immersiveDarkTheme(Color accentColor) => _buildImmersive(
+    ThemeData.dark(),
+    accentColor,
+    brightness: Brightness.dark,
   );
 
   static ThemeData _build(
@@ -108,6 +122,153 @@ class AppTheme {
       // colorScheme.primary used to stay sky-blue after the accent changed.
       colorScheme: base.colorScheme.copyWith(primary: accentColor),
       extensions: <ThemeExtension<dynamic>>[MusiXAccent(accentColor)],
+    );
+  }
+
+  static ThemeData _buildImmersive(
+    ThemeData base,
+    Color accentColor, {
+    required Brightness brightness,
+  }) {
+    final primaryText = ImmersiveTokens.primaryTextFor(brightness);
+    final secondaryText = ImmersiveTokens.secondaryTextFor(brightness);
+
+    return base.copyWith(
+      primaryColor: accentColor,
+      scaffoldBackgroundColor: Colors.transparent,
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        titleTextStyle: _inter(
+          color: primaryText,
+          fontSize: ImmersiveTokens.titleSize,
+          height: ImmersiveTokens.titleHeight,
+          fontWeight: FontWeight.w700,
+        ),
+        iconTheme: IconThemeData(color: primaryText),
+      ),
+      textTheme: _immersiveTextTheme(brightness),
+      dialogTheme: DialogThemeData(
+        backgroundColor: ImmersiveTokens.raisedSurfaceFor(brightness),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+          side: BorderSide(
+            color: ImmersiveTokens.subtleBorderFor(brightness),
+            width: 1,
+          ),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: ImmersiveTokens.raisedSurfaceFor(brightness),
+        modalBackgroundColor: ImmersiveTokens.raisedSurfaceFor(brightness),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(ImmersiveTokens.cardRadius),
+          ),
+        ),
+      ),
+      colorScheme: base.colorScheme.copyWith(
+        primary: accentColor,
+        surface: ImmersiveTokens.page,
+        onSurface: primaryText,
+        onSurfaceVariant: secondaryText,
+      ),
+      hintColor: secondaryText,
+      dividerColor: ImmersiveTokens.subtleBorderFor(brightness),
+      extensions: <ThemeExtension<dynamic>>[MusiXAccent(accentColor)],
+    );
+  }
+
+  static TextStyle _inter({
+    required Color color,
+    required double fontSize,
+    required double height,
+    required FontWeight fontWeight,
+  }) => GoogleFonts.inter(
+    color: color,
+    fontSize: fontSize,
+    height: height,
+    fontWeight: fontWeight,
+  );
+
+  static TextTheme _immersiveTextTheme(Brightness brightness) {
+    final primary = ImmersiveTokens.primaryTextFor(brightness);
+    final secondary = ImmersiveTokens.secondaryTextFor(brightness);
+
+    return TextTheme(
+      displayLarge: _inter(
+        color: primary,
+        fontSize: ImmersiveTokens.displaySize,
+        height: 1.1,
+        fontWeight: FontWeight.w800,
+      ),
+      headlineLarge: _inter(
+        color: primary,
+        fontSize: ImmersiveTokens.headlineSize,
+        height: 1.15,
+        fontWeight: FontWeight.w800,
+      ),
+      titleLarge: _inter(
+        color: primary,
+        fontSize: ImmersiveTokens.largeTitleSize,
+        height: ImmersiveTokens.largeTitleHeight,
+        fontWeight: FontWeight.w700,
+      ),
+      titleMedium: _inter(
+        color: primary,
+        fontSize: ImmersiveTokens.sectionTitleSize,
+        height: ImmersiveTokens.sectionTitleHeight,
+        fontWeight: FontWeight.w700,
+      ),
+      titleSmall: _inter(
+        color: primary,
+        fontSize: ImmersiveTokens.titleSize,
+        height: ImmersiveTokens.titleHeight,
+        fontWeight: FontWeight.w700,
+      ),
+      bodyLarge: _inter(
+        color: primary,
+        fontSize: ImmersiveTokens.bodySize,
+        height: ImmersiveTokens.bodyHeight,
+        fontWeight: FontWeight.w400,
+      ),
+      bodyMedium: _inter(
+        color: secondary,
+        fontSize: ImmersiveTokens.subheadSize,
+        height: ImmersiveTokens.subheadHeight,
+        fontWeight: FontWeight.w400,
+      ),
+      bodySmall: _inter(
+        color: secondary,
+        fontSize: ImmersiveTokens.captionSize,
+        height: ImmersiveTokens.captionHeight,
+        fontWeight: FontWeight.w400,
+      ),
+      labelLarge: _inter(
+        color: primary,
+        fontSize: ImmersiveTokens.titleSize,
+        height: ImmersiveTokens.titleHeight,
+        fontWeight: FontWeight.w600,
+      ),
+      labelMedium: _inter(
+        color: primary,
+        fontSize: ImmersiveTokens.subheadSize,
+        height: ImmersiveTokens.subheadHeight,
+        fontWeight: FontWeight.w600,
+      ),
+      labelSmall: _inter(
+        color: secondary,
+        fontSize: ImmersiveTokens.captionSize,
+        height: ImmersiveTokens.captionHeight,
+        fontWeight: FontWeight.w600,
+      ),
     );
   }
 }

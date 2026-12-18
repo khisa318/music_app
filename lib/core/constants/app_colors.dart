@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class MainScreenColors {
   static const primaryPurple = Color(0xFFC042FF);
-  static const secondaryPink = Color(0xFFFF4FE3);
+  static const secondaryPink = Color(0xFFFF4F7B);
   static const skyBlue = Color(0xFF7A5CFF);
   static const backgroundColor = Color(0xFF140D21);
   static const textColor = Color(0xFFFFFFFF);
