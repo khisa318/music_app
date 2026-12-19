@@ -9,6 +9,7 @@ import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/content_router.dart';
 import '../../../home/presentation/widgets/immersive_home_widgets.dart';
 import '../../data/search_screen_services.dart';
 import '../../data/voice_search_service.dart';
@@ -262,7 +263,9 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   }
 
   void _openContent(dynamic item) {
-    Navigator.of(context).pushNamed('/content', arguments: {'content': item});
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => ContentRouter(content: item)));
   }
 
   Future<void> _startVoiceSearch() async {
