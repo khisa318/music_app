@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/models/song_model.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/content_router.dart';
+import '../../../../shared/components/songs_options_bottomsheet.dart';
 import '../../../home/presentation/widgets/immersive_home_widgets.dart';
 import '../../data/search_screen_services.dart';
 import '../../data/voice_search_service.dart';
@@ -268,6 +270,29 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
     ).push(MaterialPageRoute(builder: (_) => ContentRouter(content: item)));
   }
 
+  void _showSongOptions(dynamic song) {
+    final SongInfo songInfo;
+    try {
+      songInfo = _services.songInfoFromResult(song);
+    } catch (_) {
+      return;
+    }
+    if (songInfo.videoId.isEmpty) return;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => SafeArea(
+        top: false,
+        child: SongOptionsBottomSheet(
+          song: songInfo,
+          isDarkMode: Theme.of(context).brightness == Brightness.dark,
+        ),
+      ),
+    );
+  }
+
   Future<void> _startVoiceSearch() async {
     _focusNode.unfocus();
     setState(() => _showVoiceOverlay = true);
@@ -524,6 +549,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
             imageUrl: _thumbnailOf(song),
             isPlaying: playingSongId == _idOf(song),
             onTap: () => _play(song),
+            onLongPress: () => _showSongOptions(song),
           ),
         );
       }
@@ -555,6 +581,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
             imageUrl: _thumbnailOf(song),
             isPlaying: playingSongId == _idOf(song),
             onTap: () => _play(song),
+            onLongPress: () => _showSongOptions(song),
           ),
         );
       }
@@ -628,6 +655,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
             imageUrl: _thumbnailOf(song),
             isPlaying: playingSongId == song.videoId,
             onTap: () => _play(song),
+            onLongPress: () => _showSongOptions(song),
           ),
         );
       }

@@ -1,4 +1,4 @@
-﻿import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -6,9 +6,9 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/liquid_glass.dart';
 import '../../../../shared/components/app_snackbar.dart';
 import '../../data/models/podcast_models.dart';
 import '../../data/providers/podcast_provider.dart';
@@ -94,91 +94,92 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppDimens.paddingLg,
+                  ImmersiveTokens.gutter,
                   AppDimens.spacingLg,
-                  AppDimens.paddingLg,
+                  ImmersiveTokens.gutter,
                   0,
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    PodcastArtwork(
-                      imageUrl: show.artworkUrl,
-                      size: 136,
-                      radius: AppDimens.radiusXxl,
-                    ),
-                    const SizedBox(width: AppDimens.spacingLg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            show.title,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.titleLg(
-                              isDarkMode: isDark,
-                            ).copyWith(height: 1.2),
-                          ),
-                          const SizedBox(height: AppDimens.spacingXs),
-                          Text(
-                            show.displayPublisher,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.body2(
-                              isDarkMode: isDark,
-                              color: MainScreenColors.getTextColor(
-                                isDark,
-                              ).withValues(alpha: 0.6),
-                            ),
-                          ),
-                          const SizedBox(height: AppDimens.spacingSm),
-                          Wrap(
-                            spacing: AppDimens.spacingSm,
-                            runSpacing: AppDimens.spacingXs,
-                            children: [
-                              if (show.genre != null && show.genre!.isNotEmpty)
-                                _InfoPill(label: show.genre!),
-                              if (show.country != null &&
-                                  show.country!.isNotEmpty)
-                                _InfoPill(label: show.country!.toUpperCase()),
-                              if (episodes.isNotEmpty)
-                                _InfoPill(
-                                  label: 'podcast_episode_count'.tr(
-                                    args: ['${episodes.length}'],
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: AppDimens.spacingMd),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: episodes.isEmpty
-                                  ? null
-                                  : () => _playLatest(episodes),
-                              icon: const Icon(
-                                Icons.play_arrow_rounded,
-                                size: AppDimens.iconLg,
-                              ),
-                              label: Text('podcast_play_latest'.tr()),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: context.accentColor,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: AppDimens.spacingMd,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppDimens.radiusPill,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                child: ImmersiveGlass(
+                  borderRadius: BorderRadius.circular(
+                    ImmersiveTokens.cardRadius,
+                  ),
+                  padding: const EdgeInsets.all(AppDimens.paddingLg),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      PodcastArtwork(
+                        imageUrl: show.artworkUrl,
+                        size: 136,
+                        radius: ImmersiveTokens.coverLargeRadius,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AppDimens.spacingLg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              show.title,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: ImmersiveTokens.headline,
+                            ),
+                            const SizedBox(height: AppDimens.spacingXs),
+                            Text(
+                              show.displayPublisher,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ImmersiveTokens.subhead,
+                            ),
+                            const SizedBox(height: AppDimens.spacingSm),
+                            Wrap(
+                              spacing: AppDimens.spacingSm,
+                              runSpacing: AppDimens.spacingXs,
+                              children: [
+                                if (show.genre != null &&
+                                    show.genre!.isNotEmpty)
+                                  _InfoPill(label: show.genre!),
+                                if (show.country != null &&
+                                    show.country!.isNotEmpty)
+                                  _InfoPill(label: show.country!.toUpperCase()),
+                                if (episodes.isNotEmpty)
+                                  _InfoPill(
+                                    label: 'podcast_episode_count'.tr(
+                                      args: ['${episodes.length}'],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: AppDimens.spacingMd),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton.icon(
+                                onPressed: episodes.isEmpty
+                                    ? null
+                                    : () => _playLatest(episodes),
+                                icon: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  size: AppDimens.iconLg,
+                                ),
+                                label: Text('podcast_play_latest'.tr()),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: context.accentColor,
+                                  foregroundColor: ImmersiveTokens.textPrimary,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: AppDimens.spacingMd,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      ImmersiveTokens.buttonRadius,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -191,19 +192,17 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                     AppDimens.paddingLg,
                     0,
                   ),
-                  child: LiquidGlass(
-                    borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-                    tint: MainScreenColors.getSurfaceColor(isDark),
-                    opacity: isDark ? 0.25 : 0.6,
+                  child: ImmersiveGlass(
+                    borderRadius: BorderRadius.circular(
+                      ImmersiveTokens.cardRadius,
+                    ),
                     padding: const EdgeInsets.all(AppDimens.paddingLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'podcast_about'.tr(),
-                          style: AppTextStyles.bodyMd(
-                            isDarkMode: isDark,
-                          ).copyWith(fontWeight: FontWeight.w600),
+                          style: ImmersiveTokens.bodyStrong,
                         ),
                         const SizedBox(height: AppDimens.spacingSm),
                         AnimatedSize(
@@ -215,12 +214,10 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                             overflow: _descriptionExpanded
                                 ? TextOverflow.visible
                                 : TextOverflow.ellipsis,
-                            style: AppTextStyles.body2(
-                              isDarkMode: isDark,
-                              color: MainScreenColors.getTextColor(
-                                isDark,
-                              ).withValues(alpha: 0.72),
-                            ).copyWith(height: 1.5),
+                            style: ImmersiveTokens.body.copyWith(
+                              color: ImmersiveTokens.textSecondary,
+                              height: 1.5,
+                            ),
                           ),
                         ),
                         if (show.description.length > 160)
@@ -237,9 +234,9 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                                 _descriptionExpanded
                                     ? 'podcast_show_less'.tr()
                                     : 'podcast_show_more'.tr(),
-                                style: AppTextStyles.caption(
-                                  isDarkMode: isDark,
+                                style: ImmersiveTokens.caption.copyWith(
                                   color: context.accentColor,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -321,7 +318,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                 ),
               ),
             const SliverToBoxAdapter(
-              child: SizedBox(height: AppDimens.bottomDockClearance),
+              child: SizedBox(height: ImmersiveTokens.bottomChrome),
             ),
           ],
         ),
@@ -472,4 +469,3 @@ class _EpisodeSkeleton extends StatelessWidget {
     );
   }
 }
-

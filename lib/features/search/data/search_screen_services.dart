@@ -279,6 +279,8 @@ class SearchScreenServices {
   // SONG CONVERSION
   // ---------------------------------------------------------------------------
 
+  SongInfo songInfoFromResult(dynamic song) => _convertToSongInfo(song);
+
   SongInfo _convertToSongInfo(dynamic song) {
     return SongInfo(
       videoId: song.videoId?.toString() ?? '',
@@ -352,5 +354,4 @@ class SearchScreenServices {
       return false;
     }
   }
-
 }

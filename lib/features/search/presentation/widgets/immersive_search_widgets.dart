@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/immersive/immersive_glass.dart';
@@ -384,9 +385,21 @@ class ImmersiveSearchResultRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.play_arrow_rounded,
-                color: ImmersiveTokens.textTertiary,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (onLongPress != null)
+                    IconButton(
+                      tooltip: 'song_options'.tr(),
+                      icon: const Icon(Icons.more_vert_rounded),
+                      color: ImmersiveTokens.textSecondary,
+                      onPressed: onLongPress,
+                    ),
+                  const Icon(
+                    Icons.play_arrow_rounded,
+                    color: ImmersiveTokens.textTertiary,
+                  ),
+                ],
               ),
             ],
           ),
