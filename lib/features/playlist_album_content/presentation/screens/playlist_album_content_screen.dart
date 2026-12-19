@@ -581,15 +581,9 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
     return Container(
       margin: EdgeInsets.all(margin),
       decoration: BoxDecoration(
-        color: MainScreenColors.getSurfaceColor(isDarkMode),
-        borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: ImmersiveTokens.raisedSurface,
+        borderRadius: BorderRadius.circular(ImmersiveTokens.coverLargeRadius),
+        border: Border.all(color: ImmersiveTokens.separator),
       ),
       child: Padding(padding: EdgeInsets.all(padding), child: headerContent),
     );

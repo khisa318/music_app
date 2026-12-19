@@ -81,7 +81,7 @@ class _ArtistContentState extends State<ArtistContent>
           if (!mounted) return;
           setState(() {
             _artistInfo = artistDetailed;
-            _contentDescription = 'Artist • ${_artistInfo?.type ?? ''}';
+            _contentDescription = 'Artist â€¢ ${_artistInfo?.type ?? ''}';
           });
         })
         .catchError((e) {
@@ -332,15 +332,9 @@ class _ArtistContentState extends State<ArtistContent>
     return Container(
       margin: EdgeInsets.all(margin),
       decoration: BoxDecoration(
-        color: MainScreenColors.getSurfaceColor(isDarkMode),
-        borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: ImmersiveTokens.raisedSurface,
+        borderRadius: BorderRadius.circular(ImmersiveTokens.coverLargeRadius),
+        border: Border.all(color: ImmersiveTokens.separator),
       ),
       child: isDesktop
           ? Padding(padding: EdgeInsets.all(padding), child: headerContent)
@@ -939,7 +933,7 @@ class _ArtistContentState extends State<ArtistContent>
             return Center(child: Text('Error: ${snapshot.error}'));
           } else if (snapshot.hasData) {
             _artistInfo = snapshot.data;
-            _contentDescription = 'Artist • ${_artistInfo?.type ?? ''}';
+            _contentDescription = 'Artist â€¢ ${_artistInfo?.type ?? ''}';
             return _buildHeader(isDesktop: true);
           } else {
             return const SizedBox.shrink();
@@ -1008,7 +1002,7 @@ class _ArtistContentState extends State<ArtistContent>
                         } else if (snapshot.hasData) {
                           _artistInfo = snapshot.data;
                           _contentDescription =
-                              'Artist • ${_artistInfo?.type ?? ''}';
+                              'Artist â€¢ ${_artistInfo?.type ?? ''}';
                           return _buildHeader();
                         } else {
                           return const SizedBox.shrink();
