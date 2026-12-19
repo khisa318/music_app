@@ -647,7 +647,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
       child: Row(
         children: [
           Expanded(child: Text(title, style: ImmersiveTokens.title)),
-          if (action != null) action,
+          ?action,
         ],
       ),
     );

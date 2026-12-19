@@ -640,9 +640,9 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
 
       title: 'MusiX',
 
-      theme: AppTheme.lightTheme(settingsProvider.accentColor),
+      theme: AppTheme.immersiveLightTheme(settingsProvider.accentColor),
 
-      darkTheme: AppTheme.darkTheme(settingsProvider.accentColor),
+      darkTheme: AppTheme.immersiveDarkTheme(settingsProvider.accentColor),
 
       themeMode: settingsProvider.themeMode,
 
