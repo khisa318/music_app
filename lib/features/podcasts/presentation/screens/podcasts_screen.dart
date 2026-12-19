@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -285,7 +285,7 @@ class _PodcastsScreenState extends State<PodcastsScreen> {
               ),
             ],
 
-            const SizedBox(height: AppDimens.bottomDockClearance),
+            const SizedBox(height: 170),
           ],
         ),
       ),
@@ -359,3 +359,4 @@ class _CategoryChip extends StatelessWidget {
     );
   }
 }
+

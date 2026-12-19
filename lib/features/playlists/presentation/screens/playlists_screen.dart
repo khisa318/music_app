@@ -1,4 +1,4 @@
-import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
+﻿import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -1008,7 +1008,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                   album['title']?.toString() ??
                   'Album',
               subtitle:
-                  'Album • ${album['artist']?.toString() ?? 'Unknown artist'}',
+                  'Album â€¢ ${album['artist']?.toString() ?? 'Unknown artist'}',
               thumbnail: album['thumbnail']?.toString() ?? '',
               isCreated: false,
               source: album,
@@ -1028,7 +1028,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
           },
           child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 120),
+            padding: const EdgeInsets.only(bottom: 170),
             itemCount: items.length,
             itemBuilder: (context, index) {
               final item = items[index];
@@ -1900,3 +1900,4 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     );
   }
 }
+
