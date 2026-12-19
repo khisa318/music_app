@@ -41,7 +41,8 @@ class ImmersiveLibraryScreenState extends State<ImmersiveLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.read<SettingsProvider>().accentColor;
+    final settings = context.watch<SettingsProvider>();
+    final accent = settings.accentColor;
 
     return Scaffold(
       backgroundColor: ImmersiveTokens.page,
@@ -65,6 +66,17 @@ class ImmersiveLibraryScreenState extends State<ImmersiveLibraryScreen> {
                     tooltip: 'create_playlist'.tr(),
                     onPressed: _createPlaylist,
                   ),
+                  if (_selectedIndex == 1)
+                    _iconButton(
+                      icon: settings.isGridView
+                          ? Icons.view_list_rounded
+                          : Icons.grid_view_rounded,
+                      tooltip: settings.isGridView
+                          ? 'list_view'.tr()
+                          : 'grid_view'.tr(),
+                      onPressed: () =>
+                          settings.isGridView = !settings.isGridView,
+                    ),
                   _iconButton(
                     icon: Icons.search_rounded,
                     tooltip: 'search'.tr(),
