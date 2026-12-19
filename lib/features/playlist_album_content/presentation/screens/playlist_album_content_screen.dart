@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/models/song_model.dart';
 import '../widgets/playlist_album_content_shimmer.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -1006,7 +1007,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
     // the dark theme and flashed white while scrolling.
     return Theme(
       data: Theme.of(context).copyWith(
-        scaffoldBackgroundColor: Colors.transparent,
+        scaffoldBackgroundColor: ImmersiveTokens.page,
         cardColor: MainScreenColors.getSurfaceColor(isDarkMode),
         popupMenuTheme: PopupMenuThemeData(
           color: MainScreenColors.getSurfaceColor(isDarkMode),
@@ -1017,10 +1018,9 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
           return SafeArea(
             top: false,
             child: Scaffold(
+              backgroundColor: ImmersiveTokens.page,
               appBar: AppBar(
-                backgroundColor: isDarkMode
-                    ? Colors.transparent
-                    : MainScreenColors.getSurfaceColor(false),
+                backgroundColor: Colors.transparent,
                 elevation: 0,
                 leading: IconButton(
                   icon: Container(

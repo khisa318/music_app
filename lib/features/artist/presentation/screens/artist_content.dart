@@ -13,6 +13,7 @@ import '../../../../shared/components/content_details_shimmer.dart';
 import '../widgets/artist_content_shimmer.dart';
 import '../../../../core/providers/favorite_artist_provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/models/song_model.dart';
 import '../../../../core/services/content_details_service.dart';
 import '../../../../core/providers/player_provider.dart';
@@ -1035,9 +1036,8 @@ class _ArtistContentState extends State<ArtistContent>
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Theme(
-      data: ThemeData(
-        brightness: isDarkMode ? Brightness.dark : Brightness.light,
-        scaffoldBackgroundColor: Colors.transparent,
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: ImmersiveTokens.page,
         cardColor: MainScreenColors.getSurfaceColor(isDarkMode),
       ),
       child: Consumer<PlayerProvider>(
@@ -1045,10 +1045,9 @@ class _ArtistContentState extends State<ArtistContent>
           return SafeArea(
             top: false,
             child: Scaffold(
+              backgroundColor: ImmersiveTokens.page,
               appBar: AppBar(
-                backgroundColor: isDarkMode
-                    ? Colors.transparent
-                    : MainScreenColors.getSurfaceColor(false),
+                backgroundColor: Colors.transparent,
                 elevation: 0,
                 leading: IconButton(
                   icon: Container(

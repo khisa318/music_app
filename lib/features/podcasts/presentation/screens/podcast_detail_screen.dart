@@ -6,6 +6,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/liquid_glass.dart';
 import '../../../../shared/components/app_snackbar.dart';
@@ -60,6 +61,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: ImmersiveTokens.page,
       body: SafeArea(
         bottom: false,
         child: CustomScrollView(
@@ -135,14 +137,11 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                             spacing: AppDimens.spacingSm,
                             runSpacing: AppDimens.spacingXs,
                             children: [
-                              if (show.genre != null &&
-                                  show.genre!.isNotEmpty)
+                              if (show.genre != null && show.genre!.isNotEmpty)
                                 _InfoPill(label: show.genre!),
                               if (show.country != null &&
                                   show.country!.isNotEmpty)
-                                _InfoPill(
-                                  label: show.country!.toUpperCase(),
-                                ),
+                                _InfoPill(label: show.country!.toUpperCase()),
                               if (episodes.isNotEmpty)
                                 _InfoPill(
                                   label: 'podcast_episode_count'.tr(
@@ -227,7 +226,8 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                         if (show.description.length > 160)
                           GestureDetector(
                             onTap: () => setState(
-                              () => _descriptionExpanded = !_descriptionExpanded,
+                              () =>
+                                  _descriptionExpanded = !_descriptionExpanded,
                             ),
                             child: Padding(
                               padding: const EdgeInsets.only(
@@ -286,8 +286,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                   icon: Icons.wifi_off_rounded,
                   title: 'podcast_load_error'.tr(),
                   subtitle: 'podcast_load_error_body'.tr(),
-                  onRetry: () =>
-                      provider.loadShowEpisodes(show, force: true),
+                  onRetry: () => provider.loadShowEpisodes(show, force: true),
                 ),
               )
             else if (episodes.isEmpty)
@@ -358,10 +357,7 @@ class _RoundIconButton extends StatelessWidget {
 }
 
 class _SubscribeButton extends StatelessWidget {
-  const _SubscribeButton({
-    required this.isSubscribed,
-    required this.onTap,
-  });
+  const _SubscribeButton({required this.isSubscribed, required this.onTap});
 
   final bool isSubscribed;
   final VoidCallback onTap;
@@ -382,9 +378,9 @@ class _SubscribeButton extends StatelessWidget {
       ),
       style: TextButton.styleFrom(
         foregroundColor: context.accentColor,
-        textStyle: AppTextStyles.caption(isDarkMode: isDark).copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+        textStyle: AppTextStyles.caption(
+          isDarkMode: isDark,
+        ).copyWith(fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -416,9 +412,7 @@ class _InfoPill extends StatelessWidget {
         label,
         style: AppTextStyles.finePrint(
           isDarkMode: isDark,
-          color: MainScreenColors.getTextColor(
-            isDark,
-          ).withValues(alpha: 0.62),
+          color: MainScreenColors.getTextColor(isDark).withValues(alpha: 0.62),
         ),
       ),
     );
