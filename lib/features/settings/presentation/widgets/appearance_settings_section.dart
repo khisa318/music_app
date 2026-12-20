@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -29,6 +30,12 @@ class AppearanceSettingsSection extends StatelessWidget {
       builder: (context, themeData, child) {
         final isDarkMode = themeData.isDarkMode;
         final accentColor = themeData.accentColor;
+        final platform = Theme.of(context).platform;
+        final isMobile =
+            !kIsWeb &&
+            MediaQuery.sizeOf(context).width < 600 &&
+            (platform == TargetPlatform.android ||
+                platform == TargetPlatform.iOS);
 
         return SettingsGroup(
           title: 'appearance_settings'.tr(),
@@ -110,20 +117,21 @@ class AppearanceSettingsSection extends StatelessWidget {
               },
             ),
 
-            SettingsItem(
-              icon: Icons.movie_rounded,
-              title: 'animation_type'.tr(),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const AnimationSelectorScreen(),
-                  ),
-                );
-              },
-              isDarkMode: isDarkMode,
-              accentColor: accentColor,
-            ),
+            if (!isMobile)
+              SettingsItem(
+                icon: Icons.movie_rounded,
+                title: 'animation_type'.tr(),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AnimationSelectorScreen(),
+                    ),
+                  );
+                },
+                isDarkMode: isDarkMode,
+                accentColor: accentColor,
+              ),
 
             Consumer<SettingsProvider>(
               builder: (context, settingsProvider, child) {
@@ -195,9 +203,9 @@ class AppearanceSettingsSection extends StatelessWidget {
                             AppDimens.radiusMd,
                           ),
                           border: Border.all(
-                              color: settingsProvider.accentColor == color
-                                  ? ImmersiveTokens.textPrimary
-                                  : ImmersiveTokens.glassEdge,
+                            color: settingsProvider.accentColor == color
+                                ? ImmersiveTokens.textPrimary
+                                : ImmersiveTokens.glassEdge,
                             width: AppDimens.borderWidthThick,
                           ),
                         ),

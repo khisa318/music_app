@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:liquidum/liquidum.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/liquid_glass.dart';
 import 'immersive_glass.dart';
@@ -141,74 +144,48 @@ class ImmersiveTabBar extends StatelessWidget {
         theme.textTheme.bodyLarge?.color ?? ImmersiveTokens.textPrimary;
     final inactive = primary.withValues(alpha: 0.58);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth.isFinite
-            ? constraints.maxWidth.clamp(240.0, ImmersiveTokens.tabBarMaxWidth)
-            : ImmersiveTokens.tabBarMaxWidth;
-
-        return Center(
-          child: SizedBox(
-            width: width.toDouble(),
-            child: Row(
-              children: [
-                Expanded(
-                  child: LiquidGlass(
-                    borderRadius: BorderRadius.circular(30),
-                    blur: 18,
-                    tint: Colors.white,
-                    opacity: 0.12,
-                    padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _Tab(
-                            icon: Icons.home_rounded,
-                            label: homeLabel,
-                            selected: index == 0,
-                            accent: accent,
-                            activeColor: primary,
-                            inactiveColor: inactive,
-                            onTap: () => onChanged(0),
-                          ),
-                        ),
-                        Expanded(
-                          child: _Tab(
-                            icon: Icons.library_music_rounded,
-                            label: libraryLabel,
-                            selected: index == 1,
-                            accent: accent,
-                            activeColor: primary,
-                            inactiveColor: inactive,
-                            onTap: () => onChanged(1),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 56,
-                  child: LiquidGlass(
-                    borderRadius: BorderRadius.circular(30),
-                    blur: 18,
-                    tint: Colors.white,
-                    opacity: 0.12,
-                    child: IconButton(
-                      iconSize: ImmersiveTokens.tabIconSize,
-                      color: index == 2 ? accent : inactive,
-                      onPressed: () => onChanged(2),
-                      tooltip: searchLabel,
-                      icon: const Icon(Icons.search_rounded),
-                    ),
-                  ),
-                ),
-              ],
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: ImmersiveTokens.tabBarMaxWidth,
+        ),
+        child: GlassTabBar(
+          items: [
+            GlassTabItem(
+              icon: const Icon(Icons.home_rounded),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: homeLabel,
             ),
+            GlassTabItem(
+              icon: const Icon(Icons.library_music_rounded),
+              selectedIcon: const Icon(Icons.library_music_rounded),
+              label: libraryLabel,
+            ),
+          ],
+          search: GlassTabItem(
+            icon: const Icon(Icons.search_rounded),
+            selectedIcon: const Icon(Icons.search_rounded),
+            label: searchLabel,
           ),
-        );
-      },
+          selectedIndex: index,
+          onSelected: onChanged,
+          onReselected: onChanged,
+          selectedColor: accent,
+          unselectedColor: inactive,
+          glassColor: Colors.white.withValues(alpha: 0.10),
+          indicatorColor: accent.withValues(alpha: 0.28),
+          brightness: Brightness.dark,
+          adaptive: true,
+          labelStyle: const TextStyle(
+            fontFamily: ImmersiveTokens.fontFamily,
+            fontSize: ImmersiveTokens.tabLabelSize,
+          ),
+          padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
+          reduceTransparency: Provider.of<SettingsProvider>(
+            context,
+          ).reduceEffectsEnabled,
+        ),
+      ),
     );
   }
 }
@@ -280,77 +257,6 @@ class ImmersiveBottomClearance extends StatelessWidget {
   }
 }
 
-class _Tab extends StatelessWidget {
-  const _Tab({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.accent,
-    required this.activeColor,
-    required this.inactiveColor,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final Color accent;
-  final Color activeColor;
-  final Color inactiveColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = selected ? activeColor : inactiveColor;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: ImmersiveTokens.mediumDuration,
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? accent.withValues(alpha: 0.18) : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-          border: selected
-              ? Border.all(color: accent.withValues(alpha: 0.5))
-              : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: ImmersiveTokens.fadeDuration,
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: selected ? accent.withValues(alpha: 0.22) : Colors.transparent,
-                borderRadius: BorderRadius.circular(18),
-                border: selected ? Border.all(color: Colors.white.withValues(alpha: 0.22)) : null,
-              ),
-              child: Icon(
-                icon,
-                size: ImmersiveTokens.tabIconSize,
-                color: selected ? accent : inactiveColor,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: foreground,
-                fontSize: ImmersiveTokens.tabLabelSize,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-
 class ImmersiveBackButton extends StatelessWidget {
   const ImmersiveBackButton({super.key, this.onPressed, this.color});
 
@@ -359,14 +265,19 @@ class ImmersiveBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = color ?? (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white);
+    final iconColor =
+        color ?? (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white);
     return LiquidGlass(
       borderRadius: BorderRadius.circular(22),
       blur: 16,
       tint: Colors.white,
       opacity: 0.12,
       child: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new_rounded, color: iconColor, size: 20),
+        icon: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: iconColor,
+          size: 20,
+        ),
         onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
         tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       ),

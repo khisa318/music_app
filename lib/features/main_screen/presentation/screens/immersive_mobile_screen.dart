@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquidum/liquidum.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_components.dart';
-import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/models/ota_model.dart';
 import '../../../../core/providers/connectivity_provider.dart';
 import '../../../../core/providers/player_provider.dart';
@@ -181,15 +181,17 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
           );
 
           return Scaffold(
-            backgroundColor: ImmersiveTokens.page,
+            backgroundColor: Colors.transparent,
             extendBody: true,
-            body: IndexedStack(
-              index: _index,
-              children: [
-                _tabNavigator(0, const ImmersiveHomeScreen()),
-                _tabNavigator(1, const ImmersiveLibraryScreen()),
-                _tabNavigator(2, ImmersiveSearchScreen(key: _searchKey)),
-              ],
+            body: GlassBackdrop(
+              child: IndexedStack(
+                index: _index,
+                children: [
+                  _tabNavigator(0, const ImmersiveHomeScreen()),
+                  _tabNavigator(1, const ImmersiveLibraryScreen()),
+                  _tabNavigator(2, ImmersiveSearchScreen(key: _searchKey)),
+                ],
+              ),
             ),
             bottomNavigationBar: ImmersiveBottomChrome(
               index: _index,

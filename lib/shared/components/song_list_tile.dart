@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -70,6 +71,24 @@ class SongListTile extends StatelessWidget {
       listen: false,
     );
     final accentColor = settingsProvider.accentColor;
+    final platform = Theme.of(context).platform;
+    final isImmersiveMobile =
+        !kIsWeb &&
+        MediaQuery.sizeOf(context).width < 600 &&
+        (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+    final coverRadius = isImmersiveMobile
+        ? ImmersiveTokens.coverSmallRadius
+        : AppDimens.radiusSm;
+    final themeText = Theme.of(context).textTheme;
+    final titleStyle = isImmersiveMobile
+        ? (themeText.bodyLarge ?? AppTextStyles.bodyLg(isDarkMode: isDarkMode))
+        : AppTextStyles.bodyLg(isDarkMode: isDarkMode);
+    final artistStyle = isImmersiveMobile
+        ? (themeText.bodyMedium ?? AppTextStyles.body2(isDarkMode: isDarkMode))
+        : AppTextStyles.body2(isDarkMode: isDarkMode);
+    final durationStyle = isImmersiveMobile
+        ? (themeText.bodySmall ?? AppTextStyles.caption(isDarkMode: isDarkMode))
+        : AppTextStyles.caption(isDarkMode: isDarkMode);
 
     final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final double uiScale = textScale > 1.0
@@ -122,9 +141,7 @@ class SongListTile extends StatelessWidget {
                 tag: 'song-thumbnail-${song.name}-${song.videoId}',
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(
-                      AppDimens.radiusSm * uiScale,
-                    ),
+                    borderRadius: BorderRadius.circular(coverRadius * uiScale),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.2),
@@ -134,9 +151,7 @@ class SongListTile extends StatelessWidget {
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      AppDimens.radiusSm * uiScale,
-                    ),
+                    borderRadius: BorderRadius.circular(coverRadius * uiScale),
                     child: CachedNetworkImage(
                       imageUrl: song.thumbnails.isNotEmpty
                           ? song.thumbnails.first.url
@@ -171,9 +186,7 @@ class SongListTile extends StatelessWidget {
                   height: AppDimens.songTileImage * uiScale,
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(
-                      AppDimens.radiusSm * uiScale,
-                    ),
+                    borderRadius: BorderRadius.circular(coverRadius * uiScale),
                   ),
                   child: Icon(
                     Icons.equalizer,
@@ -185,10 +198,10 @@ class SongListTile extends StatelessWidget {
           ),
           title: MarqueeText(
             text: song.name,
-            style: AppTextStyles.bodyLg(
-              isDarkMode: isDarkMode,
+            style: titleStyle.copyWith(
               color: isPlaying ? accentColor : textColor,
-            ).copyWith(height: AppTextStyles.lineHeightDefault),
+              height: AppTextStyles.lineHeightDefault,
+            ),
             speedPxPerSecond: marqueeSpeed,
             pauseDuration: const Duration(milliseconds: 300),
           ),
@@ -201,12 +214,12 @@ class SongListTile extends StatelessWidget {
                   ),
                   child: MarqueeText(
                     text: _getArtistsText(),
-                    style: AppTextStyles.body2(
-                      isDarkMode: isDarkMode,
+                    style: artistStyle.copyWith(
                       color: isPlaying
                           ? accentColor.withValues(alpha: 0.7)
                           : textColor.withValues(alpha: 0.7),
-                    ).copyWith(height: AppTextStyles.lineHeightDefault),
+                      height: AppTextStyles.lineHeightDefault,
+                    ),
                     speedPxPerSecond: marqueeSpeed,
                     pauseDuration: const Duration(milliseconds: 300),
                   ),
@@ -215,8 +228,7 @@ class SongListTile extends StatelessWidget {
               SizedBox(width: AppDimens.spacingSm),
               Text(
                 _formatDuration(song.duration as Duration?),
-                style: AppTextStyles.caption(
-                  isDarkMode: isDarkMode,
+                style: durationStyle.copyWith(
                   color: isPlaying
                       ? accentColor.withValues(alpha: 0.6)
                       : textColor.withValues(alpha: 0.5),
@@ -310,7 +322,9 @@ class SongListTile extends StatelessWidget {
                     IconButton(
                       icon: Icon(
                         onDelete != null ? Icons.delete : Icons.more_vert,
-                        color: onDelete != null ? ImmersiveTokens.destructive : textColor,
+                        color: onDelete != null
+                            ? ImmersiveTokens.destructive
+                            : textColor,
                         size: AppDimens.iconMd * uiScale,
                       ),
                       onPressed: onDelete ?? showOptionsBottomSheet,

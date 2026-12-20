@@ -5,11 +5,15 @@ publish_to: none
 version: 1.3.0+14
 
 environment:
-  sdk: ^3.12.0
+  sdk: ^3.12.2
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
+
+  liquidum:
+    path: third_party/liquidum
 
   audio_metadata_reader: ^1.6.0
   audio_service: ^0.18.19

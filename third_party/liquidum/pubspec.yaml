@@ -1,0 +1,22 @@
+name: liquidum
+description: Vendored Liquidum glass widgets for MusiX mobile.
+version: 1.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  shaders:
+    - shaders/glass.frag
+    - shaders/field.frag
+    - shaders/backdrop.frag
+    - shaders/vibrant.frag
+    - shaders/lens.frag
+    - shaders/scroll_edge.frag
+    - shaders/popover_shadow.frag

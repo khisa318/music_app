@@ -1,4 +1,5 @@
-﻿import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:async';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -150,6 +151,32 @@ class _AudioOutputModalState extends State<AudioOutputModal>
   @override
   Widget build(BuildContext context) {
     final textColor = MainScreenColors.getTextColor(widget.isDarkMode);
+    final platform = Theme.of(context).platform;
+    final isMobile =
+        !kIsWeb &&
+        MediaQuery.sizeOf(context).width < 600 &&
+        (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+
+    TextStyle textStyle({
+      required double fontSize,
+      required Color color,
+      FontWeight fontWeight = FontWeight.normal,
+    }) {
+      if (isMobile) {
+        return GoogleFonts.inter(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: color,
+        );
+      }
+
+      return GoogleFonts.poppins(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color,
+      );
+    }
+
     return SlideTransition(
       position: _slide,
       child: FadeTransition(
@@ -190,7 +217,7 @@ class _AudioOutputModalState extends State<AudioOutputModal>
                               children: [
                                 Text(
                                   'switch_audio_output'.tr(),
-                                  style: GoogleFonts.poppins(
+                                  style: textStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
                                     color: textColor,
@@ -199,7 +226,7 @@ class _AudioOutputModalState extends State<AudioOutputModal>
                                 const SizedBox(height: 4),
                                 Text(
                                   'audio_output_sheet_instruction'.tr(),
-                                  style: GoogleFonts.poppins(
+                                  style: textStyle(
                                     fontSize: 13,
                                     color: textColor.withValues(alpha: 0.7),
                                   ),
@@ -228,16 +255,15 @@ class _AudioOutputModalState extends State<AudioOutputModal>
                           top: 6,
                         ),
                         itemCount: _devices.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: 6),
+                        separatorBuilder: (_, _) => const SizedBox(height: 6),
                         itemBuilder: (context, index) {
                           final device = _devices[index];
                           final isCurrent = device.id == _currentOutput.id;
                           return InkWell(
-                            borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
-                            onTap: _switching
-                                ? null
-                                : () => _switchTo(device),
+                            borderRadius: BorderRadius.circular(
+                              ImmersiveTokens.cardRadius,
+                            ),
+                            onTap: _switching ? null : () => _switchTo(device),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -247,12 +273,18 @@ class _AudioOutputModalState extends State<AudioOutputModal>
                                 color: isCurrent
                                     ? widget.accentColor.withValues(alpha: 0.12)
                                     : Colors.transparent,
-                                borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+                                borderRadius: BorderRadius.circular(
+                                  ImmersiveTokens.cardRadius,
+                                ),
                                 border: isCurrent
                                     ? Border.all(
-                                        color: widget.accentColor.withValues(alpha: 0.18),
+                                        color: widget.accentColor.withValues(
+                                          alpha: 0.18,
+                                        ),
                                       )
-                                    : Border.all(color: ImmersiveTokens.glassEdge),
+                                    : Border.all(
+                                        color: ImmersiveTokens.glassEdge,
+                                      ),
                               ),
                               child: Row(
                                 children: [
@@ -261,14 +293,18 @@ class _AudioOutputModalState extends State<AudioOutputModal>
                                     height: 44,
                                     decoration: BoxDecoration(
                                       color: isCurrent
-                                          ? widget.accentColor.withValues(alpha: 0.18)
+                                          ? widget.accentColor.withValues(
+                                              alpha: 0.18,
+                                            )
                                           : ImmersiveTokens.glassEdge,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Center(
                                       child: Icon(
                                         _iconForPort(device.port),
-                                        color: isCurrent ? widget.accentColor : textColor,
+                                        color: isCurrent
+                                            ? widget.accentColor
+                                            : textColor,
                                         size: 22,
                                       ),
                                     ),
@@ -276,26 +312,32 @@ class _AudioOutputModalState extends State<AudioOutputModal>
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           device.name.isNotEmpty
                                               ? device.name
                                               : (device.port == 'bluetooth'
-                                                  ? 'Bluetooth Device'
-                                                  : 'Unknown Device'),
-                                          style: GoogleFonts.poppins(
+                                                    ? 'Bluetooth Device'
+                                                    : 'Unknown Device'),
+                                          style: textStyle(
                                             fontSize: 15,
-                                            fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
+                                            fontWeight: isCurrent
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
                                             color: textColor,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          device.port[0].toUpperCase() + device.port.substring(1),
-                                          style: GoogleFonts.poppins(
+                                          device.port[0].toUpperCase() +
+                                              device.port.substring(1),
+                                          style: textStyle(
                                             fontSize: 12,
-                                            color: textColor.withValues(alpha: 0.6),
+                                            color: textColor.withValues(
+                                              alpha: 0.6,
+                                            ),
                                           ),
                                         ),
                                       ],

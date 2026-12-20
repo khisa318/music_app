@@ -1,9 +1,13 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constants/app_dimens.dart';
+import '../immersive/immersive_liquid_glass.dart';
 import '../immersive/immersive_tokens.dart';
+import '../providers/settings_provider.dart';
 import 'liquid_glass.dart';
 
 /// The frosted surface shared by modal sheets.
@@ -38,20 +42,37 @@ class GlassSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final platform = Theme.of(context).platform;
+    final isMobile =
+        !kIsWeb &&
+        MediaQuery.sizeOf(context).width < 600 &&
+        (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+    final glass = isMobile
+        ? ImmersiveLiquidGlass(
+            reduceEffects: context
+                .watch<SettingsProvider>()
+                .reduceEffectsEnabled,
+            borderRadius: borderRadius,
+            tint: ImmersiveTokens.raisedSurface.withValues(alpha: opacity),
+            padding: padding,
+            margin: margin,
+            child: child,
+          )
+        : LiquidGlass(
+            borderRadius: borderRadius,
+            tint: ImmersiveTokens.raisedSurface,
+            opacity: isDark ? 0.72 : 0.82,
+            blur: 24,
+            padding: padding,
+            margin: margin,
+            child: child,
+          );
 
     return Material(
       color: Colors.transparent,
       borderRadius: borderRadius,
       clipBehavior: Clip.antiAlias,
-      child: LiquidGlass(
-        borderRadius: borderRadius,
-        tint: ImmersiveTokens.raisedSurface,
-        opacity: isDark ? 0.72 : 0.82,
-        blur: 24,
-        padding: padding,
-        margin: margin,
-        child: child,
-      ),
+      child: glass,
     );
   }
 }

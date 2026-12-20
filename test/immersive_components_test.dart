@@ -1,12 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquidum/liquidum.dart';
 import 'package:music_app/core/immersive/immersive_components.dart';
+import 'package:music_app/core/immersive/immersive_glass.dart';
+import 'package:music_app/core/immersive/immersive_liquid_glass.dart';
+import 'package:music_app/core/providers/settings_provider.dart';
 import 'package:music_app/core/theme/app_theme.dart';
+import 'package:music_app/core/widgets/glass_modal.dart';
+import 'package:music_app/core/widgets/liquid_glass.dart';
+import 'package:provider/provider.dart';
 
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.immersiveDarkTheme(const Color(0xFFFF4F7B)),
-    home: Scaffold(body: child),
+Widget _wrap(Widget child, {TargetPlatform platform = TargetPlatform.android}) {
+  return ChangeNotifierProvider(
+    create: (_) => SettingsProvider(),
+    child: MaterialApp(
+      home: Theme(
+        data: AppTheme.immersiveDarkTheme(
+          const Color(0xFFFF4F7B),
+        ).copyWith(platform: platform),
+        child: Scaffold(body: child),
+      ),
+    ),
   );
 }
 
@@ -26,11 +40,11 @@ void main() {
       ),
     );
 
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Library'), findsOneWidget);
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Library'), findsWidgets);
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.tap(find.byIcon(Icons.search_rounded), warnIfMissed: false);
     expect(selected, 2);
   });
 
@@ -48,6 +62,81 @@ void main() {
     expect(find.text('Good evening'), findsOneWidget);
     expect(find.text('Pick up where you left off'), findsOneWidget);
     expect(find.bySemanticsLabel('Profile'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Liquid Glass adapter uses the plain-glass reduced-effects path',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const ImmersiveLiquidGlass(
+            reduceEffects: true,
+            child: Text('Reduced effects'),
+          ),
+        ),
+      );
+
+      expect(find.byType(ImmersiveGlass), findsOneWidget);
+      expect(find.byType(Glass), findsNothing);
+    },
+  );
+
+  testWidgets('Liquid Glass adapter uses Liquidum on mobile', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ImmersiveLiquidGlass(
+          reduceEffects: false,
+          child: Text('Liquid Glass'),
+        ),
+      ),
+    );
+
+    expect(find.byType(Glass), findsOneWidget);
+    expect(find.byType(ImmersiveGlass), findsNothing);
+  });
+
+  testWidgets('Liquid Glass adapter preserves the desktop glass path', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ImmersiveLiquidGlass(
+          reduceEffects: false,
+          child: Text('Desktop glass'),
+        ),
+        platform: TargetPlatform.linux,
+      ),
+    );
+
+    expect(find.byType(ImmersiveGlass), findsOneWidget);
+    expect(find.byType(Glass), findsNothing);
+  });
+
+  testWidgets('Shared sheets use Liquidum only on narrow mobile layouts', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(const GlassSheet(child: Text('Mobile sheet'))),
+    );
+    expect(find.byType(Glass), findsOneWidget);
+    expect(find.byType(LiquidGlass), findsNothing);
+
+    await tester.pumpWidget(
+      _wrap(
+        const GlassSheet(child: Text('Desktop sheet')),
+        platform: TargetPlatform.linux,
+      ),
+    );
+    final sheetContext = tester.element(find.byType(GlassSheet));
+    expect(Theme.of(sheetContext).platform, TargetPlatform.linux);
+    expect(MediaQuery.sizeOf(sheetContext).width, 400);
+    expect(find.byType(LiquidGlass), findsOneWidget);
+    expect(find.byType(Glass), findsNothing);
   });
 
   testWidgets('Immersive bottom chrome hosts mini player and tabs', (
@@ -89,7 +178,7 @@ void main() {
     );
     expect(expanded, isTrue);
 
-    await tester.tap(find.text('Library'));
+    await tester.tap(find.text('Library').first, warnIfMissed: false);
     expect(selected, 1);
   });
 

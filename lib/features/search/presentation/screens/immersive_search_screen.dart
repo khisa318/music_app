@@ -323,7 +323,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
     );
 
     return Scaffold(
-      backgroundColor: ImmersiveTokens.page,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
         child: Stack(

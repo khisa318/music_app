@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -20,6 +21,8 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 import 'core/constants/app_locales.dart';
 import 'core/constants/app_text_styles.dart';
+import 'core/immersive/immersive_app_backdrop.dart';
+import 'core/immersive/immersive_palette.dart';
 import 'core/providers/connectivity_provider.dart';
 import 'core/providers/download_provider.dart';
 import 'core/providers/favorite_artist_provider.dart';
@@ -446,11 +449,23 @@ Future<void> main() async {
               ChangeNotifierProvider(
                 lazy: false,
                 create: (context) => PersonalizedRecommendationProvider(
-                  statsProvider: Provider.of<StatsProvider>(context, listen: false),
-                  playerProvider: Provider.of<PlayerProvider>(context, listen: false),
+                  statsProvider: Provider.of<StatsProvider>(
+                    context,
+                    listen: false,
+                  ),
+                  playerProvider: Provider.of<PlayerProvider>(
+                    context,
+                    listen: false,
+                  ),
                   relatedSongService: GetIt.I<RelatedSongService>(),
-                  homeScreenProvider: Provider.of<HomeScreenProvider>(context, listen: false),
-                  trendingProvider: Provider.of<TrendingProvider>(context, listen: false),
+                  homeScreenProvider: Provider.of<HomeScreenProvider>(
+                    context,
+                    listen: false,
+                  ),
+                  trendingProvider: Provider.of<TrendingProvider>(
+                    context,
+                    listen: false,
+                  ),
                 ),
               ),
 
@@ -619,6 +634,10 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final settingsProvider = Provider.of<SettingsProvider>(context);
+    final playerService = Provider.of<PlayerProvider>(
+      context,
+      listen: false,
+    ).playerService;
 
     return MaterialApp(
       navigatorKey: settingsProvider.navigatorKey,
@@ -637,19 +656,41 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
 
       themeMode: ThemeMode.dark,
 
-      // The animated background lives behind the navigator so it is painted
-      // once for the whole app. Screens reveal it through a transparent
-      // scaffold (see AppTheme), rather than each drawing its own.
-      builder: (context, child) => AppTextStyles.appBuilder(
-        context,
-        Stack(
-          alignment: Alignment.topLeft,
-          children: [
-            const Positioned.fill(child: AnimatedAppBackground()),
-            ConnectivityListener(child: child ?? const SizedBox.shrink()),
-          ],
-        ),
-      ),
+      builder: (context, child) {
+        final width = MediaQuery.sizeOf(context).width;
+        final isMobile =
+            !kIsWeb && width < 600 && (Platform.isAndroid || Platform.isIOS);
+        final background = isMobile
+            ? ValueListenableBuilder<Color>(
+                valueListenable: playerService.backgroundColorNotifier,
+                builder: (context, artworkColor, _) {
+                  final tint = ImmersivePalette.resolve(
+                    userAccent: settingsProvider.accentColor,
+                    artworkAccent: artworkColor == Colors.black
+                        ? settingsProvider.artworkAccent
+                        : artworkColor,
+                    artworkAccentEnabled: settingsProvider.artworkAccentEnabled,
+                    adaptiveColorEnabled: settingsProvider.adaptiveColorEnabled,
+                  );
+                  return ImmersiveAppBackdrop(
+                    tint: tint,
+                    reduceEffects: settingsProvider.reduceEffectsEnabled,
+                  );
+                },
+              )
+            : const AnimatedAppBackground();
+
+        return AppTextStyles.appBuilder(
+          context,
+          Stack(
+            alignment: Alignment.topLeft,
+            children: [
+              Positioned.fill(child: background),
+              ConnectivityListener(child: child ?? const SizedBox.shrink()),
+            ],
+          ),
+        );
+      },
 
       home: const SplashScreen(),
     );

@@ -45,7 +45,7 @@ class ImmersiveLibraryScreenState extends State<ImmersiveLibraryScreen> {
     final accent = settings.accentColor;
 
     return Scaffold(
-      backgroundColor: ImmersiveTokens.page,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
         child: Column(

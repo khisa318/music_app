@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_palette.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/download_provider.dart';
@@ -388,7 +389,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
           const SizedBox(height: 10),
           _buildVolumeRow(context, accent),
           const SizedBox(height: 8),
-          _buildActionRow(context, isDark, accent),
+          _buildActionRow(context, accent),
         ],
       ),
     );
@@ -465,7 +466,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
                 const SizedBox(height: 14),
                 _buildVolumeRow(context, accent),
                 const SizedBox(height: 10),
-                _buildActionRow(context, isDark, accent),
+                _buildActionRow(context, accent),
               ],
             ),
           ),
@@ -736,9 +737,12 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     );
   }
 
-  Widget _buildActionRow(BuildContext context, bool isDark, Color accent) {
-    return ImmersiveGlass(
+  Widget _buildActionRow(BuildContext context, Color accent) {
+    return ImmersiveLiquidGlass(
+      reduceEffects: context.watch<SettingsProvider>().reduceEffectsEnabled,
       borderRadius: BorderRadius.circular(20),
+      tint: Colors.white.withValues(alpha: 0.12),
+      interactive: true,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,

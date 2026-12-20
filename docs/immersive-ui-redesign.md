@@ -1,6 +1,6 @@
 # MusiX Immersive UI Redesign Plan
 
-**Status:** Immersive mobile implementation in progress; Phase 6 complete; immersive-only theme patches applied; Phase 7 desktop/tablet work deferred to a separate branch
+**Status:** Mobile Immersive foundation verified; Phase 5 complete; Phase 6 partially complete; Phase 8 mobile switchover complete; Phase 7 desktop/tablet work deferred
 **Source of truth:** This document. Read it in full at the start of every continuation session, then resume at the first unchecked phase.  
 **Created:** 2026-12-15  
 **User decision:** Change the whole app UI/theme to a Spotify-style **Immersive** look based on Revera. **Do not use or recreate Revera's Classic look.**
@@ -14,7 +14,7 @@
 5. If a decision is not covered here, prefer Revera's Immersive source behaviour over intuition, then record the decision in **Decision log**.
 6. Do not delete or bypass old UI until its Immersive replacement reaches feature parity.
 7. Do not remove user functionality to make the UI simpler. Relocate it.
-8. Do not copy Revera/Kotlin/BitChord source code, images, fonts, or other assets into this Flutter app. Adapt the visual language independently. Revera is GPL-3.0; if any code is ever directly ported, preserve notices and verify license compatibility first.
+8. Do not copy Revera/Kotlin/BitChord source code, images, fonts, or other assets into this Flutter app. Adapt Revera's visual language independently; it is GPL-3.0. Liquidum is a separate MIT-licensed reference: its source may be reused or adapted, provided the copyright and MIT permission notice are retained in distributed copies or substantial portions.
 
 ## Reference
 
@@ -205,18 +205,18 @@ Desktop/tablet:
 
 ### Phase 5 G�� Full player, backdrop, lyrics, and queue
 
-- [ ] Build `ImmersiveFullPlayerScreen` as a full-height glass sheet over black.
-- [ ] Add a `32px` dismiss strip/handle with drag-to-close and velocity-aware release.
+- [x] Build `ImmersiveFullPlayerScreen` as a full-height glass sheet over black.
+- [x] Add a `32px` dismiss strip/handle with drag-to-close and velocity-aware release.
 - [x] Add artwork-palette mesh backdrop with slow drift; disable drift under reduce-motion.
-- [ ] Large rounded cover (`8px` corners), subtle step-back on pause, optional full-screen cover sizing from existing settings.
-- [ ] Accent/tint animates from artwork over `600ms`.
+- [x] Large rounded cover (`8px` corners), subtle step-back on pause, optional full-screen cover sizing from existing settings. No separate full-screen sizing setting exists; artwork size adapts to available layout constraints.
+- [x] Accent/tint animates from artwork over `600ms`.
 - [x] Credits row with title, artist, like, and more actions.
 - [x] Scrubber, transport, shuffle/repeat, volume, and bottom rows for lyrics/devices/queue.
 - [x] Add cover swipe to change tracks only if it does not conflict with vertical dismiss/scroll.
-- [ ] Lyrics/queue panels move the cover into a `60px` header over `420ms`; controls remain stable.
-- [ ] Word-by-word lyrics where timing exists; line-by-line fallback; large bold active line with swept highlighting.
-- [ ] Queue supports reorder/remove using existing provider state.
-- [ ] Keep podcast player behaviour intact; restyle in the same language rather than replacing functionality.
+- [x] Lyrics/queue panels transition the cover into a `60px` header over `420ms` on narrow layouts; wide layouts retain a reduced `220px` cover alongside the panel, and controls remain stable.
+- [x] Word-by-word lyrics where timing exists; line-by-line fallback; large bold active line with swept highlighting.
+- [x] Queue supports reorder/remove using existing provider state.
+- [x] Keep podcast player behaviour intact; restyle in the same language rather than replacing functionality.
 
 ### Phase 6 G�� Sheets, settings, onboarding, and shared components
 
@@ -239,13 +239,19 @@ Desktop/tablet:
 
 ### Phase 8 G�� Switchover and cleanup
 
-- [ ] Update `lib/features/main_screen/router/display_route.dart` to use Immersive shells.
-- [ ] Replace the old full-player entry points with the Immersive player.
-- [ ] Remove/hide legacy floating nav dock code only after visual and functional parity.
-- [ ] Replace the app-wide `AnimatedAppBackground` with the artwork palette backdrop; keep the old animation picker or migrate it to a backdrop-intensity setting.
-- [ ] Update `TODO.md`, `README.md`, and `RELEASE_NOTES.md` if the user wants release-facing documentation changed.
-- [ ] Run full verification: `dart format`, `flutter analyze`, `flutter test`, `flutter build apk --debug`.
-- [ ] Update this document's status to complete.
+- [x] `display_route.dart` uses the Immersive shell for narrow mobile layouts.
+- [x] Mobile full-player entry points use the Immersive player.
+- [x] The legacy floating dock is no longer used by the mobile route; retain its
+  source until a separately scoped desktop migration.
+- [x] Use the artwork palette backdrop on mobile while retaining the existing
+  animated background on desktop/web. The animation picker is hidden on mobile;
+  its stored preference and non-mobile UI remain unchanged.
+- [-] Release-facing `TODO.md`, `README.md`, and `RELEASE_NOTES.md` updates were
+  not requested.
+- [x] Full verification passed: formatting, `flutter analyze`, `flutter test`
+  (+432), and `flutter build apk --debug`.
+- [x] Record mobile switchover completion; Phase 6 shared-surface work remains
+  tracked in the Liquid Glass plan.
 
 ## Acceptance criteria
 
@@ -275,10 +281,12 @@ Do not commit unless the user explicitly asks.
 
 - Planning: complete
 - Implementation: in progress
-- Current phase: Phase 6 complete; immersive-only theme and settings/profile restyle applied; remaining work is focused patches on mobile surfaces
+- Current phase: Phase 5 and the mobile portion of Phase 8 are complete. Remaining Phase 6 sheets and controls are being migrated selectively in `docs/liquid-glass-integration-plan.md`; Phase 7 remains out of scope.
 - Blockers: no Android device/emulator for mobile visual capture; desktop/web cleanup deferred to a separate branch
-- Last verified: immersive-only theme/settings/profile pass (targeted `flutter analyze` on touched files clean; `flutter test`/build not run).
-- Baseline checks: `flutter analyze` clean (108.5s). `flutter test` reached `+236` tests and `(tearDownAll)` but did not exit within 10 minutes; treat this as a pre-existing baseline issue unless a code change introduces it.
+- Last verified: full `flutter test` passed (+432), `flutter analyze` passed, and `flutter build apk --debug` succeeded after the mobile Liquidum sheet/player integration.
+- Initial baseline: `flutter analyze` clean (108.5s); the first `flutter test`
+  run stalled at `+236` during teardown. The latest full suite passed `+432`
+  tests in 40 seconds, so the earlier stall has not recurred.
 - Phase 0 verification: `dart format` clean; `flutter analyze` clean (24.5s).
 - Phase 1 verification: `dart format` clean; `flutter analyze` clean (84.9s); theme/palette tests `+19` passed. Google Fonts test fallback logs font load errors because runtime fetching is disabled, but tests pass.
 - Phase 2 verification: `dart format` clean; `flutter analyze` clean (21.9s); theme/palette/component tests `+23` passed.
@@ -316,3 +324,4 @@ Do not commit unless the user explicitly asks.
 | 2026-12-19 | Phase 4: search song long-press/options parity using the existing song options sheet | `lib/features/search/data/search_screen_services.dart`, `lib/features/search/presentation/screens/immersive_search_screen.dart`, `lib/features/search/presentation/widgets/immersive_search_widgets.dart`, `docs/immersive-ui-redesign.md` |
 | 2026-12-19 | Phase 4: complete Immersive detail headers/shelves for artist, album, playlist, and podcast surfaces | `lib/features/artist/presentation/screens/artist_content.dart`, `lib/features/artist/presentation/screens/popular_songs_list_screen.dart`, `lib/features/artist/presentation/widgets/album_list.dart`, `lib/features/artist/presentation/widgets/artist_song_list_tile.dart`, `lib/features/playlist_album_content/presentation/screens/playlist_album_content_screen.dart`, `lib/features/podcasts/presentation/screens/podcast_detail_screen.dart`, `docs/immersive-ui-redesign.md` |
 | 2026-12-20 | Force immersive-only dark theme, remove theme selectors/onboarding chooser, and restyle settings/profile surfaces | `lib/main.dart`, `lib/core/providers/settings_provider.dart`, `lib/core/theme/app_theme.dart`, `lib/features/settings`, `lib/features/profile`, `lib/features/onboarding`, `lib/features/main_screen`, `lib/features/player`, `lib/features/downloads`, `docs/immersive-ui-redesign.md` |
+| 2026-12-20 | Reviewed the current Phase 5 implementation and marked the existing full-player, lyric, queue, and podcast work complete; recorded responsive-cover exceptions | `docs/immersive-ui-redesign.md` |

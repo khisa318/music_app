@@ -95,17 +95,14 @@ void main() {
       expect(theme.extension<MusiXAccent>()!.color, accent);
     });
 
-    test('light immersive theme keeps controls readable on white chrome', () {
-      final theme = AppTheme.immersiveLightTheme(accent);
+    test('immersive theme remains dark with readable text contrast', () {
+      final theme = AppTheme.immersiveDarkTheme(accent);
 
-      expect(theme.colorScheme.onSurface, ImmersiveTokens.lightPrimaryText);
-      expect(
-        theme.dialogTheme.backgroundColor,
-        ImmersiveTokens.lightRaisedSurface,
-      );
+      expect(theme.brightness, Brightness.dark);
+      expect(theme.colorScheme.onSurface, ImmersiveTokens.textPrimary);
       expect(
         theme.textTheme.bodyMedium?.color,
-        ImmersiveTokens.lightSecondaryText,
+        ImmersiveTokens.textSecondary,
       );
     });
   });

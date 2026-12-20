@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/errors/network_failure.dart';
+import '../../core/immersive/immersive_glass.dart';
 import '../../core/immersive/immersive_tokens.dart';
 
 enum AppSnackBarType { info, success, error, warning }
@@ -85,39 +87,63 @@ class AppSnackBar {
     VoidCallback? onAction,
   }) {
     final bg = _bgColor(type, accentColor: accentColor);
+    final platform = Theme.of(context).platform;
+    final isMobile =
+        !kIsWeb &&
+        MediaQuery.sizeOf(context).width < 600 &&
+        (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
     final effectiveDuration =
         duration ??
         (type == AppSnackBarType.error || type == AppSnackBarType.warning
             ? const Duration(seconds: 4)
             : const Duration(seconds: 3));
 
+    final content = Row(
+      children: [
+        Icon(_icon(type), color: Colors.white, size: AppDimens.iconMd),
+        SizedBox(width: AppDimens.spacingMd),
+        Expanded(
+          child: Text(
+            message,
+            style: AppTextStyles.bodyMd().copyWith(
+              color: Colors.white,
+              fontWeight: AppTextStyles.weightMedium,
+            ),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (onAction != null && actionLabel != null)
+          _SnackBarActionButton(label: actionLabel, onPressed: onAction),
+      ],
+    );
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Row(
-            children: [
-              Icon(_icon(type), color: Colors.white, size: AppDimens.iconMd),
-              SizedBox(width: AppDimens.spacingMd),
-              Expanded(
-                child: Text(
-                  message,
-                  style: AppTextStyles.bodyMd().copyWith(
-                    color: Colors.white,
-                    fontWeight: AppTextStyles.weightMedium,
+          content: isMobile
+              ? ImmersiveGlass(
+                  borderRadius: BorderRadius.circular(
+                    ImmersiveTokens.cardRadius,
                   ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (onAction != null && actionLabel != null)
-                _SnackBarActionButton(label: actionLabel, onPressed: onAction),
-            ],
-          ),
-          backgroundColor: bg.withValues(alpha: 0.86),
+                  fill: bg,
+                  opacity: 0.68,
+                  blur: 14,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimens.paddingLg,
+                    vertical: AppDimens.paddingMd,
+                  ),
+                  child: content,
+                )
+              : content,
+          backgroundColor: isMobile
+              ? Colors.transparent
+              : bg.withValues(alpha: 0.86),
           duration: effectiveDuration,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(AppDimens.paddingLg),
+          padding: isMobile ? EdgeInsets.zero : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
             side: const BorderSide(color: ImmersiveTokens.glassEdge),
