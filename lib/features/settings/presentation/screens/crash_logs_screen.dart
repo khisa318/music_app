@@ -63,41 +63,15 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
 
   Future<void> _clearChannel(String channel) async {
     final settings = Provider.of<SettingsProvider>(context, listen: false);
-    final isDarkMode = settings.themeMode == ThemeMode.dark;
     final accentColor = settings.accentColor;
 
-    final confirmed = await showGlassDialog<bool>(
+    final confirmed = await showGlassConfirmation(
       context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: glassDialogColor(c),
-        title: Text(
-          'clear_logs'.tr(args: [channel]),
-          style: AppTextStyles.titleLg(isDarkMode: isDarkMode),
-        ),
-        content: Text(
-          'clear_logs_message'.tr(args: [channel]),
-          style: AppTextStyles.bodyMd(isDarkMode: isDarkMode),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(
-              'cancel'.tr(),
-              style: AppTextStyles.bodyMd(isDarkMode: isDarkMode),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(
-              'confirm_button'.tr(),
-              style: AppTextStyles.bodyMd(
-                isDarkMode: isDarkMode,
-                color: accentColor,
-              ),
-            ),
-          ),
-        ],
-      ),
+      title: 'clear_logs'.tr(args: [channel]),
+      message: 'clear_logs_message'.tr(args: [channel]),
+      cancelLabel: 'cancel'.tr(),
+      confirmLabel: 'confirm_button'.tr(),
+      destructive: true,
     );
 
     if (confirmed == true) {
@@ -139,44 +113,13 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
                     color: MainScreenColors.getTextColor(themeData.isDarkMode),
                   ),
                   onPressed: () async {
-                    final confirmed = await showGlassDialog<bool>(
+                    final confirmed = await showGlassConfirmation(
                       context: context,
-                      builder: (c) => AlertDialog(
-                        backgroundColor: glassDialogColor(c),
-                        title: Text(
-                          'clear_all_logs'.tr(),
-                          style: AppTextStyles.titleLg(
-                            isDarkMode: themeData.isDarkMode,
-                          ),
-                        ),
-                        content: Text(
-                          'clear_all_logs_message'.tr(),
-                          style: AppTextStyles.bodyMd(
-                            isDarkMode: themeData.isDarkMode,
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(c, false),
-                            child: Text(
-                              'cancel'.tr(),
-                              style: AppTextStyles.bodyMd(
-                                isDarkMode: themeData.isDarkMode,
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(c, true),
-                            child: Text(
-                              'confirm_button'.tr(),
-                              style: AppTextStyles.bodyMd(
-                                isDarkMode: themeData.isDarkMode,
-                                color: themeData.accentColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      title: 'clear_all_logs'.tr(),
+                      message: 'clear_all_logs_message'.tr(),
+                      cancelLabel: 'cancel'.tr(),
+                      confirmLabel: 'confirm_button'.tr(),
+                      destructive: true,
                     );
                     if (confirmed == true) {
                       await logService.clearLogs();

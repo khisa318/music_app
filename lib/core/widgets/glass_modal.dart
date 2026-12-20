@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:liquidum/liquidum.dart';
 import 'package:provider/provider.dart';
 
 import '../constants/app_dimens.dart';
@@ -41,6 +42,11 @@ class GlassSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.dependOnInheritedWidgetOfExactType<_GlassSheetScope>() !=
+        null) {
+      return child;
+    }
+
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final platform = Theme.of(context).platform;
     final isMobile =
@@ -72,26 +78,145 @@ class GlassSheet extends StatelessWidget {
       color: Colors.transparent,
       borderRadius: borderRadius,
       clipBehavior: Clip.antiAlias,
-      child: glass,
+      child: _GlassSheetScope(child: glass),
     );
   }
+}
+
+class _GlassSheetScope extends InheritedWidget {
+  const _GlassSheetScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_GlassSheetScope oldWidget) => false;
+}
+
+bool _isImmersiveMobile(BuildContext context) {
+  final platform = Theme.of(context).platform;
+  return !kIsWeb &&
+      MediaQuery.sizeOf(context).width < 600 &&
+      (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+}
+
+/// Presents a standard modal sheet with a Liquidum surface on mobile.
+///
+/// Existing sheets that already include [GlassSheet] keep their content and
+/// layout; the inherited scope prevents a second glass layer.
+Future<T?> showImmersiveModalBottomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  Color? backgroundColor,
+  String? barrierLabel,
+  double? elevation,
+  ShapeBorder? shape,
+  Clip? clipBehavior,
+  BoxConstraints? constraints,
+  Color? barrierColor,
+  bool isScrollControlled = false,
+  double scrollControlDisabledMaxHeightRatio = 9.0 / 16.0,
+  bool useRootNavigator = false,
+  bool isDismissible = true,
+  bool enableDrag = true,
+  bool? showDragHandle,
+  bool useSafeArea = false,
+  RouteSettings? routeSettings,
+  AnimationController? transitionAnimationController,
+  Offset? anchorPoint,
+  AnimationStyle? sheetAnimationStyle,
+  bool? requestFocus,
+}) {
+  final mobile = _isImmersiveMobile(context);
+  return showModalBottomSheet<T>(
+    context: context,
+    builder: (sheetContext) {
+      final content = builder(sheetContext);
+      return mobile ? GlassSheet(child: content) : content;
+    },
+    backgroundColor: mobile ? Colors.transparent : backgroundColor,
+    barrierLabel: barrierLabel,
+    elevation: mobile ? 0 : elevation,
+    shape: mobile
+        ? shape ??
+              const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              )
+        : shape,
+    clipBehavior: mobile ? clipBehavior ?? Clip.antiAlias : clipBehavior,
+    constraints: constraints,
+    barrierColor: barrierColor,
+    isScrollControlled: isScrollControlled,
+    scrollControlDisabledMaxHeightRatio: scrollControlDisabledMaxHeightRatio,
+    useRootNavigator: useRootNavigator,
+    isDismissible: isDismissible,
+    enableDrag: enableDrag,
+    showDragHandle: showDragHandle,
+    useSafeArea: useSafeArea,
+    routeSettings: routeSettings,
+    transitionAnimationController: transitionAnimationController,
+    anchorPoint: anchorPoint,
+    sheetAnimationStyle: sheetAnimationStyle,
+    requestFocus: requestFocus,
+  );
 }
 
 /// The tint used by glass dialogs, so an `AlertDialog` that needs an explicit
 /// colour can stay translucent instead of falling back to an opaque surface.
 Color glassDialogColor(BuildContext context) {
   final bool isDark = Theme.of(context).brightness == Brightness.dark;
-  final platform = Theme.of(context).platform;
-  final isMobile =
-      !kIsWeb &&
-      MediaQuery.sizeOf(context).width < 600 &&
-      (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+  final isMobile = _isImmersiveMobile(context);
   final alpha = isMobile
       ? 0.58
       : isDark
       ? 0.84
       : 0.92;
   return ImmersiveTokens.raisedSurface.withValues(alpha: alpha);
+}
+
+/// Uses Liquidum's native glass alert on mobile and keeps a Material fallback
+/// for wider layouts.
+Future<bool?> showGlassConfirmation({
+  required BuildContext context,
+  required String title,
+  required String message,
+  required String cancelLabel,
+  required String confirmLabel,
+  bool destructive = false,
+}) async {
+  if (_isImmersiveMobile(context)) {
+    final action = await showGlassAlert(
+      context: context,
+      title: title,
+      message: message,
+      actions: [
+        GlassAlertAction(label: cancelLabel, cancel: true),
+        GlassAlertAction(label: confirmLabel, destructive: destructive),
+      ],
+    );
+    return action == null ? null : !action.cancel;
+  }
+
+  return showGlassDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: glassDialogColor(dialogContext),
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(cancelLabel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          style: destructive
+              ? TextButton.styleFrom(
+                  foregroundColor: ImmersiveTokens.destructive,
+                )
+              : null,
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Shows a dialog over a blurred page.

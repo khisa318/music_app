@@ -647,7 +647,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
   }
 
   void _showSongOptions(Map<String, dynamic> song, bool isDarkMode) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -662,46 +662,13 @@ class _DownloadsScreenState extends State<DownloadsScreen>
   }
 
   Future<void> _confirmDeleteDownloadedSong(Map<String, dynamic> song) async {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final confirmed = await showGlassDialog<bool>(
+    final confirmed = await showGlassConfirmation(
       context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          backgroundColor: glassDialogColor(dialogContext),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
-          ),
-          title: Text(
-            'delete_songs'.tr(),
-            style: AppTextStyles.titleSm(isDarkMode: isDarkMode).copyWith(
-              fontWeight: AppTextStyles.weightBold,
-              color: MainScreenColors.getTextColor(isDarkMode),
-            ),
-          ),
-          content: Text(
-            'are_you_sure_you_want_to_delete_selected_songs'.tr(args: ['1']),
-            style: AppTextStyles.bodyMd(isDarkMode: isDarkMode),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(
-                'cancel'.tr(),
-                style: AppTextStyles.button(
-                  color: MainScreenColors.getTextColor(isDarkMode),
-                ),
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-            ),
-            TextButton(
-              child: Text(
-                'delete'.tr(),
-                style: AppTextStyles.button(color: Colors.red),
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-            ),
-          ],
-        );
-      },
+      title: 'delete_songs'.tr(),
+      message: 'are_you_sure_you_want_to_delete_selected_songs'.tr(args: ['1']),
+      cancelLabel: 'cancel'.tr(),
+      confirmLabel: 'delete'.tr(),
+      destructive: true,
     );
 
     if (confirmed == true && mounted) {
@@ -720,7 +687,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
   void _showStorageInfoSheet(bool isDarkMode) {
     final downloadProvider = context.read<DownloadProvider>();
 
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1423,46 +1390,13 @@ class _DownloadsScreenState extends State<DownloadsScreen>
     }
 
     if (message != null) {
-      final confirmed = await showGlassDialog<bool>(
+      final confirmed = await showGlassConfirmation(
         context: context,
-        builder: (BuildContext dialogContext) {
-          return AlertDialog(
-            backgroundColor: glassDialogColor(dialogContext),
-
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
-            ),
-            title: Text(
-              'clear_all'.tr(),
-              style: AppTextStyles.titleSm(isDarkMode: isDarkMode).copyWith(
-                fontWeight: AppTextStyles.weightBold,
-                color: MainScreenColors.getTextColor(isDarkMode),
-              ),
-            ),
-            content: Text(
-              message!,
-              style: AppTextStyles.bodyMd(isDarkMode: isDarkMode),
-            ),
-            actions: <Widget>[
-              TextButton(
-                child: Text(
-                  'cancel'.tr(),
-                  style: AppTextStyles.button(
-                    color: MainScreenColors.getTextColor(isDarkMode),
-                  ),
-                ),
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-              ),
-              TextButton(
-                child: Text(
-                  'clear'.tr(),
-                  style: AppTextStyles.button(color: Colors.red),
-                ),
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-              ),
-            ],
-          );
-        },
+        title: 'clear_all'.tr(),
+        message: message,
+        cancelLabel: 'cancel'.tr(),
+        confirmLabel: 'clear'.tr(),
+        destructive: true,
       );
       if (confirmed != true) return;
     }
@@ -1755,7 +1689,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
               if (_isSelectionMode) ...[
                 IconButton(
                   icon: const Icon(Icons.delete),
-                  onPressed: () => _deleteSelected(isDarkMode),
+                  onPressed: _deleteSelected,
                 ),
                 Consumer<DownloadProvider>(
                   builder: (context, downloadProvider, _) {
@@ -1952,7 +1886,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
   }
 
   void _showFullPlayerBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1983,48 +1917,16 @@ class _DownloadsScreenState extends State<DownloadsScreen>
     });
   }
 
-  Future<void> _deleteSelected(bool isDarkMode) async {
-    final confirmed = await showGlassDialog<bool>(
+  Future<void> _deleteSelected() async {
+    final confirmed = await showGlassConfirmation(
       context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          backgroundColor: glassDialogColor(dialogContext),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
-          ),
-          title: Text(
-            'delete_songs'.tr(),
-            style: AppTextStyles.titleSm(isDarkMode: isDarkMode).copyWith(
-              fontWeight: AppTextStyles.weightBold,
-              color: MainScreenColors.getTextColor(isDarkMode),
-            ),
-          ),
-          content: Text(
-            'are_you_sure_you_want_to_delete_selected_songs'.tr(
-              args: [_selectedSongs.length.toString()],
-            ),
-            style: AppTextStyles.bodyMd(isDarkMode: isDarkMode),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(
-                'cancel'.tr(),
-                style: AppTextStyles.button(
-                  color: MainScreenColors.getTextColor(isDarkMode),
-                ),
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-            ),
-            TextButton(
-              child: Text(
-                'delete'.tr(),
-                style: AppTextStyles.button(color: Colors.red),
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-            ),
-          ],
-        );
-      },
+      title: 'delete_songs'.tr(),
+      message: 'are_you_sure_you_want_to_delete_selected_songs'.tr(
+        args: [_selectedSongs.length.toString()],
+      ),
+      cancelLabel: 'cancel'.tr(),
+      confirmLabel: 'delete'.tr(),
+      destructive: true,
     );
 
     if (confirmed != true || !mounted) return;

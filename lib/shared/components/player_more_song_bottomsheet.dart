@@ -1264,7 +1264,7 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
                         : (currentLocalSong?['thumbnail'] ?? ''),
                     'artist': songArtist,
                   };
-                  showModalBottomSheet(
+                  showImmersiveModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
                     backgroundColor: Colors.transparent,

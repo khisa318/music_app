@@ -15,7 +15,7 @@ class DownloadSettingsSheet extends StatelessWidget {
   const DownloadSettingsSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
+    return showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

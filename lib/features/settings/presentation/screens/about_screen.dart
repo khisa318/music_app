@@ -95,7 +95,7 @@ class AboutSettingsScreen extends StatelessWidget {
     );
     if (initialIndex < 0) initialIndex = 0;
 
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

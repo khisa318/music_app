@@ -21,7 +21,7 @@ Future<void> showAudioOutputBottomSheet(
 
   if (!context.mounted) return;
 
-  await showModalBottomSheet<void>(
+  await showImmersiveModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,

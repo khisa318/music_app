@@ -15,6 +15,8 @@ import '../../../playlists/presentation/widgets/create_playlist_bottomsheet.dart
 import '../../../podcasts/presentation/screens/podcasts_screen.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
 import '../widgets/immersive_library_widgets.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class ImmersiveLibraryScreen extends StatefulWidget {
   const ImmersiveLibraryScreen({super.key});
@@ -221,7 +223,7 @@ class ImmersiveLibraryScreenState extends State<ImmersiveLibraryScreen> {
   }
 
   Future<void> _createPlaylist() async {
-    final result = await showModalBottomSheet<dynamic>(
+    final result = await showImmersiveModalBottomSheet<dynamic>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

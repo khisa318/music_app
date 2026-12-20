@@ -173,6 +173,79 @@ void main() {
     expect(find.byType(Glass), findsNothing);
   });
 
+  testWidgets('modal bottom sheets get one Liquidum surface on mobile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        Builder(
+          builder: (context) => FilledButton(
+            onPressed: () {
+              showImmersiveModalBottomSheet<void>(
+                context: context,
+                builder: (_) => const GlassSheet(child: Text('Sheet content')),
+              );
+            },
+            child: const Text('Open sheet'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open sheet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sheet content'), findsOneWidget);
+    expect(find.byType(Glass), findsOneWidget);
+  });
+
+  testWidgets('mobile glass confirmations return the selected action', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    bool? result;
+    await tester.pumpWidget(
+      _wrap(
+        Builder(
+          builder: (context) => FilledButton(
+            onPressed: () async {
+              result = await showGlassConfirmation(
+                context: context,
+                title: 'Delete item?',
+                message: 'This cannot be undone.',
+                cancelLabel: 'Cancel',
+                confirmLabel: 'Delete',
+                destructive: true,
+              );
+            },
+            child: const Text('Open confirmation'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open confirmation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(result, isTrue);
+
+    await tester.tap(find.text('Open confirmation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(result, isFalse);
+  });
+
   testWidgets('Immersive bottom chrome hosts mini player and tabs', (
     tester,
   ) async {

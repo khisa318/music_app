@@ -304,7 +304,7 @@ class _ExportImportSettingsScreenState
   }
 
   void _showExportBottomSheet(Color accentColor) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -365,7 +365,7 @@ class _ExportImportSettingsScreenState
     Map<String, dynamic> importData,
     Color accentColor,
   ) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

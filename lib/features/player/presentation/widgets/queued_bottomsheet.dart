@@ -27,70 +27,15 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
 
   Future<void> _showClearQueueDialog(
     BuildContext context,
-    bool isDarkMode,
-    Color accentColor,
     QueueProvider queueProvider,
   ) async {
-    final result = await showGlassDialog<bool>(
+    final result = await showGlassConfirmation(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
-        ),
-        title: Row(
-          children: [
-            Icon(Icons.delete_sweep_outlined, color: accentColor),
-            const SizedBox(width: AppDimens.spacingSmMd),
-            Text(
-              'Clear Queue?',
-              style: AppTextStyles.subtitle(
-                isDarkMode: isDarkMode,
-                color: MainScreenColors.getTextColor(isDarkMode),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          'Are you sure you want to clear the current queue?',
-          style: AppTextStyles.subtitle(isDarkMode: isDarkMode),
-        ),
-        actionsPadding: const EdgeInsets.symmetric(
-          horizontal: AppDimens.paddingLg,
-          vertical: AppDimens.paddingSm,
-        ),
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: MainScreenColors.getTextColor(isDarkMode),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.spacingXl,
-                vertical: AppDimens.spacingSmMd,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-              ),
-            ),
-            child: const Text('Cancel'),
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: accentColor,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.spacingXl,
-                vertical: AppDimens.spacingSmMd,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-              ),
-              elevation: 0,
-            ),
-            child: const Text('Clear'),
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
+      title: 'Clear Queue?',
+      message: 'Are you sure you want to clear the current queue?',
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Clear',
+      destructive: true,
     );
 
     if (result == true) {
@@ -388,8 +333,6 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                                     if (value == 'clear_queue') {
                                       _showClearQueueDialog(
                                         context,
-                                        isDarkMode,
-                                        accentColor,
                                         queueProvider,
                                       );
                                     }
@@ -475,9 +418,7 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                           ],
                         ),
                       ),
-                      Divider(
-                        color: ImmersiveTokens.separator,
-                      ),
+                      Divider(color: ImmersiveTokens.separator),
                       Expanded(
                         child: ReorderableListView.builder(
                           buildDefaultDragHandles: false,
@@ -507,87 +448,14 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                               ),
                               direction: DismissDirection.endToStart,
                               confirmDismiss: (direction) async {
-                                final result = await showGlassDialog<bool>(
+                                final result = await showGlassConfirmation(
                                   context: context,
-                                  builder: (context) => AlertDialog(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        AppDimens.radiusXxl,
-                                      ),
-                                    ),
-                                    title: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.delete_outline,
-                                          color: accentColor,
-                                        ),
-                                        const SizedBox(
-                                          width: AppDimens.spacingSmMd,
-                                        ),
-                                        Text(
-                                          'Remove from Queue?',
-                                          style: AppTextStyles.subtitle(
-                                            isDarkMode: isDarkMode,
-                                            color:
-                                                MainScreenColors.getTextColor(
-                                                  isDarkMode,
-                                                ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    content: Text(
+                                  title: 'Remove from Queue?',
+                                  message:
                                       'Are you sure you want to remove this track from the queue?',
-                                      style: AppTextStyles.subtitle(
-                                        isDarkMode: isDarkMode,
-                                      ),
-                                    ),
-                                    actionsPadding: const EdgeInsets.symmetric(
-                                      horizontal: AppDimens.paddingLg,
-                                      vertical: AppDimens.paddingSm,
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        style: TextButton.styleFrom(
-                                          foregroundColor:
-                                              MainScreenColors.getTextColor(
-                                                isDarkMode,
-                                              ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: AppDimens.spacingXl,
-                                            vertical: AppDimens.spacingSmMd,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              AppDimens.radiusLg,
-                                            ),
-                                          ),
-                                        ),
-                                        child: const Text('Cancel'),
-                                        onPressed: () =>
-                                            Navigator.of(context).pop(false),
-                                      ),
-                                      ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: accentColor,
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: AppDimens.spacingXl,
-                                            vertical: AppDimens.spacingSmMd,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              AppDimens.radiusLg,
-                                            ),
-                                          ),
-                                          elevation: 0,
-                                        ),
-                                        child: const Text('Delete'),
-                                        onPressed: () =>
-                                            Navigator.of(context).pop(true),
-                                      ),
-                                    ],
-                                  ),
+                                  cancelLabel: 'Cancel',
+                                  confirmLabel: 'Remove',
+                                  destructive: true,
                                 );
                                 if (result == true) {
                                   queueProvider.removeFromQueue(index);

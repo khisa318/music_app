@@ -17,6 +17,8 @@ import '../../data/search_screen_services.dart';
 import '../../data/voice_search_service.dart';
 import '../widgets/immersive_search_widgets.dart';
 import '../widgets/voice_search_overlay.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class _ImmersiveVideoSong {
   _ImmersiveVideoSong(this.video);
@@ -279,7 +281,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
     }
     if (songInfo.videoId.isEmpty) return;
 
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

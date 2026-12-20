@@ -12,6 +12,8 @@ import '../../../../core/models/song_model.dart';
 import '../../../../core/providers/download_provider.dart' as dp;
 import 'songs_options_bottomsheet_library.dart';
 import 'local_song_options_bottomsheet.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class LibrarySongListTile extends StatelessWidget {
   final Map<String, dynamic> song;
@@ -321,7 +323,7 @@ class LibrarySongListTile extends StatelessWidget {
                       size: AppDimens.iconMd * uiScale,
                     ),
                     onPressed: () {
-                      showModalBottomSheet(
+                      showImmersiveModalBottomSheet(
                         context: context,
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
@@ -344,7 +346,7 @@ class LibrarySongListTile extends StatelessWidget {
                       size: AppDimens.iconMd * uiScale,
                     ),
                     onPressed: () {
-                      showModalBottomSheet(
+                      showImmersiveModalBottomSheet(
                         context: context,
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,

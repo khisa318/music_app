@@ -31,6 +31,8 @@ import '../../../playlists/data/providers/playlist_album_library_provider.dart';
 import '../../../playlists/presentation/widgets/create_playlist_bottomsheet.dart';
 import '../widgets/download_tracker_banner.dart';
 import '../widgets/immersive_home_widgets.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class ImmersiveHomeScreen extends StatefulWidget {
   const ImmersiveHomeScreen({super.key});
@@ -155,7 +157,7 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
   }
 
   void _showSongOptions(SongInfo song) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -436,7 +438,7 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
   }
 
   Future<void> _createPlaylist() async {
-    final result = await showModalBottomSheet<dynamic>(
+    final result = await showImmersiveModalBottomSheet<dynamic>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

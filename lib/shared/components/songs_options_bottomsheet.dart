@@ -366,55 +366,14 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
                 icon: Icons.delete,
                 text: 'remove_from_downloads'.tr(),
                 onTap: () async {
-                  final confirmed = await showGlassDialog<bool>(
+                  final confirmed = await showGlassConfirmation(
                     context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        backgroundColor: glassDialogColor(context),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
-                        ),
-                        title: Text(
-                          'delete_songs'.tr(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: widget.isDarkMode
-                                ? Colors.white
-                                : Colors.black,
-                          ),
-                        ),
-                        content: Text(
-                          'are_you_sure_you_want_to_delete_selected_songs'.tr(
-                            args: ['1'],
-                          ),
-                          style: TextStyle(
-                            color: widget.isDarkMode
-                                ? Colors.white70
-                                : Colors.black87,
-                          ),
-                        ),
-                        actions: <Widget>[
-                          TextButton(
-                            child: Text(
-                              'cancel'.tr(),
-                              style: TextStyle(color: textColor),
-                            ),
-                            onPressed: () {
-                              Navigator.of(context).pop(false);
-                            },
-                          ),
-                          TextButton(
-                            child: Text(
-                              'delete'.tr(),
-                              style: const TextStyle(color: ImmersiveTokens.destructive),
-                            ),
-                            onPressed: () {
-                              Navigator.of(context).pop(true);
-                            },
-                          ),
-                        ],
-                      );
-                    },
+                    title: 'delete_songs'.tr(),
+                    message: 'are_you_sure_you_want_to_delete_selected_songs'
+                        .tr(args: ['1']),
+                    cancelLabel: 'cancel'.tr(),
+                    confirmLabel: 'delete'.tr(),
+                    destructive: true,
                   );
 
                   if (confirmed == true) {
@@ -505,7 +464,7 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
       'artist': artistsText,
     };
 
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,

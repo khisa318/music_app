@@ -25,6 +25,8 @@ import '../../../search/presentation/screens/search_screen.dart';
 import '../../../stats/presentation/screens/stats_screen.dart';
 import '../../../trending/presentation/screens/trending_screen.dart';
 import 'full_player_screen.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class DesktopMainScreen extends StatefulWidget {
   const DesktopMainScreen({super.key});
@@ -377,7 +379,7 @@ class _DesktopMainScreenState extends State<DesktopMainScreen> {
                                 ) {
                                   if (MediaQuery.of(wrapperContext).size.width <
                                       AppDimens.breakpointMobile) {
-                                    showModalBottomSheet(
+                                    showImmersiveModalBottomSheet(
                                       context: wrapperContext,
                                       isScrollControlled: true,
                                       backgroundColor: Colors.transparent,

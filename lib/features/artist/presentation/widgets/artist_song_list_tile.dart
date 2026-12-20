@@ -9,6 +9,8 @@ import '../../../../core/models/song_model.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/providers/download_provider.dart';
 import 'songs_options_bottomsheet_artist.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class ArtistSongListTile extends StatelessWidget {
   final dynamic song;
@@ -47,7 +49,7 @@ class ArtistSongListTile extends StatelessWidget {
   }
 
   void _showOptionsBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

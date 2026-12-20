@@ -1285,86 +1285,43 @@ class _LibraryScreenState extends State<LibraryScreen>
     });
   }
 
-  void _deleteSelectedSongs(bool isDarkMode) {
-    showGlassDialog(
+  Future<void> _deleteSelectedSongs() async {
+    final selectedSongs = List<String>.of(_selectedSongs);
+    final currentTab = _currentTab;
+    final favoriteProvider = context.read<FavoriteSongProvider>();
+    final downloadProvider = context.read<DownloadProvider>();
+    final playerProvider = context.read<PlayerProvider>();
+    final confirmed = await showGlassConfirmation(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: glassDialogColor(context),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Text(
-            'delete_songs'.tr(),
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: isDarkMode ? Colors.white : Colors.black,
-            ),
-          ),
-          content: Text(
-            'are_you_sure_you_want_to_delete_selected_songs'.tr(
-              args: [_selectedSongs.length.toString()],
-            ),
-            style: TextStyle(
-              color: isDarkMode ? Colors.white70 : Colors.black87,
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(
-                'cancel'.tr(),
-                style: TextStyle(color: Theme.of(context).colorScheme.primary),
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            TextButton(
-              child: Text(
-                'delete'.tr(),
-                style: const TextStyle(color: Colors.red),
-              ),
-              onPressed: () async {
-                final favoriteProvider = Provider.of<FavoriteSongProvider>(
-                  context,
-                  listen: false,
-                );
-                final downloadProvider = Provider.of<DownloadProvider>(
-                  context,
-                  listen: false,
-                );
-                final playerProvider = Provider.of<PlayerProvider>(
-                  context,
-                  listen: false,
-                );
-
-                for (String songId in _selectedSongs) {
-                  switch (_currentTab) {
-                    case 'favorites':
-                      await favoriteProvider.removeLikedSong(songId);
-                      break;
-                    case 'downloads':
-                      await downloadProvider.deleteDownloadedSong(songId);
-                      break;
-                    case 'recently_played':
-                      await playerProvider.removeLastPlayed(songId);
-                      break;
-                  }
-                }
-
-                if (!context.mounted) return;
-
-                setState(() {
-                  _isSelectionMode = false;
-                  _selectedSongs.clear();
-                });
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
+      title: 'delete_songs'.tr(),
+      message: 'are_you_sure_you_want_to_delete_selected_songs'.tr(
+        args: [selectedSongs.length.toString()],
+      ),
+      cancelLabel: 'cancel'.tr(),
+      confirmLabel: 'delete'.tr(),
+      destructive: true,
     );
+    if (!mounted || confirmed != true) return;
+
+    for (final songId in selectedSongs) {
+      switch (currentTab) {
+        case 'favorites':
+          await favoriteProvider.removeLikedSong(songId);
+          break;
+        case 'downloads':
+          await downloadProvider.deleteDownloadedSong(songId);
+          break;
+        case 'recently_played':
+          await playerProvider.removeLastPlayed(songId);
+          break;
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _isSelectionMode = false;
+      _selectedSongs.clear();
+    });
   }
 
   Widget _buildSelectionMenu(Color accentColor, bool isDarkMode) {
@@ -1422,7 +1379,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                   onPressed: _selectedSongs.isNotEmpty
-                      ? () => _deleteSelectedSongs(isDarkMode)
+                      ? _deleteSelectedSongs
                       : null,
                 ),
                 IconButton(

@@ -30,6 +30,8 @@ import '../widgets/sleep_timer_bottomsheet.dart';
 import '../widgets/video_mode_dialog.dart';
 import '../widgets/volume_bottomsheet.dart';
 import '../widgets/youtube_video_player.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 enum _PlayerPanel { none, lyrics, queue }
 
@@ -1143,7 +1145,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   }
 
   void _showSleepTimerBottomSheet() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1152,7 +1154,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   }
 
   void _showVolumeBottomSheet() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1161,7 +1163,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   }
 
   void _openEqualizer() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       constraints: BoxConstraints(
@@ -1175,7 +1177,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   }
 
   void _showMoreSheet() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       constraints: BoxConstraints(

@@ -14,6 +14,8 @@ import '../../core/providers/download_provider.dart' as dp;
 import '../../core/providers/settings_provider.dart';
 
 import 'songs_options_bottomsheet.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class SongListTile extends StatelessWidget {
   final dynamic song;
@@ -109,7 +111,7 @@ class SongListTile extends StatelessWidget {
     );
 
     void showOptionsBottomSheet() {
-      showModalBottomSheet(
+      showImmersiveModalBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,

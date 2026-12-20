@@ -80,7 +80,7 @@ class _LibraryHubScreenState extends State<LibraryHubScreen>
   }
 
   Future<void> _createPlaylist() async {
-    final result = await showModalBottomSheet<dynamic>(
+    final result = await showImmersiveModalBottomSheet<dynamic>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -142,7 +142,7 @@ class _LibraryHubScreenState extends State<LibraryHubScreen>
   }
 
   void _openFilterSheet() {
-    showModalBottomSheet<void>(
+    showImmersiveModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

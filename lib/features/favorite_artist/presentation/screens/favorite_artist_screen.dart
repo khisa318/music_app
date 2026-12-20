@@ -490,24 +490,13 @@ class _FavoriteArtistsScreenState extends State<FavoriteArtistsScreen>
                 ),
                 confirmDismiss: (_) async {
                   final confirmed =
-                      await showGlassDialog<bool>(
+                      await showGlassConfirmation(
                         context: context,
-                        builder: (c) => AlertDialog(
-                          title: const Text('Remove favorite'),
-                          content: Text(
-                            'Remove "${artist['name']}" from favorites?',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(c, false),
-                              child: const Text('Cancel'),
-                            ),
-                            ElevatedButton(
-                              onPressed: () => Navigator.pop(c, true),
-                              child: const Text('Remove'),
-                            ),
-                          ],
-                        ),
+                        title: 'Remove favorite',
+                        message: 'Remove "${artist['name']}" from favorites?',
+                        cancelLabel: 'Cancel',
+                        confirmLabel: 'Remove',
+                        destructive: true,
                       ) ??
                       false;
                   return confirmed;

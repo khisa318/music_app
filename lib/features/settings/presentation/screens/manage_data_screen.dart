@@ -607,45 +607,14 @@ void _showModernConfirmationDialog({
   required Future<void> Function() onConfirm,
   required bool isDarkMode,
   required Color accentColor,
-}) {
-  showGlassDialog(
+}) async {
+  final confirmed = await showGlassConfirmation(
     context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: glassDialogColor(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-      ),
-      title: Text(title, style: AppTextStyles.titleSm(isDarkMode: isDarkMode)),
-      content: Text(
-        message,
-        style: AppTextStyles.bodyMd(isDarkMode: isDarkMode).copyWith(
-          color: MainScreenColors.getTextColor(
-            isDarkMode,
-          ).withValues(alpha: 0.8),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            'cancel'.tr(),
-            style: AppTextStyles.subtitle(
-              isDarkMode: isDarkMode,
-              color: accentColor,
-            ),
-          ),
-        ),
-        TextButton(
-          onPressed: () async {
-            Navigator.pop(context);
-            await onConfirm();
-          },
-          child: Text(
-            'confirm_button'.tr(),
-            style: AppTextStyles.button(color: accentColor),
-          ),
-        ),
-      ],
-    ),
+    title: title,
+    message: message,
+    cancelLabel: 'cancel'.tr(),
+    confirmLabel: 'confirm_button'.tr(),
+    destructive: true,
   );
+  if (confirmed == true) await onConfirm();
 }

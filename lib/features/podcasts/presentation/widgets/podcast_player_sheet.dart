@@ -10,9 +10,11 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../player/presentation/widgets/queued_bottomsheet.dart';
 import '../../data/providers/podcast_provider.dart';
 import 'podcast_widgets.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 void _showQueue(BuildContext context) {
-  showModalBottomSheet<void>(
+  showImmersiveModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
@@ -31,7 +33,7 @@ class PodcastPlayerSheet extends StatelessWidget {
     // both sit at the bottom, and stacking them hides the sheet's controls.
     podcast.setPlayerSheetOpen(true);
     try {
-      await showModalBottomSheet<void>(
+      await showImmersiveModalBottomSheet<void>(
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,

@@ -12,6 +12,8 @@ import '../../../../core/providers/stats_provider.dart';
 import '../widgets/artist_list.dart';
 import '../widgets/playback_bar_chart.dart';
 import '../widgets/summary_card.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class _StatsColors {
   static const Color dailyBar = Color(0xFF26C6DA);
@@ -116,7 +118,7 @@ class _StatsScreenState extends State<StatsScreen>
   }
 
   void _showFullPlayerBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

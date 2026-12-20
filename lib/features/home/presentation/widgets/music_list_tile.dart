@@ -8,6 +8,8 @@ import 'home_screen_shimmer.dart';
 import '../../../../shared/components/songs_options_bottomsheet.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/song_model.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class MusicListTile extends StatelessWidget {
   final Map<String, dynamic> song;
@@ -46,7 +48,7 @@ class MusicListTile extends StatelessWidget {
       duration: Duration(seconds: song['duration'] ?? 0),
     );
 
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

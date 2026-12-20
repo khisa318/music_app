@@ -29,6 +29,8 @@ import '../../../search/presentation/screens/search_screen.dart';
 
 import 'full_player_screen.dart';
 import 'library_hub_screen.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class MobileMainScreen extends StatefulWidget {
   const MobileMainScreen({super.key});
@@ -541,7 +543,7 @@ class _MobileMainScreenState extends State<MobileMainScreen> {
   // ---------------------------------------------------------------------------
 
   void _showFullPlayerBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

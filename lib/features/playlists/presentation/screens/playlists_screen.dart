@@ -1,4 +1,4 @@
-﻿import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
+import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -94,7 +94,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
   // ============================================================
 
   Future<void> _createNewPlaylist() async {
-    final result = await showModalBottomSheet<dynamic>(
+    final result = await showImmersiveModalBottomSheet<dynamic>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -132,36 +132,13 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
       return;
     }
 
-    final shouldDelete = await showGlassDialog<bool>(
+    final shouldDelete = await showGlassConfirmation(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: glassDialogColor(dialogContext),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          title: const Text('Delete playlist?'),
-          content: Text('Are you sure you want to delete "$name"?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
-              child: const Text('Delete'),
-            ),
-          ],
-        );
-      },
+      title: 'Delete playlist?',
+      message: 'Are you sure you want to delete "$name"?',
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Delete',
+      destructive: true,
     );
 
     if (shouldDelete != true || !mounted) {
@@ -1900,4 +1877,3 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     );
   }
 }
-

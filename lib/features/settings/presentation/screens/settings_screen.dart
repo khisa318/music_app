@@ -20,6 +20,8 @@ import '../widgets/settings_surface.dart';
 import 'about_screen.dart';
 import 'export_import_settings.dart';
 import '../../../ota/presentation/screens/ota_screen.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -221,7 +223,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showFullPlayerBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

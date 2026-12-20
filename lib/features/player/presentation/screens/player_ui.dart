@@ -26,6 +26,8 @@ import '../widgets/sleep_timer_bottomsheet.dart';
 import '../widgets/volume_bottomsheet.dart';
 import '../widgets/video_mode_dialog.dart';
 import '../../../../shared/components/app_snackbar.dart';
+import 'package:music_app/core/widgets/glass_modal.dart'
+    show showImmersiveModalBottomSheet;
 
 class PlayerUI extends StatefulWidget {
   final bool showFullScreen;
@@ -966,7 +968,7 @@ class PlayerUIState extends State<PlayerUI>
   }
 
   void _openEqualizer() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       isScrollControlled: true,
       constraints: BoxConstraints(
@@ -1004,7 +1006,7 @@ class PlayerUIState extends State<PlayerUI>
   }
 
   void _showQueueBottomSheet() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1025,7 +1027,7 @@ class PlayerUIState extends State<PlayerUI>
         ? MediaQuery.of(context).size.height
         : MediaQuery.of(context).size.height * AppDimens.sheetHeightFactor;
 
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1071,7 +1073,7 @@ class PlayerUIState extends State<PlayerUI>
   }
 
   void _showSleepTimerBottomSheet() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1080,7 +1082,7 @@ class PlayerUIState extends State<PlayerUI>
   }
 
   void _showVolumeBottomSheet() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1134,7 +1136,7 @@ class PlayerUIState extends State<PlayerUI>
   }
 
   void _showShareBottomSheet() {
-    showModalBottomSheet(
+    showImmersiveModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       constraints: BoxConstraints(
