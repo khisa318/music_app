@@ -66,7 +66,7 @@ class MusicSearch extends SearchDelegate<String> {
     return IconButton(
       tooltip: 'Back',
       icon: Icon(
-        Icons.arrow_back,
+        Icons.arrow_back_ios_new_rounded,
         color: MainScreenColors.getTextColor(
           Theme.of(context).brightness == Brightness.dark,
         ),

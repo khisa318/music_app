@@ -84,7 +84,7 @@ class LibrarySongSearchDelegate extends SearchDelegate<String> {
   @override
   Widget buildLeading(BuildContext context) {
     return IconButton(
-      icon: Icon(Icons.arrow_back, color: accentColor),
+      icon: Icon(Icons.arrow_back_ios_new_rounded, color: accentColor),
       onPressed: () {
         close(context, '');
       },

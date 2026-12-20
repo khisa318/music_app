@@ -70,7 +70,7 @@ class SongSearchDelegate extends SearchDelegate {
   Widget buildLeading(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return IconButton(
-      icon: Icon(Icons.arrow_back),
+      icon: Icon(Icons.arrow_back_ios_new_rounded),
       onPressed: () {
         close(context, null);
       },
