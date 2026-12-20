@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_dimens.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_components.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../playlist_album_content/presentation/screens/playlist_album_content_screen.dart';
@@ -35,18 +35,10 @@ class AlbumListScreen extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 title: Text(title, style: ImmersiveTokens.title),
-                leading: Padding(
-                  padding: const EdgeInsets.all(AppDimens.paddingSm),
-                  child: ImmersiveGlass(
-                    borderRadius: BorderRadius.circular(30),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.arrow_back_rounded,
-                        color: ImmersiveTokens.textPrimary,
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
+                leadingWidth: 64,
+                leading: const Padding(
+                  padding: EdgeInsets.only(left: AppDimens.paddingSm),
+                  child: Center(child: ImmersiveBackButton()),
                 ),
               ),
               body: Stack(

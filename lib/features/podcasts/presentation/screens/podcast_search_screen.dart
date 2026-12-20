@@ -7,6 +7,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/immersive/immersive_components.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/podcast_models.dart';
@@ -72,9 +73,10 @@ class _PodcastSearchScreenState extends State<PodcastSearchScreen> {
       appBar: AppBar(
         elevation: 0,
         titleSpacing: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_rounded),
+        leadingWidth: 64,
+        leading: const Padding(
+          padding: EdgeInsets.only(left: AppDimens.paddingSm),
+          child: Center(child: ImmersiveBackButton()),
         ),
         title: Container(
           height: 42,
