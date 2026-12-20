@@ -1,14 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../main_screen/router/display_route.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/providers/connectivity_provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/services/download_notification_service.dart';
-import '../../../../core/services/settings_storage_service.dart';
 import '../../../../shared/components/app_snackbar.dart';
+import 'favorite_artist_onboarding_screen.dart';
 
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
@@ -363,18 +363,16 @@ class _IntroScreenState extends State<IntroScreen>
     // Declining is fine and never blocks the rest of setup.
     await DownloadNotificationService().requestNotificationPermission();
 
-    final box = await SettingsStorageService.getBox();
-    await box.put('first_time', false);
-
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              FadeTransition(opacity: animation, child: const MainScreen()),
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) => FadeTransition(
+          opacity: animation,
+          child: const FavoriteArtistOnboardingScreen(),
         ),
-      );
-    }
+      ),
+    );
   }
 
   @override

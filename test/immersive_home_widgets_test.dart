@@ -71,12 +71,48 @@ void main() {
     final delegate =
         grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
     expect(delegate.crossAxisCount, 2);
+    expect(delegate.mainAxisExtent, 64);
+    expect(tester.getSize(find.byType(GridView)).height, 64);
 
     await tester.tap(find.text('Track 1'));
     expect(played?.videoId, '1');
 
     await tester.longPress(find.text('Track 2'));
     expect(longPressed?.videoId, '2');
+  });
+
+  testWidgets('Immersive home cards use compact Spotify-style tiles', (
+    tester,
+  ) async {
+    var opened = false;
+
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 400,
+          child: ImmersiveHomeCardGrid(
+            cards: [
+              ImmersiveHomeCard(
+                title: 'Daily Mix',
+                imageUrl: '',
+                icon: Icons.queue_music_rounded,
+                onTap: () => opened = true,
+              ),
+              const ImmersiveHomeCard(title: 'Made for You', imageUrl: ''),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    final delegate =
+        grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    expect(delegate.crossAxisCount, 2);
+    expect(delegate.mainAxisExtent, 64);
+
+    await tester.tap(find.text('Daily Mix'));
+    expect(opened, isTrue);
   });
 
   testWidgets('Immersive hero carousel shows featured card', (tester) async {

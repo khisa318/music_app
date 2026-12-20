@@ -135,6 +135,32 @@ class HomeScreenQueueService {
     }
   }
 
+  Future<void> playSongs(
+    List<SongInfo> songs,
+    String playlistId, {
+    required String playlistName,
+  }) async {
+    if (songs.isEmpty) throw Exception('No songs found in $playlistName.');
+
+    final playerProvider = Provider.of<PlayerProvider>(context, listen: false);
+    final queueProvider = Provider.of<QueueProvider>(context, listen: false);
+
+    try {
+      queueProvider.setQueue(
+        songs,
+        currentIndex: 0,
+        playlistId: playlistId,
+        playlistName: playlistName,
+      );
+      await queueProvider.saveQueue();
+      await playerProvider.playerService.playSong(songs.first);
+    } catch (e, stackTrace) {
+      debugPrint('Home playlist play request failed: $e');
+      debugPrint('$stackTrace');
+      throw Exception('Error playing $playlistName: ${e.toString()}');
+    }
+  }
+
   Future<void> playArtistSongs(String artistId) async {
     final playerProvider = Provider.of<PlayerProvider>(context, listen: false);
 

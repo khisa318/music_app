@@ -60,12 +60,14 @@ class LyricsDisplay extends StatefulWidget {
   final Stream<Duration> positionStream;
   final VoidCallback onClose;
   final Function(Duration) onSeek;
+  final bool showMiniPlayer;
 
   const LyricsDisplay({
     super.key,
     required this.positionStream,
     required this.onClose,
     required this.onSeek,
+    this.showMiniPlayer = true,
   });
 
   @override
@@ -221,10 +223,7 @@ class _LyricsDisplayState extends State<LyricsDisplay>
       if (lyricsResponse!.isSynced) {
         _parsedLyrics = _parseSyncedLyrics(lyricsResponse.lyrics);
       } else {
-        _parsedLyrics = lyricsResponse.lyrics
-            .split('\n')
-            .map((line) => LyricLine(text: line))
-            .toList();
+        _parsedLyrics = _parsePlainLyrics(lyricsResponse.lyrics);
       }
     } else {
       _parsedLyrics = [];
@@ -357,16 +356,28 @@ class _LyricsDisplayState extends State<LyricsDisplay>
       );
     }
 
-    // Some providers emit lines out of order; play them in time order so the
-    // active-line scan never stalls on an early timestamp.
+    // Providers can repeat the same row at the same timestamp; keep one copy
+    // while preserving repeated lyrics at their actual later timestamps.
     parsedLines.sort((a, b) => a.timestamp!.compareTo(b.timestamp!));
+    final uniqueLines = <LyricLine>[];
+    for (final line in parsedLines) {
+      if (uniqueLines.isNotEmpty) {
+        final previous = uniqueLines.last;
+        if (previous.timestamp == line.timestamp &&
+            previous.text.trim().toLowerCase() ==
+                line.text.trim().toLowerCase()) {
+          continue;
+        }
+      }
+      uniqueLines.add(line);
+    }
 
     final withEnds = <LyricLine>[];
-    for (var i = 0; i < parsedLines.length; i++) {
-      final line = parsedLines[i];
+    for (var i = 0; i < uniqueLines.length; i++) {
+      final line = uniqueLines[i];
       final start = line.timestamp!;
-      var end = i + 1 < parsedLines.length
-          ? parsedLines[i + 1].timestamp!
+      var end = i + 1 < uniqueLines.length
+          ? uniqueLines[i + 1].timestamp!
           : start + const Duration(milliseconds: 4500);
       // Guard against duplicate timestamps collapsing a line to zero length.
       if (end <= start) {
@@ -392,6 +403,21 @@ class _LyricsDisplayState extends State<LyricsDisplay>
     }
 
     return withEnds;
+  }
+
+  List<LyricLine> _parsePlainLyrics(String lyrics) {
+    final lines = <LyricLine>[];
+    String? previousText;
+
+    for (final rawLine in lyrics.split('\n')) {
+      final normalized = rawLine.trim().replaceAll(RegExp(r'\s+'), ' ');
+      final comparison = normalized.toLowerCase();
+      if (comparison.isNotEmpty && comparison == previousText) continue;
+
+      lines.add(LyricLine(text: rawLine));
+      previousText = comparison.isEmpty ? null : comparison;
+    }
+    return lines;
   }
 
   void _onTick(Duration elapsed) {
@@ -927,7 +953,7 @@ class _LyricsDisplayState extends State<LyricsDisplay>
                                   AppDimens.paddingLg,
                                   AppDimens.paddingXxl,
                                   AppDimens.paddingXxl +
-                                      (hasPlayer
+                                      (widget.showMiniPlayer && hasPlayer
                                           ? AppDimens.miniPlayerHeight +
                                                 AppDimens.spacingMd * 2
                                           : 0),
@@ -968,40 +994,44 @@ class _LyricsDisplayState extends State<LyricsDisplay>
                                   stops: [0.0, 0.11, 0.82, 1.0],
                                 ).createShader(rect),
                                 blendMode: BlendMode.dstIn,
-                                child: Center(
-                                  child: _entrance(
-                                    ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 720,
-                                      ),
-                                      child: LayoutBuilder(
-                                        builder: (context, constraints) {
-                                          // Size the lead-in/trailing gaps to
-                                          // the lyrics viewport, not the whole
-                                          // screen, so the first line starts
-                                          // in the upper third of the panel.
-                                          final double spacer =
-                                              constraints.maxHeight * 0.34;
-                                          return SingleChildScrollView(
-                                            controller: _scrollController,
-                                            physics: const BouncingScrollPhysics(
-                                              parent:
-                                                  AlwaysScrollableScrollPhysics(),
-                                            ),
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                SizedBox(height: spacer),
-                                                ..._buildLyricsLines(
-                                                  accentColor,
-                                                  lyricsFontSize,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppDimens.paddingLg,
+                                  ),
+                                  child: Center(
+                                    child: _entrance(
+                                      ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 680,
+                                        ),
+                                        child: LayoutBuilder(
+                                          builder: (context, constraints) {
+                                            final spacer =
+                                                constraints.maxHeight * 0.34;
+                                            return ClipRect(
+                                              child: SingleChildScrollView(
+                                                controller: _scrollController,
+                                                physics:
+                                                    const BouncingScrollPhysics(
+                                                      parent:
+                                                          AlwaysScrollableScrollPhysics(),
+                                                    ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    SizedBox(height: spacer),
+                                                    ..._buildLyricsLines(
+                                                      accentColor,
+                                                      lyricsFontSize,
+                                                    ),
+                                                    SizedBox(height: spacer),
+                                                  ],
                                                 ),
-                                                SizedBox(height: spacer),
-                                              ],
-                                            ),
-                                          );
-                                        },
+                                              ),
+                                            );
+                                          },
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1013,7 +1043,7 @@ class _LyricsDisplayState extends State<LyricsDisplay>
               ),
             ],
           ),
-          if (hasPlayer)
+          if (widget.showMiniPlayer && hasPlayer)
             Positioned(
               left: AppDimens.spacingMd,
               right: AppDimens.spacingMd,

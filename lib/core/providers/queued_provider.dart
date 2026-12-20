@@ -76,6 +76,14 @@ class QueueProvider with ChangeNotifier {
     }
   }
 
+  List<SongInfo> _uniqueSongs(Iterable<SongInfo> songs) {
+    final seen = <String>{};
+    return songs.where((song) {
+      final videoId = song.videoId.trim();
+      return videoId.isEmpty || seen.add(videoId);
+    }).toList();
+  }
+
   bool _isDuplicate(SongInfo song) {
     return _queue.any((item) => item.videoId == song.videoId);
   }
@@ -97,10 +105,22 @@ class QueueProvider with ChangeNotifier {
   Future<void> loadQueue() async {
     final data = await QueueStorage.loadQueue();
     if (data != null) {
-      _queue = (data['queue'] as List)
+      final loadedQueue = (data['queue'] as List)
           .map((json) => QueueStorage.mapToSong(json))
           .toList();
-      _currentIndex = data['currentIndex'] ?? 0;
+      final savedCurrentIndex = data['currentIndex'] is int
+          ? data['currentIndex'] as int
+          : 0;
+      final currentSong =
+          savedCurrentIndex >= 0 && savedCurrentIndex < loadedQueue.length
+          ? loadedQueue[savedCurrentIndex]
+          : null;
+      _queue = _uniqueSongs(loadedQueue);
+      final removedDuplicates = _queue.length != loadedQueue.length;
+      _currentIndex = currentSong == null
+          ? 0
+          : _queue.indexWhere((song) => song.videoId == currentSong.videoId);
+      if (_currentIndex < 0) _currentIndex = 0;
       _isShuffleEnabled = data['isShuffle'] ?? false;
       final repeatStr =
           data['repeatMode'] as String? ??
@@ -113,11 +133,16 @@ class QueueProvider with ChangeNotifier {
       _playlistId = data['playlistId'];
       _playlistName = data['playlistName'];
 
+      if (_isShuffleEnabled && _shuffleIndices.length != _queue.length) {
+        _updateShuffleIndices();
+      }
+
       if (_playerService != null) {
         _updatePlayerServiceShuffleMode();
         _updatePlayerServiceLoopMode();
       }
 
+      if (removedDuplicates) await saveQueue();
       notifyListeners();
     }
   }
@@ -353,7 +378,10 @@ class QueueProvider with ChangeNotifier {
     String? playlistId,
     String? playlistName,
   }) {
-    _queue = List<SongInfo>.from(songs);
+    final currentSong = currentIndex >= 0 && currentIndex < songs.length
+        ? songs[currentIndex]
+        : null;
+    _queue = _uniqueSongs(songs);
     _playlistId = playlistId;
     _playlistName = playlistName;
 
@@ -365,6 +393,11 @@ class QueueProvider with ChangeNotifier {
 
     if (_queue.isEmpty) {
       _currentIndex = 0;
+    } else if (currentSong != null) {
+      _currentIndex = _queue.indexWhere(
+        (song) => song.videoId == currentSong.videoId,
+      );
+      if (_currentIndex < 0) _currentIndex = 0;
     } else {
       if (currentIndex < 0) currentIndex = 0;
       if (currentIndex >= _queue.length) currentIndex = _queue.length - 1;

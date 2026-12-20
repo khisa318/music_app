@@ -81,7 +81,17 @@ class GlassSheet extends StatelessWidget {
 /// colour can stay translucent instead of falling back to an opaque surface.
 Color glassDialogColor(BuildContext context) {
   final bool isDark = Theme.of(context).brightness == Brightness.dark;
-  return ImmersiveTokens.raisedSurface.withValues(alpha: isDark ? 0.84 : 0.92);
+  final platform = Theme.of(context).platform;
+  final isMobile =
+      !kIsWeb &&
+      MediaQuery.sizeOf(context).width < 600 &&
+      (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+  final alpha = isMobile
+      ? 0.58
+      : isDark
+      ? 0.84
+      : 0.92;
+  return ImmersiveTokens.raisedSurface.withValues(alpha: alpha);
 }
 
 /// Shows a dialog over a blurred page.

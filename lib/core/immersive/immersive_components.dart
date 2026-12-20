@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/liquid_glass.dart';
 import 'immersive_glass.dart';
+import 'immersive_liquid_glass.dart';
 import 'immersive_mini_player.dart';
 import 'immersive_tokens.dart';
 
@@ -28,9 +28,43 @@ class ImmersiveTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final accent =
-        Theme.of(context).extension<MusiXAccent>()?.color ??
-        ImmersiveTokens.accent;
+
+    Widget? profileButton;
+    if (onProfileTap != null) {
+      profileButton = ImmersiveLiquidGlass(
+        reduceEffects:
+            Provider.of<SettingsProvider?>(
+              context,
+              listen: false,
+            )?.reduceEffectsEnabled ??
+            false,
+        borderRadius: BorderRadius.circular(20),
+        tint: Colors.white.withValues(alpha: 0.1),
+        interactive: true,
+        child: GestureDetector(
+          onTap: onProfileTap,
+          child: Semantics(
+            button: true,
+            label: 'Profile',
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.32),
+                  width: 1,
+                ),
+                image: const DecorationImage(
+                  image: AssetImage('assets/app_icon.png'),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     final content = Row(
       children: [
@@ -67,28 +101,7 @@ class ImmersiveTopBar extends StatelessWidget {
           ),
         ),
         ...actions,
-        if (onProfileTap != null) ...[
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onProfileTap,
-            child: Semantics(
-              button: true,
-              label: 'Profile',
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: accent, width: 2),
-                  image: const DecorationImage(
-                    image: AssetImage('assets/app_icon.png'),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+        if (profileButton != null) ...[const SizedBox(width: 8), profileButton],
       ],
     );
 
@@ -267,19 +280,38 @@ class ImmersiveBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final iconColor =
         color ?? (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white);
-    return LiquidGlass(
+    return ImmersiveLiquidGlass(
+      reduceEffects:
+          Provider.of<SettingsProvider?>(
+            context,
+            listen: false,
+          )?.reduceEffectsEnabled ??
+          false,
       borderRadius: BorderRadius.circular(22),
-      blur: 16,
       tint: Colors.white,
-      opacity: 0.12,
-      child: IconButton(
-        icon: Icon(
-          Icons.arrow_back_ios_new_rounded,
-          color: iconColor,
-          size: 20,
+      interactive: true,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onPressed ?? () => Navigator.of(context).maybePop(),
+            child: Semantics(
+              button: true,
+              label: MaterialLocalizations.of(context).backButtonTooltip,
+              child: Tooltip(
+                message: MaterialLocalizations.of(context).backButtonTooltip,
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: iconColor,
+                  size: 20,
+                ),
+              ),
+            ),
+          ),
         ),
-        onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
-        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       ),
     );
   }

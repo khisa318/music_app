@@ -61,8 +61,12 @@ surfaces, not across every list row or card.
   back handling, and player callbacks.
 - [x] **Full player:** Liquidum glass on the action row while preserving
   playback, lyrics, queue, and dismissal behavior.
-- [ ] **Remaining player controls:** evaluate seek/volume controls and
-  lyrics/queue entry points.
+- [~] **Player controls:** secondary transport actions now use a Liquidum
+  `GlassGroup`; keep seek/volume sliders on the existing implementation
+  because Liquidum's slider changes track-tap behavior.
+- [x] Add Liquidum glass to the mobile player's top-bar and panel-dismiss
+  buttons; preserve the same controls and callbacks on desktop.
+- [ ] **Remaining player surfaces:** evaluate lyrics/queue panel presentation.
 - [~] **Sheets and dialogs:** shared `GlassSheet` surfaces now use Liquidum on
   narrow mobile layouts. Custom sheet routes and dialogs remain to migrate
   selectively while preserving dismissal, scrolling, keyboard, action, and

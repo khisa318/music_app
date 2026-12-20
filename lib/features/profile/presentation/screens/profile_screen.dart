@@ -63,6 +63,10 @@ class ProfileScreen extends StatelessWidget {
             ? 310.0
             : 320.0;
 
+        if (isMobile) {
+          return _buildImmersiveMobileProfile(context);
+        }
+
         return SafeArea(
           top: false,
           bottom: false,
@@ -228,6 +232,210 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildImmersiveMobileProfile(BuildContext context) {
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 32, 20, 28),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        color: ImmersiveTokens.raisedSurface,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: ImmersiveTokens.separator),
+                      ),
+                      child: const Icon(
+                        Icons.music_note_rounded,
+                        color: Colors.white,
+                        size: 42,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'app_name_musix'.tr(),
+                      style: ImmersiveTokens.headline,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'welcome'.tr(),
+                      textAlign: TextAlign.center,
+                      style: ImmersiveTokens.subhead,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildMobileVersionBadge(),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildMobileSectionLabel('app_settings'.tr()),
+                    _buildMobileAction(
+                      icon: Icons.tune_rounded,
+                      title: 'settings'.tr(),
+                      subtitle: 'settings_subtitle'.tr(),
+                      onTap: () => _navigateTo(context, const SettingsScreen()),
+                    ),
+                    _buildMobileAction(
+                      icon: Icons.download_done_rounded,
+                      title: 'downloads'.tr(),
+                      subtitle: 'downloads_subtitle'.tr(),
+                      onTap: () =>
+                          _navigateTo(context, const DownloadsScreen()),
+                    ),
+                    _buildMobileAction(
+                      icon: Icons.show_chart_rounded,
+                      title: 'stats'.tr(),
+                      subtitle: 'stats_subtitle'.tr(),
+                      onTap: () => _navigateTo(context, const StatsScreen()),
+                    ),
+                    _buildMobileSectionLabel('connect_with_us'.tr()),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0B0B0B),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: ImmersiveTokens.separator),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        children: [
+                          _buildMobileLink(
+                            icon: Icons.send_rounded,
+                            label: 'Telegram',
+                            onTap: () =>
+                                _launchUrl('https://t.me/MusixUpdates'),
+                          ),
+                          _buildMobileLink(
+                            icon: Icons.code_rounded,
+                            label: 'GitHub',
+                            onTap: () => _launchUrl(
+                              'https://github.com/khisa318/music_app',
+                            ),
+                          ),
+                          _buildMobileLink(
+                            icon: Icons.language_rounded,
+                            label: 'Website',
+                            onTap: () =>
+                                _launchUrl('https://musix-website.vercel.app/'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _buildMobileSectionLabel('share'.tr()),
+                    _buildMobileAction(
+                      icon: Icons.ios_share_rounded,
+                      title: 'share_app'.tr(),
+                      subtitle: 'share_subtitle'.tr(),
+                      onTap: _shareApp,
+                    ),
+                    const SizedBox(height: AppDimens.bottomDockClearance),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileVersionBadge() {
+    return FutureBuilder<PackageInfo>(
+      future: _packageInfo,
+      builder: (context, snapshot) {
+        final version = snapshot.data?.version ?? '...';
+        final buildNumber = snapshot.data?.buildNumber ?? '';
+        return Text(
+          'v$version${buildNumber.isNotEmpty ? ' (${'build'.tr()} $buildNumber)' : ''}',
+          style: ImmersiveTokens.caption,
+        );
+      },
+    );
+  }
+
+  Widget _buildMobileSectionLabel(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 24, 2, 10),
+      child: Text(
+        title,
+        style: ImmersiveTokens.subhead.copyWith(
+          color: ImmersiveTokens.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileAction({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF0B0B0B),
+        border: Border.all(color: ImmersiveTokens.separator),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Icon(icon, color: Colors.white, size: 23),
+        title: Text(title, style: ImmersiveTokens.bodyStrong),
+        subtitle: Text(
+          subtitle,
+          style: ImmersiveTokens.caption,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          color: ImmersiveTokens.textSecondary,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileLink({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(foregroundColor: Colors.white),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 20),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: ImmersiveTokens.caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// The logo hero: a soft accent spotlight that fades into the page.
   Widget _buildHeader({
     required BuildContext context,
@@ -285,10 +493,10 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        ImmersiveTokens.coverSmallRadius,
-                      ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      ImmersiveTokens.coverSmallRadius,
+                    ),
                     child: Image.asset(
                       'assets/default_artwork.png',
                       width: logoSize,
@@ -315,8 +523,9 @@ class ProfileScreen extends StatelessWidget {
                   child: Text(
                     'welcome'.tr(),
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.bodyLg(isDarkMode: isDarkMode)
-                        .copyWith(color: ImmersiveTokens.textSecondary),
+                    style: AppTextStyles.bodyLg(
+                      isDarkMode: isDarkMode,
+                    ).copyWith(color: ImmersiveTokens.textSecondary),
                   ),
                 ),
 

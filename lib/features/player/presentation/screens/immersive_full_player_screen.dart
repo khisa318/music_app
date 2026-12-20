@@ -2,7 +2,9 @@ import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'package:liquidum/liquidum.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_dimens.dart';
@@ -289,13 +291,16 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     final isLocal = player.currentLocalSong != null;
     return Row(
       children: [
-        IconButton(
-          icon: const Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: Colors.white,
+        _playerChromeButton(
+          context,
+          IconButton(
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Colors.white,
+            ),
+            onPressed: widget.onMinimize,
+            tooltip: 'Minimize',
           ),
-          onPressed: widget.onMinimize,
-          tooltip: 'Minimize',
         ),
         Expanded(
           child: Column(
@@ -316,22 +321,45 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
           ),
         ),
         if (!isLocal)
-          IconButton(
-            icon: Icon(
-              _isVideoMode
-                  ? Icons.music_note_rounded
-                  : Icons.ondemand_video_rounded,
-              color: Colors.white,
+          _playerChromeButton(
+            context,
+            IconButton(
+              icon: Icon(
+                _isVideoMode
+                    ? Icons.music_note_rounded
+                    : Icons.ondemand_video_rounded,
+                color: Colors.white,
+              ),
+              onPressed: _toggleVideoMode,
+              tooltip: _isVideoMode ? 'Audio mode' : 'Video mode',
             ),
-            onPressed: _toggleVideoMode,
-            tooltip: _isVideoMode ? 'Audio mode' : 'Video mode',
           ),
-        IconButton(
-          icon: const Icon(Icons.more_horiz_rounded, color: Colors.white),
-          onPressed: _showMoreSheet,
-          tooltip: 'More',
+        _playerChromeButton(
+          context,
+          IconButton(
+            icon: const Icon(Icons.more_horiz_rounded, color: Colors.white),
+            onPressed: _showMoreSheet,
+            tooltip: 'More',
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _playerChromeButton(BuildContext context, Widget button) {
+    final platform = Theme.of(context).platform;
+    final isMobile =
+        !kIsWeb &&
+        MediaQuery.sizeOf(context).width < 600 &&
+        (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+    if (!isMobile) return button;
+
+    return ImmersiveLiquidGlass(
+      reduceEffects: context.watch<SettingsProvider>().reduceEffectsEnabled,
+      borderRadius: BorderRadius.circular(24),
+      tint: Colors.white.withValues(alpha: 0.1),
+      interactive: true,
+      child: SizedBox(width: 48, height: 48, child: button),
     );
   }
 
@@ -354,7 +382,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeOutCubic,
             child: showPanel
-                ? _buildMiniHeader(context, accent, player)
+                ? const SizedBox.shrink(key: ValueKey('panel-header-hidden'))
                 : SizedBox(
                     key: const ValueKey('artwork-area'),
                     height: (constraints.maxHeight * 0.42).clamp(220.0, 420.0),
@@ -368,14 +396,18 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
                     ),
                   ),
           ),
-          const SizedBox(height: 14),
+          if (!showPanel) const SizedBox(height: 14),
           if (!showPanel) _buildSongInfo(context, accent, player),
           if (!showPanel) const SizedBox(height: 14),
           if (showPanel)
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _buildPanel(context, accent),
+                child: _buildPanel(
+                  context,
+                  accent,
+                  showLyricsMiniPlayer: false,
+                ),
               ),
             ),
           PlayerControls.buildProgressBar(
@@ -386,10 +418,8 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
           ),
           const SizedBox(height: 10),
           _buildTransport(accent, queue),
-          const SizedBox(height: 10),
-          _buildVolumeRow(context, accent),
           const SizedBox(height: 8),
-          _buildActionRow(context, accent),
+          _buildActionRow(context, accent, showVolume: false),
         ],
       ),
     );
@@ -452,7 +482,11 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: _buildPanel(context, accent),
+                      child: _buildPanel(
+                        context,
+                        accent,
+                        showLyricsMiniPlayer: true,
+                      ),
                     ),
                   ),
                 PlayerControls.buildProgressBar(
@@ -648,23 +682,49 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   }
 
   Widget _buildTransport(Color accent, QueueProvider queue) {
-    return Row(
+    final platform = Theme.of(context).platform;
+    final settings = context.watch<SettingsProvider>();
+    final useLiquidGlass =
+        !kIsWeb &&
+        MediaQuery.sizeOf(context).width < 600 &&
+        (platform == TargetPlatform.android ||
+            platform == TargetPlatform.iOS) &&
+        !settings.reduceEffectsEnabled;
+
+    Widget glassButton(Widget button, {required bool interactive}) {
+      if (!useLiquidGlass) return button;
+      return Glass(
+        radius: 24,
+        tint: Colors.white.withValues(alpha: 0.1),
+        brightness: Brightness.dark,
+        interactive: interactive,
+        child: button,
+      );
+    }
+
+    final controls = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        IconButton(
-          iconSize: 28,
-          color: Colors.white70,
-          onPressed: () => queue.toggleShuffle(),
-          icon: Icon(
-            Icons.shuffle_rounded,
-            color: queue.isShuffleEnabled ? accent : Colors.white70,
+        glassButton(
+          IconButton(
+            iconSize: 28,
+            color: Colors.white70,
+            onPressed: () => queue.toggleShuffle(),
+            icon: Icon(
+              Icons.shuffle_rounded,
+              color: queue.isShuffleEnabled ? accent : Colors.white70,
+            ),
           ),
+          interactive: true,
         ),
-        IconButton(
-          iconSize: 38,
-          color: queue.hasPrevious ? Colors.white : Colors.white24,
-          onPressed: queue.hasPrevious ? _handlePrevious : null,
-          icon: const Icon(Icons.skip_previous_rounded),
+        glassButton(
+          IconButton(
+            iconSize: 38,
+            color: queue.hasPrevious ? Colors.white : Colors.white24,
+            onPressed: queue.hasPrevious ? _handlePrevious : null,
+            icon: const Icon(Icons.skip_previous_rounded),
+          ),
+          interactive: queue.hasPrevious,
         ),
         const SizedBox(width: 8),
         PlayerControls.buildPlayPauseButton(
@@ -676,24 +736,33 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
           iconSize: 40,
         ),
         const SizedBox(width: 8),
-        IconButton(
-          iconSize: 38,
-          color: queue.hasNext ? Colors.white : Colors.white24,
-          onPressed: queue.hasNext ? _handleNext : null,
-          icon: const Icon(Icons.skip_next_rounded),
-        ),
-        IconButton(
-          iconSize: 28,
-          color: queue.repeatMode != RepeatMode.off ? accent : Colors.white70,
-          onPressed: () => queue.toggleRepeat(),
-          icon: Icon(
-            queue.repeatMode == RepeatMode.one
-                ? Icons.repeat_one_rounded
-                : Icons.repeat_rounded,
+        glassButton(
+          IconButton(
+            iconSize: 38,
+            color: queue.hasNext ? Colors.white : Colors.white24,
+            onPressed: queue.hasNext ? _handleNext : null,
+            icon: const Icon(Icons.skip_next_rounded),
           ),
+          interactive: queue.hasNext,
+        ),
+        glassButton(
+          IconButton(
+            iconSize: 28,
+            color: queue.repeatMode != RepeatMode.off ? accent : Colors.white70,
+            onPressed: () => queue.toggleRepeat(),
+            icon: Icon(
+              queue.repeatMode == RepeatMode.one
+                  ? Icons.repeat_one_rounded
+                  : Icons.repeat_rounded,
+            ),
+          ),
+          interactive: true,
         ),
       ],
     );
+    return useLiquidGlass
+        ? GlassGroup(brightness: Brightness.dark, child: controls)
+        : controls;
   }
 
   Widget _buildVolumeRow(BuildContext context, Color accent) {
@@ -737,7 +806,11 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     );
   }
 
-  Widget _buildActionRow(BuildContext context, Color accent) {
+  Widget _buildActionRow(
+    BuildContext context,
+    Color accent, {
+    bool showVolume = true,
+  }) {
     return ImmersiveLiquidGlass(
       reduceEffects: context.watch<SettingsProvider>().reduceEffectsEnabled,
       borderRadius: BorderRadius.circular(20),
@@ -768,7 +841,12 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
             active: _panel == _PlayerPanel.queue,
             accent: accent,
           ),
-          _actionIcon(Icons.devices_rounded, 'Volume', _showVolumeBottomSheet),
+          if (showVolume)
+            _actionIcon(
+              Icons.devices_rounded,
+              'Volume',
+              _showVolumeBottomSheet,
+            ),
           Consumer<DownloadProvider>(
             builder: (context, downloadProvider, _) {
               final song = _playerProvider.currentSong;
@@ -864,16 +942,23 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
               ],
             ),
           ),
-          IconButton(
-            onPressed: () => setState(() => _panel = _PlayerPanel.none),
-            icon: const Icon(Icons.close_rounded, color: Colors.white70),
+          _playerChromeButton(
+            context,
+            IconButton(
+              onPressed: () => setState(() => _panel = _PlayerPanel.none),
+              icon: const Icon(Icons.close_rounded, color: Colors.white70),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPanel(BuildContext context, Color accent) {
+  Widget _buildPanel(
+    BuildContext context,
+    Color accent, {
+    required bool showLyricsMiniPlayer,
+  }) {
     return ImmersiveGlass(
       borderRadius: BorderRadius.circular(20),
       padding: EdgeInsets.zero,
@@ -883,6 +968,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
             ? const QueueBottomSheet()
             : LyricsDisplay(
                 positionStream: _playerService.positionStream,
+                showMiniPlayer: showLyricsMiniPlayer,
                 onClose: () => setState(() => _panel = _PlayerPanel.none),
                 onSeek: (p) => _playerService.seek(p),
               ),

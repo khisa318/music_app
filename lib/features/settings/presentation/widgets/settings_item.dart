@@ -35,13 +35,17 @@ class SettingsItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = isSettingsImmersiveMobile(context);
+    final effectiveDarkMode = settingsDarkMode(context, isDarkMode);
+    final effectiveAccent = mobile ? Colors.white : accentColor;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
-        splashColor: accentColor.withValues(alpha: 0.12),
-        highlightColor: accentColor.withValues(alpha: 0.06),
+        splashColor: effectiveAccent.withValues(alpha: 0.12),
+        highlightColor: effectiveAccent.withValues(alpha: 0.06),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppDimens.paddingLg,
@@ -55,20 +59,30 @@ class SettingsItem extends StatelessWidget {
                 padding: const EdgeInsets.all(AppDimens.spacingSm),
                 decoration: BoxDecoration(
                   color: ImmersiveTokens.raisedSurface,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      accentColor.withValues(alpha: 0.18),
-                      accentColor.withValues(alpha: 0.04),
-                    ],
-                  ),
+                  gradient: mobile
+                      ? null
+                      : LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            accentColor.withValues(alpha: 0.18),
+                            accentColor.withValues(alpha: 0.04),
+                          ],
+                        ),
                   borderRadius: BorderRadius.circular(
                     ImmersiveTokens.coverSmallRadius,
                   ),
-                  border: Border.all(color: ImmersiveTokens.glassEdge),
+                  border: Border.all(
+                    color: mobile
+                        ? ImmersiveTokens.separator
+                        : ImmersiveTokens.glassEdge,
+                  ),
                 ),
-                child: Icon(icon, color: accentColor, size: AppDimens.iconMd),
+                child: Icon(
+                  icon,
+                  color: effectiveAccent,
+                  size: AppDimens.iconMd,
+                ),
               ),
 
               const SizedBox(width: AppDimens.spacingMd),
@@ -82,7 +96,7 @@ class SettingsItem extends StatelessWidget {
                       title,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyLg(
-                        isDarkMode: isDarkMode,
+                        isDarkMode: effectiveDarkMode,
                       ).copyWith(fontWeight: AppTextStyles.weightSemiBold),
                     ),
                     if (subtitle != null) ...[
@@ -90,10 +104,8 @@ class SettingsItem extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: AppTextStyles.caption(
-                          isDarkMode: isDarkMode,
-                        ).copyWith(
-                          color: ImmersiveTokens.textSecondary,
-                        ),
+                          isDarkMode: effectiveDarkMode,
+                        ).copyWith(color: ImmersiveTokens.textSecondary),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
@@ -107,8 +119,8 @@ class SettingsItem extends StatelessWidget {
               ] else if (onTap != null && showChevron) ...[
                 const SizedBox(width: AppDimens.spacingSm),
                 SettingsChevron(
-                  isDarkMode: isDarkMode,
-                  accentColor: accentColor,
+                  isDarkMode: effectiveDarkMode,
+                  accentColor: effectiveAccent,
                 ),
               ],
             ],
@@ -185,15 +197,16 @@ class SettingsToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveAccent = isSettingsImmersiveMobile(context)
+        ? Colors.white
+        : accentColor;
     final trackColor = !enabled
         ? ImmersiveTokens.textTertiary.withValues(alpha: 0.12)
         : value
-        ? accentColor.withValues(alpha: 0.34)
+        ? effectiveAccent.withValues(alpha: 0.34)
         : ImmersiveTokens.textTertiary.withValues(alpha: 0.16);
 
-    final knobColor = !enabled
-        ? ImmersiveTokens.textTertiary
-        : accentColor;
+    final knobColor = !enabled ? ImmersiveTokens.textTertiary : effectiveAccent;
 
     return Semantics(
       toggled: value,
@@ -212,14 +225,14 @@ class SettingsToggle extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppDimens.radiusFull),
             border: Border.all(
               color: value && enabled
-                  ? accentColor.withValues(alpha: 0.55)
+                  ? effectiveAccent.withValues(alpha: 0.55)
                   : trackColor,
               width: AppDimens.borderWidthThin,
             ),
             boxShadow: value && enabled
                 ? [
                     BoxShadow(
-                      color: accentColor.withValues(alpha: 0.25),
+                      color: effectiveAccent.withValues(alpha: 0.25),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -273,6 +286,9 @@ class SettingsSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = isSettingsImmersiveMobile(context);
+    final effectiveDarkMode = settingsDarkMode(context, isDarkMode);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppDimens.paddingXs,
@@ -285,22 +301,29 @@ class SettingsSectionHeader extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppDimens.spacingSmMd),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [accentColor, accentColor.withValues(alpha: 0.7)],
+              color: mobile ? ImmersiveTokens.raisedSurface : null,
+              gradient: mobile
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [accentColor, accentColor.withValues(alpha: 0.7)],
+                    ),
+              borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
+              border: Border.all(
+                color: mobile
+                    ? ImmersiveTokens.separator
+                    : ImmersiveTokens.glassEdge,
               ),
-              borderRadius: BorderRadius.circular(
-                ImmersiveTokens.buttonRadius,
-              ),
-              border: Border.all(color: ImmersiveTokens.glassEdge),
-              boxShadow: [
-                BoxShadow(
-                  color: accentColor.withValues(alpha: 0.3),
-                  blurRadius: AppDimens.spacingSm,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              boxShadow: mobile
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: accentColor.withValues(alpha: 0.3),
+                        blurRadius: AppDimens.spacingSm,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
             child: Icon(
               icon,
@@ -312,12 +335,11 @@ class SettingsSectionHeader extends StatelessWidget {
           Flexible(
             child: Text(
               title,
-              style: AppTextStyles.subtitle(
-                isDarkMode: isDarkMode,
-              ).copyWith(
-                color: ImmersiveTokens.textPrimary,
-                fontWeight: AppTextStyles.weightSemiBold,
-              ),
+              style: AppTextStyles.subtitle(isDarkMode: effectiveDarkMode)
+                  .copyWith(
+                    color: ImmersiveTokens.textPrimary,
+                    fontWeight: AppTextStyles.weightSemiBold,
+                  ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

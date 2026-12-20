@@ -15,6 +15,7 @@ class ImmersiveHomeCard {
     this.subtitle = '',
     this.isArtist = false,
     this.isPlaying = false,
+    this.icon,
     this.onTap,
     this.onLongPress,
   });
@@ -24,6 +25,7 @@ class ImmersiveHomeCard {
   final String subtitle;
   final bool isArtist;
   final bool isPlaying;
+  final IconData? icon;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 }
@@ -107,91 +109,133 @@ class ImmersiveHomeShortcutGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     if (songs.isEmpty) return const SizedBox.shrink();
 
+    final cards = songs
+        .map(
+          (song) => ImmersiveHomeCard(
+            title: song.name,
+            imageUrl: _firstThumbnail(song.thumbnails),
+            isPlaying: playingSongId == song.videoId,
+            onTap: () => onPlay(song),
+            onLongPress: () => onLongPress(song),
+          ),
+        )
+        .toList();
+
+    return ImmersiveHomeCardGrid(title: title, cards: cards);
+  }
+}
+
+class ImmersiveHomeCardGrid extends StatelessWidget {
+  const ImmersiveHomeCardGrid({
+    super.key,
+    required this.cards,
+    this.title = '',
+  });
+
+  final List<ImmersiveHomeCard> cards;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    if (cards.isEmpty) return const SizedBox.shrink();
+
     final accent = _accentOf(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (title.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ImmersiveTokens.gutter,
+              16,
+              ImmersiveTokens.gutter,
+              8,
+            ),
+            child: Text(title, style: ImmersiveTokens.title),
+          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 900
+                ? 4
+                : constraints.maxWidth >= 600
+                ? 3
+                : 2;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final columns = width >= 900
-            ? 4
-            : width >= 600
-            ? 3
-            : 2;
-        final spacing = 12.0;
-        final horizontalPadding = ImmersiveTokens.gutter * 2;
-        final tileWidth =
-            (width - horizontalPadding - spacing * (columns - 1)) / columns;
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (title.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  ImmersiveTokens.gutter,
-                  12,
-                  ImmersiveTokens.gutter,
-                  8,
-                ),
-                child: Text(title, style: ImmersiveTokens.title),
-              ),
-            GridView.builder(
+            return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(
                 horizontal: ImmersiveTokens.gutter,
               ),
-              itemCount: songs.length,
+              itemCount: cards.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
-                crossAxisSpacing: spacing,
-                mainAxisSpacing: 12,
-                mainAxisExtent: tileWidth + 40,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                mainAxisExtent: 64,
               ),
               itemBuilder: (context, index) {
-                final song = songs[index];
-                final isPlaying = playingSongId == song.videoId;
-
+                final card = cards[index];
                 return Semantics(
                   button: true,
-                  label: song.name,
+                  label: card.title,
                   child: GestureDetector(
-                    onTap: () => onPlay(song),
-                    onLongPress: () => onLongPress(song),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _Artwork(
-                          url: _firstThumbnail(song.thumbnails),
-                          size: 56,
-                          borderRadius: BorderRadius.circular(
-                            ImmersiveTokens.coverMediumRadius,
-                          ),
+                    onTap: card.onTap,
+                    onLongPress: card.onLongPress,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        ImmersiveTokens.coverSmallRadius,
+                      ),
+                      child: ColoredBox(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        child: Row(
+                          children: [
+                            if (card.icon != null)
+                              Container(
+                                width: 64,
+                                height: 64,
+                                color: accent.withValues(alpha: 0.2),
+                                child: Icon(card.icon, color: accent, size: 26),
+                              )
+                            else
+                              _Artwork(
+                                url: card.imageUrl,
+                                size: 64,
+                                borderRadius: BorderRadius.circular(
+                                  ImmersiveTokens.coverSmallRadius,
+                                ),
+                              ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: Text(
+                                  card.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: ImmersiveTokens.caption.copyWith(
+                                    color: card.isPlaying
+                                        ? accent
+                                        : ImmersiveTokens.textPrimary,
+                                    fontSize: 13,
+                                    fontWeight: card.isPlaying
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          song.name,
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: ImmersiveTokens.caption.copyWith(
-                            color: isPlaying
-                                ? accent
-                                : ImmersiveTokens.textPrimary,
-                            fontWeight: isPlaying
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 );
               },
-            ),
-          ],
-        );
-      },
+            );
+          },
+        ),
+      ],
     );
   }
 }

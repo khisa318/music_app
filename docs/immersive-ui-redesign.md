@@ -283,7 +283,7 @@ Do not commit unless the user explicitly asks.
 - Implementation: in progress
 - Current phase: Phase 5 and the mobile portion of Phase 8 are complete. Remaining Phase 6 sheets and controls are being migrated selectively in `docs/liquid-glass-integration-plan.md`; Phase 7 remains out of scope.
 - Blockers: no Android device/emulator for mobile visual capture; desktop/web cleanup deferred to a separate branch
-- Last verified: full `flutter test` passed (+432), `flutter analyze` passed, and `flutter build apk --debug` succeeded after the mobile Liquidum sheet/player integration.
+- Last verified: full `flutter test` passed (+432), `flutter analyze` passed, and `flutter build apk --debug` succeeded after the mobile Liquidum sheet/player-chrome integration.
 - Initial baseline: `flutter analyze` clean (108.5s); the first `flutter test`
   run stalled at `+236` during teardown. The latest full suite passed `+432`
   tests in 40 seconds, so the earlier stall has not recurred.

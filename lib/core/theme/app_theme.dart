@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:liquidum/liquidum.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_dimens.dart';
@@ -58,6 +59,120 @@ class AppTheme {
     accentColor,
     brightness: Brightness.dark,
   );
+
+  static ThemeData immersiveMobileTheme(
+    Color accentColor, {
+    required bool reduceEffects,
+  }) {
+    final glassButtonStyle = _liquidButtonStyle(reduceEffects: reduceEffects);
+    final iconButtonStyle = glassButtonStyle.copyWith(
+      shape: const WidgetStatePropertyAll(CircleBorder()),
+    );
+
+    return immersiveDarkTheme(accentColor).copyWith(
+      dialogTheme: DialogThemeData(
+        backgroundColor: ImmersiveTokens.raisedSurface.withValues(alpha: 0.58),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius * 2),
+          side: const BorderSide(color: Color(0x33FFFFFF)),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: Colors.transparent,
+        modalBackgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(ImmersiveTokens.cardRadius * 2),
+          ),
+          side: const BorderSide(color: Color(0x33FFFFFF)),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(style: glassButtonStyle),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: glassButtonStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: glassButtonStyle),
+      textButtonTheme: TextButtonThemeData(
+        style: glassButtonStyle.copyWith(
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          ),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(style: iconButtonStyle),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: Colors.white.withValues(alpha: 0.14),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        shape: const CircleBorder(side: BorderSide(color: Color(0x33FFFFFF))),
+      ),
+    );
+  }
+
+  static ButtonStyle _liquidButtonStyle({required bool reduceEffects}) {
+    const borderColor = Color(0x33FFFFFF);
+    final radius = BorderRadius.circular(1000);
+
+    return ButtonStyle(
+      backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? Colors.white38
+            : Colors.white,
+      ),
+      surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+      overlayColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.pressed)
+            ? Colors.white.withValues(alpha: 0.12)
+            : null,
+      ),
+      shape: WidgetStatePropertyAll(
+        StadiumBorder(side: BorderSide(color: borderColor)),
+      ),
+      side: const WidgetStatePropertyAll(BorderSide(color: borderColor)),
+      backgroundBuilder: (context, states, child) {
+        final disabled = states.contains(WidgetState.disabled);
+        final content = child ?? const SizedBox.shrink();
+        final border = BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(color: disabled ? Colors.white12 : borderColor),
+        );
+
+        if (reduceEffects) {
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: disabled ? 0.04 : 0.08),
+              borderRadius: radius,
+              border: Border.all(
+                color: disabled ? Colors.white12 : borderColor,
+              ),
+            ),
+            child: content,
+          );
+        }
+
+        return Glass(
+          tint: Colors.white.withValues(alpha: disabled ? 0.03 : 0.08),
+          brightness: Brightness.dark,
+          interactive: !disabled,
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              content,
+              Positioned.fill(
+                child: IgnorePointer(child: DecoratedBox(decoration: border)),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   static ThemeData _build(
     ThemeData base,
@@ -162,10 +277,12 @@ class AppTheme {
         modalBackgroundColor: ImmersiveTokens.raisedSurfaceFor(brightness),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(ImmersiveTokens.cardRadius),
           ),
+          side: BorderSide(color: ImmersiveTokens.subtleBorderFor(brightness)),
         ),
       ),
       colorScheme: base.colorScheme.copyWith(

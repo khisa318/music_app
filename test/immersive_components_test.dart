@@ -48,6 +48,40 @@ void main() {
     expect(selected, 2);
   });
 
+  testWidgets('mobile Material buttons use Liquidum glass surfaces', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        Theme(
+          data: AppTheme.immersiveMobileTheme(
+            const Color(0xFFFF4F7B),
+            reduceEffects: false,
+          ),
+          child: FilledButton(onPressed: () {}, child: const Text('Continue')),
+        ),
+      ),
+    );
+
+    expect(find.byType(Glass), findsOneWidget);
+  });
+
+  testWidgets('mobile Material buttons honor reduced effects', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        Theme(
+          data: AppTheme.immersiveMobileTheme(
+            const Color(0xFFFF4F7B),
+            reduceEffects: true,
+          ),
+          child: FilledButton(onPressed: () {}, child: const Text('Continue')),
+        ),
+      ),
+    );
+
+    expect(find.byType(Glass), findsNothing);
+  });
+
   testWidgets('Immersive top bar shows title and profile disc', (tester) async {
     await tester.pumpWidget(
       _wrap(

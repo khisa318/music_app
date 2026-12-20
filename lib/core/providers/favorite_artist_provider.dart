@@ -43,11 +43,15 @@ class FavoriteArtistProvider with ChangeNotifier {
   Future<bool> toggleFavorite(dynamic artist) async {
     final artistId = artist.artistId?.toString() ?? '';
     final existing = _box.get(artistId);
+    final thumbnails = artist.thumbnails;
+    final thumbnailUrl = thumbnails is List && thumbnails.isNotEmpty
+        ? (thumbnails.last.url ?? '').toString()
+        : '';
 
     final artistData = {
-      'name': artist.name,
+      'name': artist.name?.toString() ?? '',
       'artistId': artistId,
-      'thumbnailUrl': artist.thumbnails?.last.url,
+      'thumbnailUrl': thumbnailUrl,
       'liked_at': DateTime.now().millisecondsSinceEpoch,
     };
 

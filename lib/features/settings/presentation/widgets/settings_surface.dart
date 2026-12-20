@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +7,16 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/widgets/liquid_glass.dart';
+
+bool isSettingsImmersiveMobile(BuildContext context) {
+  final platform = Theme.of(context).platform;
+  return !kIsWeb &&
+      MediaQuery.sizeOf(context).width < 600 &&
+      (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+}
+
+bool settingsDarkMode(BuildContext context, bool isDarkMode) =>
+    isSettingsImmersiveMobile(context) || isDarkMode;
 
 /// The single source of truth for the "card" look used across every settings
 /// surface, so sections can never drift apart again.
@@ -37,40 +48,42 @@ class SettingsSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = isSettingsImmersiveMobile(context);
     // An explicit `color` means the caller asked for a flat surface (the update
     // banner), so the accent treatment is skipped rather than layered on top.
-    final tinted = color == null;
+    final tinted = color == null && !mobile;
 
     return Container(
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? ImmersiveTokens.glassFill,
-        gradient:
-            tinted
-                ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    accentColor.withValues(alpha: 0.08),
-                    accentColor.withValues(alpha: 0.02),
-                  ],
-                )
-                : null,
+        color: color ?? (mobile ? Colors.black : ImmersiveTokens.glassFill),
+        gradient: tinted
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  accentColor.withValues(alpha: 0.08),
+                  accentColor.withValues(alpha: 0.02),
+                ],
+              )
+            : null,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
           color: tinted ? ImmersiveTokens.glassEdge : ImmersiveTokens.separator,
           width: AppDimens.borderWidthThin,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: tinted
-                ? accentColor.withValues(alpha: 0.06)
-                : ImmersiveTokens.page.withValues(alpha: 0.35),
-            blurRadius: AppDimens.paddingMd,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: mobile
+            ? const []
+            : [
+                BoxShadow(
+                  color: tinted
+                      ? accentColor.withValues(alpha: 0.06)
+                      : ImmersiveTokens.page.withValues(alpha: 0.35),
+                  blurRadius: AppDimens.paddingMd,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
@@ -101,14 +114,16 @@ class SettingsDivider extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsetsDirectional.only(start: indent),
-      child: Container(
-        height: AppDimens.dividerHeight,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [color, color.withValues(alpha: 0)],
-          ),
-        ),
-      ),
+      child: isSettingsImmersiveMobile(context)
+          ? Container(height: AppDimens.dividerHeight, color: color)
+          : Container(
+              height: AppDimens.dividerHeight,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [color, color.withValues(alpha: 0)],
+                ),
+              ),
+            ),
     );
   }
 }
@@ -128,10 +143,13 @@ class SettingsChevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = isSettingsImmersiveMobile(context);
     return Icon(
       Icons.chevron_right_rounded,
       size: AppDimens.iconLg,
-      color: muted
+      color: mobile
+          ? ImmersiveTokens.textSecondary
+          : muted
           ? ImmersiveTokens.textTertiary.withValues(alpha: 0.35)
           : accentColor,
     );
@@ -182,6 +200,8 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = isSettingsImmersiveMobile(context);
+    final effectiveDarkMode = settingsDarkMode(context, isDarkMode);
     final textScale = MediaQuery.of(context).textScaler.scale(1.0);
     final iconScale = textScale > 1.0
         ? (1.0 / textScale).clamp(0.75, 1.0).toDouble()
@@ -197,16 +217,15 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 0,
       toolbarHeight: kToolbarHeight,
       flexibleSpace: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              ImmersiveTokens.glassTintLarge,
-              backgroundColor,
-            ],
-          ),
-        ),
+        decoration: mobile
+            ? const BoxDecoration(color: Colors.black)
+            : BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [ImmersiveTokens.glassTintLarge, backgroundColor],
+                ),
+              ),
       ),
       title: Padding(
         padding: const EdgeInsets.only(
@@ -229,24 +248,35 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
             Container(
               width: 42,
               height: 42,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [accentColor, accentColor.withValues(alpha: 0.7)],
-                ),
-                borderRadius: BorderRadius.circular(
-                  ImmersiveTokens.buttonRadius,
-                ),
-                border: Border.all(color: ImmersiveTokens.glassEdge),
-                boxShadow: [
-                  BoxShadow(
-                    color: accentColor.withValues(alpha: 0.3),
-                    blurRadius: AppDimens.spacingSm,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
+              decoration: mobile
+                  ? BoxDecoration(
+                      color: ImmersiveTokens.raisedSurface,
+                      borderRadius: BorderRadius.circular(
+                        ImmersiveTokens.buttonRadius,
+                      ),
+                      border: Border.all(color: ImmersiveTokens.separator),
+                    )
+                  : BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          accentColor,
+                          accentColor.withValues(alpha: 0.7),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        ImmersiveTokens.buttonRadius,
+                      ),
+                      border: Border.all(color: ImmersiveTokens.glassEdge),
+                      boxShadow: [
+                        BoxShadow(
+                          color: accentColor.withValues(alpha: 0.3),
+                          blurRadius: AppDimens.spacingSm,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
               child: Icon(
                 icon,
                 color: ImmersiveTokens.textPrimary,
@@ -264,7 +294,7 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
                   Text(
                     title,
                     style: AppTextStyles.titleLg(
-                      isDarkMode: isDarkMode,
+                      isDarkMode: effectiveDarkMode,
                     ).copyWith(fontWeight: FontWeight.w600),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -272,10 +302,9 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      style: AppTextStyles.caption(isDarkMode: isDarkMode)
-                          .copyWith(
-                            color: ImmersiveTokens.textSecondary,
-                          ),
+                      style: AppTextStyles.caption(
+                        isDarkMode: effectiveDarkMode,
+                      ).copyWith(color: ImmersiveTokens.textSecondary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -309,25 +338,28 @@ class _CircleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final button = SizedBox(
+      width: 42,
+      height: 42,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: Icon(
+          icon,
+          size: 20 * iconScale,
+          color: ImmersiveTokens.textPrimary,
+        ),
+      ),
+    );
+    if (isSettingsImmersiveMobile(context)) return button;
+
     return LiquidGlass(
       borderRadius: BorderRadius.circular(21),
       blur: 14,
       tint: ImmersiveTokens.textPrimary,
       opacity: 0.08,
-      child: SizedBox(
-        width: 42,
-        height: 42,
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          tooltip: tooltip,
-          onPressed: onPressed,
-          icon: Icon(
-            icon,
-            size: 20 * iconScale,
-            color: ImmersiveTokens.textPrimary,
-          ),
-        ),
-      ),
+      child: button,
     );
   }
 }
@@ -353,13 +385,13 @@ class SettingsSubPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settingsProvider = context
-        .read<SettingsProvider>();
+    final mobile = isSettingsImmersiveMobile(context);
+    final settingsProvider = context.read<SettingsProvider>();
     final isDarkMode = settingsProvider.themeMode == ThemeMode.dark;
     final accentColor = settingsProvider.accentColor;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: mobile ? Colors.black : Colors.transparent,
       appBar: SettingsAppBar(
         title: title,
         icon: icon,

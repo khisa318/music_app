@@ -82,8 +82,11 @@ implementation untouched.
 ### 4. Player and playback controls
 
 - [x] Apply Liquidum glass to the full-player action row.
-- [ ] Evaluate remaining full-player dismiss/transport/volume/seek controls and
-  lyrics/queue entry points.
+- [x] Group shuffle, previous, next, and repeat actions with Liquidum glass;
+  preserve their existing buttons, callbacks, and disabled states.
+- [x] Add glass to the mobile player's top-bar and panel-dismiss buttons;
+  preserve their existing actions and desktop presentation.
+- [ ] Evaluate volume/seek controls and lyrics/queue panel presentation.
 - Keep the existing seek/volume slider until an equivalent interaction is
   available: Liquidum's `GlassSlider` requires dragging the thumb and does not
   preserve the app's current track-tap behavior.

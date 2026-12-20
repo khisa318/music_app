@@ -43,79 +43,82 @@ class AppearanceSettingsSection extends StatelessWidget {
           isDarkMode: isDarkMode,
           accentColor: accentColor,
           children: [
-            Consumer<SettingsProvider>(
-              builder: (context, settingsProvider, child) {
-                return SettingsItem(
-                  icon: Icons.palette_rounded,
-                  title: 'accent_color_card_title'.tr(),
-                  showChevron: false,
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AnimatedOpacity(
-                        duration: const Duration(milliseconds: 180),
-                        opacity: settingsProvider.adaptiveColorEnabled
-                            ? 0.5
-                            : 1.0,
-                        child: Container(
-                          width: AppDimens.iconMd,
-                          height: AppDimens.iconMd,
-                          decoration: BoxDecoration(
-                            color: settingsProvider.accentColor,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: ImmersiveTokens.glassEdge,
-                              width: AppDimens.borderWidthThin,
+            if (!isMobile)
+              Consumer<SettingsProvider>(
+                builder: (context, settingsProvider, child) {
+                  return SettingsItem(
+                    icon: Icons.palette_rounded,
+                    title: 'accent_color_card_title'.tr(),
+                    showChevron: false,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedOpacity(
+                          duration: const Duration(milliseconds: 180),
+                          opacity: settingsProvider.adaptiveColorEnabled
+                              ? 0.5
+                              : 1.0,
+                          child: Container(
+                            width: AppDimens.iconMd,
+                            height: AppDimens.iconMd,
+                            decoration: BoxDecoration(
+                              color: settingsProvider.accentColor,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: ImmersiveTokens.glassEdge,
+                                width: AppDimens.borderWidthThin,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: AppDimens.spacingSm),
-                      SettingsChevron(
-                        isDarkMode: isDarkMode,
-                        accentColor: accentColor,
-                        muted: settingsProvider.adaptiveColorEnabled,
-                      ),
-                    ],
-                  ),
-                  onTap: settingsProvider.adaptiveColorEnabled
-                      ? null
-                      : () => _showColorPickerDialog(
-                          context,
-                          settingsProvider,
-                          isDarkMode,
+                        const SizedBox(width: AppDimens.spacingSm),
+                        SettingsChevron(
+                          isDarkMode: isDarkMode,
+                          accentColor: accentColor,
+                          muted: settingsProvider.adaptiveColorEnabled,
                         ),
-                  isDarkMode: isDarkMode,
-                  accentColor: accentColor,
-                );
-              },
-            ),
-
-            _AdaptiveColorSettingsItem(
-              isDarkMode: isDarkMode,
-              accentColor: accentColor,
-            ),
-
-            Consumer<SettingsProvider>(
-              builder: (context, settingsProvider, child) {
-                final enabled = !settingsProvider.adaptiveColorEnabled;
-                return Opacity(
-                  opacity: enabled ? 1 : 0.5,
-                  child: SettingsToggleItem(
-                    icon: Icons.auto_fix_high_rounded,
-                    title: 'artwork_accent'.tr(),
-                    subtitle: 'artwork_accent_subtitle'.tr(),
-                    value: settingsProvider.artworkAccentEnabled,
-                    enabled: enabled,
-                    onChanged: (value) {
-                      settingsProvider.artworkAccentEnabled = value;
-                    },
+                      ],
+                    ),
+                    onTap: settingsProvider.adaptiveColorEnabled
+                        ? null
+                        : () => _showColorPickerDialog(
+                            context,
+                            settingsProvider,
+                            isDarkMode,
+                          ),
                     isDarkMode: isDarkMode,
                     accentColor: accentColor,
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
+
+            if (!isMobile)
+              _AdaptiveColorSettingsItem(
+                isDarkMode: isDarkMode,
+                accentColor: accentColor,
+              ),
+
+            if (!isMobile)
+              Consumer<SettingsProvider>(
+                builder: (context, settingsProvider, child) {
+                  final enabled = !settingsProvider.adaptiveColorEnabled;
+                  return Opacity(
+                    opacity: enabled ? 1 : 0.5,
+                    child: SettingsToggleItem(
+                      icon: Icons.auto_fix_high_rounded,
+                      title: 'artwork_accent'.tr(),
+                      subtitle: 'artwork_accent_subtitle'.tr(),
+                      value: settingsProvider.artworkAccentEnabled,
+                      enabled: enabled,
+                      onChanged: (value) {
+                        settingsProvider.artworkAccentEnabled = value;
+                      },
+                      isDarkMode: isDarkMode,
+                      accentColor: accentColor,
+                    ),
+                  );
+                },
+              ),
 
             if (!isMobile)
               SettingsItem(

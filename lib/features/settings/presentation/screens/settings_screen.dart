@@ -60,11 +60,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         language: settingsProvider.language,
       ),
       builder: (context, themeData, child) {
-        final isDarkMode = themeData.isDarkMode;
-        final accentColor = themeData.accentColor;
+        final mobile = isSettingsImmersiveMobile(context);
+        final isDarkMode = mobile || themeData.isDarkMode;
+        final accentColor = mobile ? Colors.white : themeData.accentColor;
 
         return Scaffold(
-          backgroundColor: Colors.transparent,
+          backgroundColor: mobile ? Colors.black : Colors.transparent,
           appBar: SettingsAppBar(
             title: 'settings'.tr(),
             subtitle: 'app_tagline'.tr(),
@@ -326,6 +327,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     bool isDarkMode,
     Color accentColor,
   ) {
+    final mobile = isSettingsImmersiveMobile(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -343,17 +345,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Container(
                 width: AppDimens.buttonSizeLg,
                 height: AppDimens.buttonSizeLg,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [accentColor, accentColor.withValues(alpha: 0.7)],
-                  ),
-                  borderRadius: BorderRadius.circular(
-                    ImmersiveTokens.buttonRadius,
-                  ),
-                  border: Border.all(color: ImmersiveTokens.glassEdge),
-                ),
+                decoration: mobile
+                    ? BoxDecoration(
+                        color: ImmersiveTokens.raisedSurface,
+                        borderRadius: BorderRadius.circular(
+                          ImmersiveTokens.buttonRadius,
+                        ),
+                        border: Border.all(color: ImmersiveTokens.separator),
+                      )
+                    : BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            accentColor,
+                            accentColor.withValues(alpha: 0.7),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(
+                          ImmersiveTokens.buttonRadius,
+                        ),
+                        border: Border.all(color: ImmersiveTokens.glassEdge),
+                      ),
                 child: const Icon(
                   Icons.system_update_rounded,
                   color: Colors.white,
@@ -378,10 +391,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: AppDimens.spacingXxs),
                     Text(
                       'ota_update_size'.tr(args: [info.size]),
-                      style: AppTextStyles.caption(isDarkMode: isDarkMode)
-                          .copyWith(
-                            color: ImmersiveTokens.textSecondary,
-                          ),
+                      style: AppTextStyles.caption(
+                        isDarkMode: isDarkMode,
+                      ).copyWith(color: ImmersiveTokens.textSecondary),
                     ),
                   ],
                 ),
