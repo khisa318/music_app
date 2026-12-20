@@ -42,7 +42,6 @@ class ImmersiveTopBar extends StatelessWidget {
             )?.reduceEffectsEnabled ??
             false,
         borderRadius: BorderRadius.circular(20),
-        tint: Colors.white.withValues(alpha: 0.1),
         interactive: true,
         child: GestureDetector(
           onTap: onProfileTap,
@@ -211,8 +210,8 @@ class ImmersiveTabBar extends StatelessWidget {
           onReselected: onChanged,
           selectedColor: accent,
           unselectedColor: inactive,
-          glassColor: Colors.white.withValues(alpha: 0.10),
-          indicatorColor: accent.withValues(alpha: 0.28),
+          glassColor: Colors.transparent,
+          indicatorColor: Colors.transparent,
           brightness: Brightness.dark,
           adaptive: true,
           labelStyle: const TextStyle(
@@ -320,7 +319,6 @@ class ImmersiveBackButton extends StatelessWidget {
           )?.reduceEffectsEnabled ??
           false,
       borderRadius: BorderRadius.circular(22),
-      tint: Colors.white,
       interactive: true,
       child: SizedBox(
         width: 44,

@@ -2,13 +2,10 @@ import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' hide RepeatMode;
-import 'package:liquidum/liquidum.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_liquid_glass.dart';
-import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/download_provider.dart';
 import '../../../../core/providers/favorite_song_provider.dart';
 import '../../../../core/providers/player_provider.dart';
@@ -24,9 +21,7 @@ import '../widgets/lyrics_display.dart';
 import '../widgets/player_controls.dart';
 import '../widgets/queued_bottomsheet.dart';
 import '../widgets/sleep_timer_bottomsheet.dart';
-import '../widgets/video_mode_dialog.dart';
 import '../widgets/volume_bottomsheet.dart';
-import '../widgets/youtube_video_player.dart';
 import 'package:music_app/core/widgets/glass_modal.dart'
     show showImmersiveModalBottomSheet;
 
@@ -48,8 +43,6 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
   late PlayerService _playerService;
   double _dragOffset = 0;
   double _dragVelocity = 0;
-  bool _isVideoMode = false;
-  bool _hasShownVideoDialog = false;
   _PlayerPanel _panel = _PlayerPanel.none;
   final GlobalKey _artistKey = GlobalKey();
 
@@ -71,81 +64,110 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     final player = context.watch<PlayerProvider>();
     final queue = context.watch<QueueProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    const accent = Colors.white;
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const ColoredBox(color: Colors.black),
-          SafeArea(
-            child: GestureDetector(
-              onVerticalDragUpdate: (d) {
-                _dragVelocity = d.primaryDelta ?? _dragVelocity;
-                setState(
-                  () => _dragOffset = (_dragOffset + d.delta.dy).clamp(
-                    0.0,
-                    260.0,
-                  ),
-                );
-              },
-              onVerticalDragEnd: (details) {
-                final velocity = details.primaryVelocity ?? _dragVelocity;
-                final shouldDismiss = _dragOffset > 120 || velocity > 900;
-                if (shouldDismiss) {
-                  widget.onMinimize();
-                }
-                setState(() {
-                  _dragOffset = 0;
-                  _dragVelocity = 0;
-                });
-              },
-              child: Transform.translate(
-                offset: Offset(0, _dragOffset),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 8),
-                    _buildDismissStrip(),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: _buildTopBar(context, isDark, accent, player),
-                    ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final wide = constraints.maxWidth > 900;
-                          final content = wide
-                              ? _buildWideContent(
-                                  context,
-                                  isDark,
-                                  accent,
-                                  player,
-                                  queue,
-                                  constraints,
-                                )
-                              : _buildNarrowContent(
-                                  context,
-                                  isDark,
-                                  accent,
-                                  player,
-                                  queue,
-                                  constraints,
-                                );
-                          return AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: content,
-                          );
-                        },
+    return ValueListenableBuilder<Color>(
+      valueListenable: _playerService.backgroundColorNotifier,
+      builder: (context, artworkColor, child) {
+        final accent = ColorScheme.fromSeed(
+          seedColor: artworkColor,
+          brightness: Brightness.dark,
+        ).primary;
+        return Scaffold(
+          backgroundColor: Colors.black,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              const ColoredBox(color: Colors.black),
+              SafeArea(
+                child: GestureDetector(
+                  onVerticalDragUpdate: (d) {
+                    _dragVelocity = d.primaryDelta ?? _dragVelocity;
+                    setState(
+                      () => _dragOffset = (_dragOffset + d.delta.dy).clamp(
+                        0.0,
+                        260.0,
                       ),
+                    );
+                  },
+                  onVerticalDragEnd: (details) {
+                    final velocity = details.primaryVelocity ?? _dragVelocity;
+                    final shouldDismiss = _dragOffset > 120 || velocity > 900;
+                    if (shouldDismiss) {
+                      widget.onMinimize();
+                    }
+                    setState(() {
+                      _dragOffset = 0;
+                      _dragVelocity = 0;
+                    });
+                  },
+                  child: Transform.translate(
+                    offset: Offset(0, _dragOffset),
+                    child: Column(
+                      children: [
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeInOut,
+                          alignment: Alignment.topCenter,
+                          child: _panel == _PlayerPanel.none
+                              ? Column(
+                                  key: const ValueKey('player-top-chrome'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(height: 8),
+                                    _buildDismissStrip(),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      child: _buildTopBar(
+                                        context,
+                                        accent,
+                                        player,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : const SizedBox.shrink(
+                                  key: ValueKey('panel-top-chrome-hidden'),
+                                ),
+                        ),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final wide = constraints.maxWidth > 900;
+                              final content = wide
+                                  ? _buildWideContent(
+                                      context,
+                                      isDark,
+                                      accent,
+                                      player,
+                                      queue,
+                                      constraints,
+                                    )
+                                  : _buildNarrowContent(
+                                      context,
+                                      isDark,
+                                      accent,
+                                      player,
+                                      queue,
+                                      constraints,
+                                    );
+                              return AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 220),
+                                child: content,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -165,11 +187,15 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
 
   Widget _buildTopBar(
     BuildContext context,
-    bool isDark,
     Color accent,
     PlayerProvider player,
   ) {
-    final isLocal = player.currentLocalSong != null;
+    final playlistName = player.playlistName?.trim();
+    final title =
+        playlistName == null ||
+            playlistName.toLowerCase().contains('personalized')
+        ? 'NOW PLAYING'
+        : playlistName.toUpperCase();
     return Row(
       children: [
         _playerChromeButton(
@@ -188,7 +214,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                (player.playlistName ?? 'NOW PLAYING').toUpperCase(),
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -201,20 +227,6 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
             ],
           ),
         ),
-        if (!isLocal)
-          _playerChromeButton(
-            context,
-            IconButton(
-              icon: Icon(
-                _isVideoMode
-                    ? Icons.music_note_rounded
-                    : Icons.ondemand_video_rounded,
-                color: Colors.white,
-              ),
-              onPressed: _toggleVideoMode,
-              tooltip: _isVideoMode ? 'Audio mode' : 'Video mode',
-            ),
-          ),
         _playerChromeButton(
           context,
           IconButton(
@@ -238,7 +250,6 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     return ImmersiveLiquidGlass(
       reduceEffects: context.watch<SettingsProvider>().reduceEffectsEnabled,
       borderRadius: BorderRadius.circular(24),
-      tint: Colors.white.withValues(alpha: 0.1),
       interactive: true,
       child: SizedBox(width: 48, height: 48, child: button),
     );
@@ -255,7 +266,12 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     final showPanel = _panel != _PlayerPanel.none;
     return Padding(
       key: const ValueKey('narrow-player'),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      padding: EdgeInsets.fromLTRB(
+        showPanel ? 0 : 20,
+        8,
+        showPanel ? 0 : 20,
+        5,
+      ),
       child: Column(
         children: [
           AnimatedSwitcher(
@@ -278,29 +294,26 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
                   ),
           ),
           if (!showPanel) const SizedBox(height: 14),
-          if (!showPanel) _buildSongInfo(context, accent, player),
+          if (!showPanel) _buildSongInfo(player),
           if (!showPanel) const SizedBox(height: 14),
           if (showPanel)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _buildPanel(
-                  context,
-                  accent,
-                  showLyricsMiniPlayer: false,
-                ),
+                padding: EdgeInsets.zero,
+                child: _buildPanel(context),
               ),
             ),
+          if (!showPanel) const Spacer(),
           PlayerControls.buildProgressBar(
             context: context,
             isDarkMode: true,
             accentColor: accent,
             playerService: _playerService,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           _buildTransport(accent, queue),
-          const SizedBox(height: 8),
-          _buildActionRow(context, accent, showVolume: false),
+          const SizedBox(height: 12),
+          _buildActionRow(accent, showVolume: false),
         ],
       ),
     );
@@ -352,22 +365,16 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (showPanel)
-                  _buildMiniHeader(context, accent, player)
-                else ...[
+                if (!showPanel) ...[
                   const SizedBox(height: 24),
-                  _buildSongInfo(context, accent, player),
+                  _buildSongInfo(player),
+                  const SizedBox(height: 14),
                 ],
-                const SizedBox(height: 14),
                 if (showPanel)
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _buildPanel(
-                        context,
-                        accent,
-                        showLyricsMiniPlayer: true,
-                      ),
+                      padding: EdgeInsets.zero,
+                      child: _buildPanel(context),
                     ),
                   ),
                 PlayerControls.buildProgressBar(
@@ -376,12 +383,11 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
                   accentColor: accent,
                   playerService: _playerService,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 _buildTransport(accent, queue),
-                const SizedBox(height: 14),
                 _buildVolumeRow(context, accent),
                 const SizedBox(height: 10),
-                _buildActionRow(context, accent),
+                _buildActionRow(accent),
               ],
             ),
           ),
@@ -402,38 +408,19 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     final thumbnail = song?.thumbnails.isNotEmpty == true
         ? song!.thumbnails.last.url
         : (local?['thumbnail']?.toString() ?? '');
-    final videoId = song?.videoId;
-    Widget art;
-    if (_isVideoMode && videoId != null && videoId.isNotEmpty) {
-      art = ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: VideoPlayerWidget(
-            key: ValueKey(videoId),
-            videoId: videoId,
-            onReady: () {},
-            hideAppBar: false,
-            onFullScreenChange: () {},
-          ),
-        ),
-      );
-    } else if (thumbnail.startsWith('http')) {
-      art = ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: CachedNetworkImage(
-          imageUrl: thumbnail,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          placeholder: (_, url) => _artPlaceholder(size),
-          errorWidget: (_, error, stackTrace) => _artPlaceholder(size),
-        ),
-      );
-    } else {
-      art = _artPlaceholder(size);
-    }
+    final Widget art = thumbnail.startsWith('http')
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: CachedNetworkImage(
+              imageUrl: thumbnail,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              placeholder: (_, url) => _artPlaceholder(size),
+              errorWidget: (_, error, stackTrace) => _artPlaceholder(size),
+            ),
+          )
+        : _artPlaceholder(size);
 
     return GestureDetector(
       onHorizontalDragEnd: (details) {
@@ -496,11 +483,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     );
   }
 
-  Widget _buildSongInfo(
-    BuildContext context,
-    Color accent,
-    PlayerProvider player,
-  ) {
+  Widget _buildSongInfo(PlayerProvider player) {
     final title = player.currentTitle;
     final artist = player.currentArtist;
     final isLocal = player.currentLocalSong != null;
@@ -536,114 +519,92 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
             ],
           ),
         ),
-        if (!isLocal)
-          Consumer<FavoriteSongProvider>(
-            builder: (context, fav, _) {
-              return IconButton(
-                onPressed: fav.toggleLike,
-                icon: Icon(
-                  fav.isCurrentSongLiked
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: fav.isCurrentSongLiked ? accent : Colors.white,
-                  size: 30,
-                ),
-              );
-            },
-          ),
-        IconButton(
-          onPressed: _openEqualizer,
-          icon: Icon(
-            Icons.equalizer_rounded,
-            color: Colors.white.withValues(alpha: 0.9),
-          ),
-        ),
       ],
     );
   }
 
   Widget _buildTransport(Color accent, QueueProvider queue) {
-    final platform = Theme.of(context).platform;
-    final settings = context.watch<SettingsProvider>();
-    final useLiquidGlass =
-        !kIsWeb &&
-        MediaQuery.sizeOf(context).width < 600 &&
-        (platform == TargetPlatform.android ||
-            platform == TargetPlatform.iOS) &&
-        !settings.reduceEffectsEnabled;
-
-    Widget glassButton(Widget button, {required bool interactive}) {
-      if (!useLiquidGlass) return button;
-      return Glass(
-        radius: 24,
-        tint: Colors.white.withValues(alpha: 0.1),
-        brightness: Brightness.dark,
-        interactive: interactive,
-        child: button,
-      );
-    }
-
     final controls = Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        glassButton(
-          IconButton(
-            iconSize: 28,
-            color: Colors.white70,
-            onPressed: () => queue.toggleShuffle(),
-            icon: Icon(
-              Icons.shuffle_rounded,
-              color: queue.isShuffleEnabled ? accent : Colors.white70,
-            ),
-          ),
-          interactive: true,
+        _transportButton(
+          icon: queue.isShuffleEnabled
+              ? Icons.shuffle_on_rounded
+              : Icons.shuffle_rounded,
+          label: 'Shuffle',
+          onPressed: queue.toggleShuffle,
+          iconSize: 26,
+          color: queue.isShuffleEnabled ? Colors.white : Colors.white70,
         ),
-        glassButton(
-          IconButton(
-            iconSize: 38,
-            color: queue.hasPrevious ? Colors.white : Colors.white24,
-            onPressed: queue.hasPrevious ? _handlePrevious : null,
-            icon: const Icon(Icons.skip_previous_rounded),
-          ),
-          interactive: queue.hasPrevious,
+        _transportButton(
+          icon: Icons.skip_previous_rounded,
+          label: 'Previous',
+          onPressed: queue.hasPrevious ? _handlePrevious : null,
+          iconSize: 38,
+          color: queue.hasPrevious ? Colors.white : Colors.white24,
         ),
-        const SizedBox(width: 8),
         PlayerControls.buildPlayPauseButton(
+          context: context,
           isDarkMode: true,
           accentColor: accent,
           handlePlayPause: _handlePlayPause,
           playerService: _playerService,
           outerSize: 74,
           iconSize: 40,
+          showBackground: false,
         ),
-        const SizedBox(width: 8),
-        glassButton(
-          IconButton(
-            iconSize: 38,
-            color: queue.hasNext ? Colors.white : Colors.white24,
-            onPressed: queue.hasNext ? _handleNext : null,
-            icon: const Icon(Icons.skip_next_rounded),
-          ),
-          interactive: queue.hasNext,
+        _transportButton(
+          icon: Icons.skip_next_rounded,
+          label: 'Next',
+          onPressed: queue.hasNext ? _handleNext : null,
+          iconSize: 38,
+          color: queue.hasNext ? Colors.white : Colors.white24,
         ),
-        glassButton(
-          IconButton(
-            iconSize: 28,
-            color: queue.repeatMode != RepeatMode.off ? accent : Colors.white70,
-            onPressed: () => queue.toggleRepeat(),
-            icon: Icon(
-              queue.repeatMode == RepeatMode.one
-                  ? Icons.repeat_one_rounded
-                  : Icons.repeat_rounded,
-            ),
-          ),
-          interactive: true,
+        _transportButton(
+          icon: queue.repeatMode == RepeatMode.one
+              ? Icons.repeat_one_rounded
+              : Icons.repeat_rounded,
+          label: 'Repeat',
+          onPressed: queue.toggleRepeat,
+          iconSize: 26,
+          color: queue.repeatMode != RepeatMode.off
+              ? Colors.white
+              : Colors.white70,
         ),
       ],
     );
-    return useLiquidGlass
-        ? GlassGroup(brightness: Brightness.dark, child: controls)
-        : controls;
+    return controls;
+  }
+
+  Widget _transportButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback? onPressed,
+    required double iconSize,
+    required Color color,
+  }) {
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: Semantics(
+        button: true,
+        enabled: onPressed != null,
+        label: label,
+        child: Tooltip(
+          message: label,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: Center(
+                child: Icon(icon, size: iconSize, color: color),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildVolumeRow(BuildContext context, Color accent) {
@@ -687,173 +648,97 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     );
   }
 
-  Widget _buildActionRow(
-    BuildContext context,
-    Color accent, {
-    bool showVolume = true,
-  }) {
-    return ImmersiveLiquidGlass(
-      reduceEffects: context.watch<SettingsProvider>().reduceEffectsEnabled,
-      borderRadius: BorderRadius.circular(20),
-      tint: Colors.white.withValues(alpha: 0.12),
-      interactive: true,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _actionIcon(
-            Icons.bedtime_outlined,
-            'Sleep timer',
-            _showSleepTimerBottomSheet,
-          ),
-          _actionIcon(
-            _panel == _PlayerPanel.lyrics
-                ? Icons.lyrics_rounded
-                : Icons.lyrics_outlined,
-            'Lyrics',
-            _toggleLyricsPanel,
-            active: _panel == _PlayerPanel.lyrics,
-            accent: accent,
-          ),
-          _actionIcon(
-            Icons.queue_music_rounded,
-            'Queue',
-            _toggleQueuePanel,
-            active: _panel == _PlayerPanel.queue,
-            accent: accent,
-          ),
-          if (showVolume)
-            _actionIcon(
-              Icons.devices_rounded,
-              'Volume',
-              _showVolumeBottomSheet,
-            ),
-          Consumer<DownloadProvider>(
-            builder: (context, downloadProvider, _) {
-              final song = _playerProvider.currentSong;
-              final videoId = song?.videoId;
-              final isDownloaded =
-                  videoId != null &&
-                  downloadProvider.downloadedSongs.any(
-                    (s) => s['id'] == videoId,
-                  );
-              final isBusy =
-                  videoId != null &&
-                  (downloadProvider.preparing.contains(videoId) ||
-                      downloadProvider.progressMap.containsKey(videoId));
+  Widget _buildActionRow(Color accent, {bool showVolume = true}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _actionIcon(
+          Icons.bedtime_outlined,
+          'Sleep timer',
+          _showSleepTimerBottomSheet,
+        ),
+        _actionIcon(
+          _panel == _PlayerPanel.lyrics
+              ? Icons.lyrics_rounded
+              : Icons.lyrics_outlined,
+          'Lyrics',
+          _toggleLyricsPanel,
+          active: _panel == _PlayerPanel.lyrics,
+          accent: accent,
+        ),
+        _actionIcon(
+          Icons.queue_music_rounded,
+          'Queue',
+          _toggleQueuePanel,
+          active: _panel == _PlayerPanel.queue,
+          accent: accent,
+        ),
+        _actionIcon(Icons.equalizer_rounded, 'Equalizer', _openEqualizer),
+        if (_playerProvider.currentLocalSong == null)
+          Consumer<FavoriteSongProvider>(
+            builder: (context, fav, _) {
               return IconButton(
-                onPressed: (videoId == null || isDownloaded || isBusy)
-                    ? null
-                    : () => downloadProvider.downloadSong(song!),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: fav.toggleLike,
+                tooltip: fav.isCurrentSongLiked ? 'Unlike' : 'Like',
                 icon: Icon(
-                  isDownloaded
-                      ? Icons.download_done_rounded
-                      : Icons.download_rounded,
-                  color: isDownloaded
+                  fav.isCurrentSongLiked
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: fav.isCurrentSongLiked
                       ? accent
-                      : Colors.white.withValues(
-                          alpha: (videoId == null || isBusy) ? 0.35 : 0.9,
-                        ),
+                      : Colors.white.withValues(alpha: 0.9),
                 ),
-                tooltip: 'Download',
               );
             },
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMiniHeader(
-    BuildContext context,
-    Color accent,
-    PlayerProvider player,
-  ) {
-    final thumb = player.currentSong?.thumbnails.isNotEmpty == true
-        ? player.currentSong!.thumbnails.last.url
-        : (player.currentLocalSong?['thumbnail']?.toString() ?? '');
-    return Container(
-      key: const ValueKey('mini-header'),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ImmersiveTokens.glassEdge),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: thumb.startsWith('http')
-                ? CachedNetworkImage(
-                    imageUrl: thumb,
-                    width: 60,
-                    height: 60,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, error, stackTrace) => _artPlaceholder(60),
-                  )
-                : _artPlaceholder(60),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  player.currentTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  player.currentArtist,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.68),
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          _playerChromeButton(
-            context,
-            IconButton(
-              onPressed: () => setState(() => _panel = _PlayerPanel.none),
-              icon: const Icon(Icons.close_rounded, color: Colors.white70),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPanel(
-    BuildContext context,
-    Color accent, {
-    required bool showLyricsMiniPlayer,
-  }) {
-    return ImmersiveGlass(
-      borderRadius: BorderRadius.circular(20),
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: _panel == _PlayerPanel.queue
-            ? const QueueBottomSheet()
-            : LyricsDisplay(
-                positionStream: _playerService.positionStream,
-                showMiniPlayer: showLyricsMiniPlayer,
-                onClose: () => setState(() => _panel = _PlayerPanel.none),
-                onSeek: (p) => _playerService.seek(p),
+        if (showVolume)
+          _actionIcon(Icons.devices_rounded, 'Volume', _showVolumeBottomSheet),
+        Consumer<DownloadProvider>(
+          builder: (context, downloadProvider, _) {
+            final song = _playerProvider.currentSong;
+            final videoId = song?.videoId;
+            final isDownloaded =
+                videoId != null &&
+                downloadProvider.downloadedSongs.any((s) => s['id'] == videoId);
+            final isBusy =
+                videoId != null &&
+                (downloadProvider.preparing.contains(videoId) ||
+                    downloadProvider.progressMap.containsKey(videoId));
+            return IconButton(
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: (videoId == null || isDownloaded || isBusy)
+                  ? null
+                  : () => downloadProvider.downloadSong(song!),
+              icon: Icon(
+                isDownloaded
+                    ? Icons.download_done_rounded
+                    : Icons.download_rounded,
+                color: isDownloaded
+                    ? accent
+                    : Colors.white.withValues(
+                        alpha: (videoId == null || isBusy) ? 0.35 : 0.9,
+                      ),
               ),
-      ),
+              tooltip: 'Download',
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPanel(BuildContext context) {
+    if (_panel == _PlayerPanel.queue) {
+      return const QueueBottomSheet(embedded: true);
+    }
+
+    return LyricsDisplay(
+      positionStream: _playerService.positionStream,
+      showMiniPlayer: false,
+      embedded: true,
+      onClose: () => setState(() => _panel = _PlayerPanel.none),
+      onSeek: (p) => _playerService.seek(p),
     );
   }
 
@@ -865,6 +750,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     Color? accent,
   }) {
     return IconButton(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
       onPressed: onPressed,
       icon: Icon(
         icon,
@@ -999,28 +885,6 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
           ? _PlayerPanel.none
           : _PlayerPanel.lyrics,
     );
-  }
-
-  void _toggleVideoMode() async {
-    if (!_isVideoMode && _playerService.isPlaying) {
-      try {
-        await _playerService.pause();
-      } catch (_) {}
-    }
-    if (!mounted) return;
-    setState(() {
-      _isVideoMode = !_isVideoMode;
-      if (_isVideoMode && !_hasShownVideoDialog) {
-        _hasShownVideoDialog = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          final accent = Provider.of<SettingsProvider>(
-            context,
-            listen: false,
-          ).accentColor;
-          VideoModeDialog.show(context, accentColor: accent);
-        });
-      }
-    });
   }
 
   void _showSleepTimerBottomSheet() {

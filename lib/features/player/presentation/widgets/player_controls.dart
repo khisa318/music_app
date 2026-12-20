@@ -12,6 +12,7 @@ import '../../../../core/services/player_service.dart';
 class PlayerControls {
   static Widget buildPlayPauseButton({
     bool isMini = false,
+    bool showBackground = true,
     BuildContext? context,
     required bool isDarkMode,
     required Color accentColor,
@@ -47,6 +48,27 @@ class PlayerControls {
                 (playerState?.processingState == ProcessingState.loading ||
                     playerState?.processingState == ProcessingState.buffering ||
                     isFetchingStreamUrl)) {
+              if (!showBackground) {
+                return SizedBox(
+                  width: outer,
+                  height: outer,
+                  child: Center(
+                    child: SizedBox(
+                      width: icon,
+                      height: icon,
+                      child: CircularProgressIndicator(
+                        strokeWidth: AppDimens.progressStroke,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          isFetchingStreamUrl
+                              ? accentColor
+                              : MainScreenColors.darkTirtiaryColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+
               return Container(
                 width: outer,
                 height: outer,
@@ -86,6 +108,39 @@ class PlayerControls {
                     size: icon,
                   ),
                   onPressed: handlePlayPause,
+                ),
+              );
+            }
+
+            if (!showBackground) {
+              final iconData = isPlaying
+                  ? Icons.pause_rounded
+                  : Icons.play_arrow_rounded;
+              final label = isPlaying ? 'Pause' : 'Play';
+
+              return SizedBox(
+                width: outer,
+                height: outer,
+                child: Semantics(
+                  button: true,
+                  label: label,
+                  child: Tooltip(
+                    message: label,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: handlePlayPause,
+                        child: Center(
+                          child: Icon(
+                            iconData,
+                            size: icon,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               );
             }
@@ -287,6 +342,10 @@ class PlayerControls {
           builder: (context, isFetchingStreamUrl, child) {
             final screenWidth = MediaQuery.of(context).size.width;
             final isCompact = screenWidth < AppDimens.breakpointSmallMobile;
+            final buttonExtent = isCompact ? 40.0 : 44.0;
+            final skipIconSize = isCompact
+                ? AppDimens.iconMdLg
+                : AppDimens.iconXl;
 
             if (playerState?.processingState == ProcessingState.loading ||
                 playerState?.processingState == ProcessingState.buffering ||
@@ -322,14 +381,17 @@ class PlayerControls {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                  width: isCompact ? AppDimens.iconXl : AppDimens.iconXxl,
-                  height: isCompact ? AppDimens.iconXl : AppDimens.iconXxl,
+                  width: buttonExtent,
+                  height: buttonExtent,
                   child: IconButton(
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                    constraints: BoxConstraints.tightFor(
+                      width: buttonExtent,
+                      height: buttonExtent,
+                    ),
                     icon: Icon(
                       Icons.skip_previous_rounded,
-                      size: isCompact ? AppDimens.iconMdLg : AppDimens.iconXxl,
+                      size: skipIconSize,
                       color: queueProvider.hasPrevious
                           ? MainScreenColors.getTextColor(isDarkMode)
                           : MainScreenColors.getTextColor(
@@ -341,6 +403,7 @@ class PlayerControls {
                         : null,
                   ),
                 ),
+                SizedBox(width: isCompact ? 2 : 4),
                 buildPlayPauseButton(
                   context: context,
                   isMini: true,
@@ -349,15 +412,19 @@ class PlayerControls {
                   handlePlayPause: handlePlayPause,
                   playerService: playerService,
                 ),
+                SizedBox(width: isCompact ? 2 : 4),
                 SizedBox(
-                  width: isCompact ? AppDimens.iconXl : AppDimens.iconXxl,
-                  height: isCompact ? AppDimens.iconXl : AppDimens.iconXxl,
+                  width: buttonExtent,
+                  height: buttonExtent,
                   child: IconButton(
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                    constraints: BoxConstraints.tightFor(
+                      width: buttonExtent,
+                      height: buttonExtent,
+                    ),
                     icon: Icon(
                       Icons.skip_next_rounded,
-                      size: isCompact ? AppDimens.iconMdLg : AppDimens.iconXxl,
+                      size: skipIconSize,
                       color: queueProvider.hasNext
                           ? MainScreenColors.getTextColor(isDarkMode)
                           : MainScreenColors.getTextColor(

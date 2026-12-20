@@ -667,7 +667,7 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.32),
                     ),
@@ -731,23 +731,6 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
                       cards: recentMediaCards,
                     ),
                   ),
-                ...recommendationSections.map((section) {
-                  final cards = _songCards(
-                    section.songs,
-                    playlistId: 'personalized',
-                    playlistName: 'personalized_suggestion'.tr(),
-                    playingSongId: playingSongId,
-                  );
-                  if (cards.isEmpty) return const SliverToBoxAdapter();
-
-                  return SliverToBoxAdapter(
-                    child: ImmersiveHomeShelf(
-                      title: section.title,
-                      subtitle: section.subtitle,
-                      cards: cards,
-                    ),
-                  );
-                }),
                 if (covers.results.isNotEmpty)
                   SliverToBoxAdapter(
                     child: ImmersiveHomeShelf(

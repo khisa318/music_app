@@ -54,6 +54,8 @@ void main() {
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
     final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
     expect(tabBar.search?.label, 'Search');
+    expect(tabBar.glassColor, Colors.transparent);
+    expect(tabBar.indicatorColor, Colors.transparent);
 
     await tester.tap(find.text('Profile').first, warnIfMissed: false);
     expect(selected, 3);
@@ -220,6 +222,9 @@ void main() {
 
     expect(find.byType(Glass), findsOneWidget);
     expect(find.byType(ImmersiveGlass), findsNothing);
+    final glass = tester.widget<Glass>(find.byType(Glass));
+    expect(glass.style, GlassStyle.clear);
+    expect(glass.tint, isNull);
   });
 
   testWidgets('Liquid Glass adapter preserves the desktop glass path', (
@@ -416,6 +421,11 @@ void main() {
   testWidgets('Immersive bottom chrome hosts mini player and tabs', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     var selected = 0;
     var expanded = false;
 
@@ -446,7 +456,16 @@ void main() {
     );
 
     expect(find.text('Now playing'), findsOneWidget);
+    final miniPlayerBounds = tester.getRect(find.byType(ImmersiveLiquidGlass));
+    expect(miniPlayerBounds.left, 20);
+    expect(miniPlayerBounds.width, 360);
     expect(find.byType(GlassTabBar), findsOneWidget);
+    final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
+    expect(tabBar.glassColor, Colors.transparent);
+    expect(tabBar.indicatorColor, Colors.transparent);
+    final playerGlass = tester.widget<Glass>(find.byType(Glass));
+    expect(playerGlass.style, GlassStyle.clear);
+    expect(playerGlass.tint, isNull);
     await tester.tap(
       find.ancestor(
         of: find.text('Now playing'),
@@ -457,6 +476,25 @@ void main() {
 
     await tester.tap(find.text('Library').first, warnIfMissed: false);
     expect(selected, 1);
+  });
+
+  testWidgets('reduced-effects glass supports matching transparency', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ImmersiveLiquidGlass(
+          reduceEffects: true,
+          reducedFill: Colors.white,
+          reducedOpacity: 0.08,
+          child: Text('Now playing'),
+        ),
+      ),
+    );
+
+    final glass = tester.widget<ImmersiveGlass>(find.byType(ImmersiveGlass));
+    expect(glass.opacity, 0.08);
+    expect(glass.fill, Colors.white);
   });
 
   testWidgets('Immersive bottom clearance reserves dock space', (tester) async {

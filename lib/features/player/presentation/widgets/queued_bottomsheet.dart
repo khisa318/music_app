@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
@@ -15,7 +16,9 @@ import 'music_search.dart';
 import '../../../../shared/components/app_snackbar.dart';
 
 class QueueBottomSheet extends StatefulWidget {
-  const QueueBottomSheet({super.key});
+  const QueueBottomSheet({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<QueueBottomSheet> createState() => _QueueBottomSheetState();
@@ -168,10 +171,10 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
     ).playerService;
 
     return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.7,
-      minChildSize: 0.35,
-      maxChildSize: 0.95,
+      expand: widget.embedded,
+      initialChildSize: widget.embedded ? 1 : 0.7,
+      minChildSize: widget.embedded ? 1 : 0.35,
+      maxChildSize: widget.embedded ? 1 : 0.95,
       builder: (context, scrollController) => ValueListenableBuilder<Color>(
         valueListenable: playerService.backgroundColorNotifier,
         builder: (context, backgroundColor, child) => Consumer<QueueProvider>(
@@ -181,33 +184,38 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
             _maybeScrollToCurrent(queueProvider);
 
             return ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(AppDimens.radiusXxl),
-              ),
+              borderRadius: widget.embedded
+                  ? BorderRadius.zero
+                  : const BorderRadius.vertical(
+                      top: Radius.circular(AppDimens.radiusXxl),
+                    ),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                filter: ImageFilter.blur(
+                  sigmaX: widget.embedded ? 0 : 20,
+                  sigmaY: widget.embedded ? 0 : 20,
+                ),
                 child: Container(
-                  decoration: _buildBackgroundDecoration(
-                    backgroundColor,
-                    isDarkMode,
-                  ),
+                  decoration: widget.embedded
+                      ? null
+                      : _buildBackgroundDecoration(backgroundColor, isDarkMode),
                   child: Column(
                     children: [
-                      Container(
-                        width: AppDimens.dragHandleWidth,
-                        height: AppDimens.dragHandleHeight,
-                        margin: const EdgeInsets.symmetric(
-                          vertical: AppDimens.spacingSm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: MainScreenColors.getTextColor(
-                            isDarkMode,
-                          ).withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusXs,
+                      if (!widget.embedded)
+                        Container(
+                          width: AppDimens.dragHandleWidth,
+                          height: AppDimens.dragHandleHeight,
+                          margin: const EdgeInsets.symmetric(
+                            vertical: AppDimens.spacingSm,
+                          ),
+                          decoration: BoxDecoration(
+                            color: MainScreenColors.getTextColor(
+                              isDarkMode,
+                            ).withValues(alpha: 0.3),
+                            borderRadius: BorderRadius.circular(
+                              AppDimens.radiusXs,
+                            ),
                           ),
                         ),
-                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppDimens.paddingLg,
@@ -227,7 +235,9 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                                   const SizedBox(width: AppDimens.paddingSm),
                                   Flexible(
                                     child: Text(
-                                      'Playing',
+                                      widget.embedded
+                                          ? 'queue'.tr()
+                                          : 'Playing',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTextStyles.titleSm(

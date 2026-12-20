@@ -61,6 +61,7 @@ class LyricsDisplay extends StatefulWidget {
   final VoidCallback onClose;
   final Function(Duration) onSeek;
   final bool showMiniPlayer;
+  final bool embedded;
 
   const LyricsDisplay({
     super.key,
@@ -68,6 +69,7 @@ class LyricsDisplay extends StatefulWidget {
     required this.onClose,
     required this.onSeek,
     this.showMiniPlayer = true,
+    this.embedded = false,
   });
 
   @override
@@ -656,412 +658,412 @@ class _LyricsDisplayState extends State<LyricsDisplay>
         playerProvider.lastPlayedSong != null ||
         playerProvider.currentLocalSong != null;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppDimens.radiusXxxl),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
+    final content = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (!widget.embedded)
           RepaintBoundary(
             child: _LyricsBackdrop(
               thumbnail: playerProvider.currentThumbnail,
               accentColor: accentColor,
             ),
           ),
-          Column(
-            children: [
-              const SizedBox(height: AppDimens.spacingSm),
-              Container(
-                width: AppDimens.dragHandleWidth,
-                height: AppDimens.dragHandleHeight,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.24),
-                  borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-                ),
+        Column(
+          children: [
+            const SizedBox(height: AppDimens.spacingSm),
+            Container(
+              width: AppDimens.dragHandleWidth,
+              height: AppDimens.dragHandleHeight,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.24),
+                borderRadius: BorderRadius.circular(AppDimens.radiusMd),
               ),
-              _LyricsHeader(
-                title: playerProvider.currentTitle,
-                artist: playerProvider.currentArtist,
-                isPlainLyrics: _showPlainLyrics,
-                onTogglePlainLyrics: _togglePlainLyrics,
-                onRefresh: () async {
-                  setState(() {});
-                  await _lyricsProvider.fetchLyricsForCurrentSong(
-                    forceRefresh: true,
-                  );
-                },
-                onClose: widget.onClose,
-              ),
+            ),
+            _LyricsHeader(
+              title: playerProvider.currentTitle,
+              artist: playerProvider.currentArtist,
+              isPlainLyrics: _showPlainLyrics,
+              onTogglePlainLyrics: _togglePlainLyrics,
+              onRefresh: () async {
+                setState(() {});
+                await _lyricsProvider.fetchLyricsForCurrentSong(
+                  forceRefresh: true,
+                );
+              },
+              onClose: widget.onClose,
+            ),
 
-              Center(
-                child: Container(
-                  margin: EdgeInsets.symmetric(vertical: AppDimens.spacingSm),
-                  child: Consumer<SettingsProvider>(
-                    builder: (context, settings, child) {
-                      final isLocalSong =
-                          playerProvider.currentLocalSong != null;
-                      final currentProvider = settings.lyricsProvider;
+            Center(
+              child: Container(
+                margin: EdgeInsets.symmetric(vertical: AppDimens.spacingSm),
+                child: Consumer<SettingsProvider>(
+                  builder: (context, settings, child) {
+                    final isLocalSong = playerProvider.currentLocalSong != null;
+                    final currentProvider = settings.lyricsProvider;
 
-                      final List<String> availableProviders = isLocalSong
-                          ? ['LRCLib']
-                          : ['LRCLib', 'YT Music'];
+                    final List<String> availableProviders = isLocalSong
+                        ? ['LRCLib']
+                        : ['LRCLib', 'YT Music'];
 
-                      double highlightWidth = 0;
-                      double highlightLeft = 0;
-                      final double totalWidth = AppDimens.buttonWidthMedium;
-                      double itemWidth = totalWidth / availableProviders.length;
+                    double highlightWidth = 0;
+                    double highlightLeft = 0;
+                    final double totalWidth = AppDimens.buttonWidthMedium;
+                    double itemWidth = totalWidth / availableProviders.length;
 
-                      int selectedIndex = availableProviders.indexOf(
-                        currentProvider,
-                      );
-                      if (selectedIndex == -1) {
-                        selectedIndex = 0;
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          settings.lyricsProvider = 'LRCLib';
-                          _lyricsProvider.fetchLyricsForCurrentSong();
-                        });
-                      }
+                    int selectedIndex = availableProviders.indexOf(
+                      currentProvider,
+                    );
+                    if (selectedIndex == -1) {
+                      selectedIndex = 0;
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        settings.lyricsProvider = 'LRCLib';
+                        _lyricsProvider.fetchLyricsForCurrentSong();
+                      });
+                    }
 
-                      // A single source is not a choice: the switch would be a
-                      // lone pill pretending to be interactive.
-                      if (availableProviders.length < 2) {
-                        return const SizedBox.shrink();
-                      }
+                    // A single source is not a choice: the switch would be a
+                    // lone pill pretending to be interactive.
+                    if (availableProviders.length < 2) {
+                      return const SizedBox.shrink();
+                    }
 
-                      highlightWidth = itemWidth - AppDimens.spacingS;
-                      highlightLeft =
-                          (selectedIndex * itemWidth) + AppDimens.spacingXs;
+                    highlightWidth = itemWidth - AppDimens.spacingS;
+                    highlightLeft =
+                        (selectedIndex * itemWidth) + AppDimens.spacingXs;
 
-                      final double providerTextScale = textScale > 1.0
-                          ? (1.0 / textScale).clamp(0.70, 1.0).toDouble()
-                          : 1.0;
+                    final double providerTextScale = textScale > 1.0
+                        ? (1.0 / textScale).clamp(0.70, 1.0).toDouble()
+                        : 1.0;
 
-                      return Container(
-                        width: totalWidth,
-                        height: AppDimens.buttonSizeCompact,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.07),
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusXxl,
-                          ),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.12),
-                            width: AppDimens.borderWidthThin,
-                          ),
+                    return Container(
+                      width: totalWidth,
+                      height: AppDimens.buttonSizeCompact,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.07),
+                        borderRadius: BorderRadius.circular(
+                          AppDimens.radiusXxl,
                         ),
-                        child: Stack(
-                          children: [
-                            AnimatedPositioned(
-                              duration: AppDimens.animDefault,
-                              curve: Curves.easeOutCubic,
-                              left: highlightLeft,
-                              top: AppDimens.spacingXs,
-                              width: highlightWidth,
-                              child: Container(
-                                height: AppDimens.iconXl,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.92),
-                                  borderRadius: BorderRadius.circular(
-                                    AppDimens.radiusMdLg,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.18,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Positioned.fill(
-                              child: Row(
-                                children: availableProviders.map((provider) {
-                                  final isSelected =
-                                      currentProvider == provider;
-                                  return Expanded(
-                                    child: GestureDetector(
-                                      onTap: () async {
-                                        final alreadyTried = _lyricsProvider
-                                            .hasTriedProvider(provider);
-
-                                        settings.lyricsProvider = provider;
-                                        setState(() {});
-
-                                        if (alreadyTried) {
-                                          await _lyricsProvider
-                                              .loadCachedLyricsForProvider(
-                                                provider,
-                                              );
-                                        } else {
-                                          await _lyricsProvider
-                                              .fetchLyricsForCurrentSong();
-                                        }
-                                      },
-                                      child: Center(
-                                        child: Text(
-                                          provider,
-                                          textScaler: TextScaler.linear(
-                                            providerTextScale,
-                                          ),
-                                          style: GoogleFonts.manrope(
-                                            fontSize: 11.5,
-                                            fontWeight: isSelected
-                                                ? FontWeight.w700
-                                                : FontWeight.w500,
-                                            letterSpacing: 0.2,
-                                            color: isSelected
-                                                ? Colors.black.withValues(
-                                                    alpha: 0.82,
-                                                  )
-                                                : Colors.white.withValues(
-                                                    alpha: 0.62,
-                                                  ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                            ),
-                          ],
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          width: AppDimens.borderWidthThin,
                         ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-
-              Expanded(
-                child: Stack(
-                  children: [
-                    if (_lyricsProvider.isLoading)
-                      const SizedBox.expand(child: _LyricsSkeleton())
-                    else if (_lyricsProvider.lyricsResponse?.lyrics == null ||
-                        _lyricsProvider.lyricsResponse!.lyrics.isEmpty)
-                      SizedBox.expand(
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 64,
-                                height: 64,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: 0.06),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.10),
-                                  ),
-                                ),
-                                child: Icon(
-                                  Icons.music_off_rounded,
-                                  color: Colors.white.withValues(alpha: 0.55),
-                                  size: 28,
-                                ),
-                              ),
-                              const SizedBox(height: AppDimens.spacingLg),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppDimens.paddingXxl,
-                                ),
-                                child: Text(
-                                  _formatLyricsError(
-                                    _lyricsProvider.error,
-                                    settingsProvider.lyricsProvider,
-                                  ),
-                                  style: GoogleFonts.manrope(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.45,
-                                    color: Colors.white.withValues(alpha: 0.85),
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              SizedBox(height: AppDimens.spacingSm),
-                              if (_lyricsProvider.error != null &&
-                                  _lyricsProvider.error!.length > 120)
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: accentColor,
-                                  ),
-                                  onPressed: () => showGlassDialog<void>(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: const Text('Error details'),
-                                      content: SingleChildScrollView(
-                                        child: SelectableText(
-                                          _lyricsProvider.error!,
-                                          style: AppTextStyles.finePrintBase()
-                                              .copyWith(
-                                                fontSize:
-                                                    AppTextStyles.fontSizeXs,
-                                              ),
-                                        ),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.of(context).pop(),
-                                          child: Text(
-                                            'Close',
-                                            style: TextStyle(
-                                              color: accentColor,
-                                              fontWeight:
-                                                  AppTextStyles.weightSemiBold,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'Show details',
-                                    style: GoogleFonts.manrope(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.2,
-                                      color: accentColor,
-                                    ),
-                                  ),
-                                ),
-                              Text(
-                                'from ${settingsProvider.lyricsProvider}',
-                                style: GoogleFonts.manrope(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: 0.1,
-                                  color: Colors.white.withValues(alpha: 0.6),
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    else
-                      Container(
-                        child: _showPlainLyrics
-                            ? SingleChildScrollView(
-                                padding: EdgeInsets.fromLTRB(
-                                  AppDimens.paddingXxl,
-                                  AppDimens.paddingLg,
-                                  AppDimens.paddingXxl,
-                                  AppDimens.paddingXxl +
-                                      (widget.showMiniPlayer && hasPlayer
-                                          ? AppDimens.miniPlayerHeight +
-                                                AppDimens.spacingMd * 2
-                                          : 0),
-                                ),
-                                child: Center(
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 680,
-                                    ),
-                                    child: Text(
-                                      _lyricsProvider.lyricsResponse!.lyrics,
-                                      style: GoogleFonts.manrope(
-                                        fontSize: 16.5,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.8,
-                                        letterSpacing: 0.05,
-                                        color: Colors.white.withValues(
-                                          alpha: 0.9,
-                                        ),
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : ShaderMask(
-                                // The words melt into the panel at both
-                                // edges instead of being chopped off.
-                                shaderCallback: (rect) => const LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    Colors.white,
-                                    Colors.white,
-                                    Colors.transparent,
-                                  ],
-                                  stops: [0.0, 0.11, 0.82, 1.0],
-                                ).createShader(rect),
-                                blendMode: BlendMode.dstIn,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppDimens.paddingLg,
-                                  ),
-                                  child: Center(
-                                    child: _entrance(
-                                      ConstrainedBox(
-                                        constraints: const BoxConstraints(
-                                          maxWidth: 680,
-                                        ),
-                                        child: LayoutBuilder(
-                                          builder: (context, constraints) {
-                                            final spacer =
-                                                constraints.maxHeight * 0.34;
-                                            return ClipRect(
-                                              child: SingleChildScrollView(
-                                                controller: _scrollController,
-                                                physics:
-                                                    const BouncingScrollPhysics(
-                                                      parent:
-                                                          AlwaysScrollableScrollPhysics(),
-                                                    ),
-                                                child: Column(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    SizedBox(height: spacer),
-                                                    ..._buildLyricsLines(
-                                                      accentColor,
-                                                      lyricsFontSize,
-                                                    ),
-                                                    SizedBox(height: spacer),
-                                                  ],
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
                       ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (widget.showMiniPlayer && hasPlayer)
-            Positioned(
-              left: AppDimens.spacingMd,
-              right: AppDimens.spacingMd,
-              bottom: AppDimens.spacingMd,
-              child: SizedBox(
-                height: AppDimens.miniPlayerHeight * navIconScale,
-                child: PlayerUI(
-                  showFullScreen: false,
-                  isEmbedded: true,
-                  glassOpacity: 0.16,
-                  onMinimize: () {},
-                  onExpand: () => widget.onClose(),
+                      child: Stack(
+                        children: [
+                          AnimatedPositioned(
+                            duration: AppDimens.animDefault,
+                            curve: Curves.easeOutCubic,
+                            left: highlightLeft,
+                            top: AppDimens.spacingXs,
+                            width: highlightWidth,
+                            child: Container(
+                              height: AppDimens.iconXl,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                borderRadius: BorderRadius.circular(
+                                  AppDimens.radiusMdLg,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.18),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: Row(
+                              children: availableProviders.map((provider) {
+                                final isSelected = currentProvider == provider;
+                                return Expanded(
+                                  child: GestureDetector(
+                                    onTap: () async {
+                                      final alreadyTried = _lyricsProvider
+                                          .hasTriedProvider(provider);
+
+                                      settings.lyricsProvider = provider;
+                                      setState(() {});
+
+                                      if (alreadyTried) {
+                                        await _lyricsProvider
+                                            .loadCachedLyricsForProvider(
+                                              provider,
+                                            );
+                                      } else {
+                                        await _lyricsProvider
+                                            .fetchLyricsForCurrentSong();
+                                      }
+                                    },
+                                    child: Center(
+                                      child: Text(
+                                        provider,
+                                        textScaler: TextScaler.linear(
+                                          providerTextScale,
+                                        ),
+                                        style: GoogleFonts.manrope(
+                                          fontSize: 11.5,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          letterSpacing: 0.2,
+                                          color: isSelected
+                                              ? Colors.black.withValues(
+                                                  alpha: 0.82,
+                                                )
+                                              : Colors.white.withValues(
+                                                  alpha: 0.62,
+                                                ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
-        ],
-      ),
+
+            Expanded(
+              child: Stack(
+                children: [
+                  if (_lyricsProvider.isLoading)
+                    const SizedBox.expand(child: _LyricsSkeleton())
+                  else if (_lyricsProvider.lyricsResponse?.lyrics == null ||
+                      _lyricsProvider.lyricsResponse!.lyrics.isEmpty)
+                    SizedBox.expand(
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withValues(alpha: 0.06),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.10),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.music_off_rounded,
+                                color: Colors.white.withValues(alpha: 0.55),
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(height: AppDimens.spacingLg),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppDimens.paddingXxl,
+                              ),
+                              child: Text(
+                                _formatLyricsError(
+                                  _lyricsProvider.error,
+                                  settingsProvider.lyricsProvider,
+                                ),
+                                style: GoogleFonts.manrope(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.45,
+                                  color: Colors.white.withValues(alpha: 0.85),
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            SizedBox(height: AppDimens.spacingSm),
+                            if (_lyricsProvider.error != null &&
+                                _lyricsProvider.error!.length > 120)
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: accentColor,
+                                ),
+                                onPressed: () => showGlassDialog<void>(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: const Text('Error details'),
+                                    content: SingleChildScrollView(
+                                      child: SelectableText(
+                                        _lyricsProvider.error!,
+                                        style: AppTextStyles.finePrintBase()
+                                            .copyWith(
+                                              fontSize:
+                                                  AppTextStyles.fontSizeXs,
+                                            ),
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(context).pop(),
+                                        child: Text(
+                                          'Close',
+                                          style: TextStyle(
+                                            color: accentColor,
+                                            fontWeight:
+                                                AppTextStyles.weightSemiBold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                child: Text(
+                                  'Show details',
+                                  style: GoogleFonts.manrope(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.2,
+                                    color: accentColor,
+                                  ),
+                                ),
+                              ),
+                            Text(
+                              'from ${settingsProvider.lyricsProvider}',
+                              style: GoogleFonts.manrope(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 0.1,
+                                color: Colors.white.withValues(alpha: 0.6),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      child: _showPlainLyrics
+                          ? SingleChildScrollView(
+                              padding: EdgeInsets.fromLTRB(
+                                AppDimens.paddingXxl,
+                                AppDimens.paddingLg,
+                                AppDimens.paddingXxl,
+                                AppDimens.paddingXxl +
+                                    (widget.showMiniPlayer && hasPlayer
+                                        ? AppDimens.miniPlayerHeight +
+                                              AppDimens.spacingMd * 2
+                                        : 0),
+                              ),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 680,
+                                  ),
+                                  child: Text(
+                                    _lyricsProvider.lyricsResponse!.lyrics,
+                                    style: GoogleFonts.manrope(
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.w500,
+                                      height: 1.8,
+                                      letterSpacing: 0.05,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : ShaderMask(
+                              // The words melt into the panel at both
+                              // edges instead of being chopped off.
+                              shaderCallback: (rect) => const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.white,
+                                  Colors.white,
+                                  Colors.transparent,
+                                ],
+                                stops: [0.0, 0.11, 0.82, 1.0],
+                              ).createShader(rect),
+                              blendMode: BlendMode.dstIn,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppDimens.paddingLg,
+                                ),
+                                child: Center(
+                                  child: _entrance(
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 680,
+                                      ),
+                                      child: LayoutBuilder(
+                                        builder: (context, constraints) {
+                                          final spacer =
+                                              constraints.maxHeight * 0.34;
+                                          return ClipRect(
+                                            child: SingleChildScrollView(
+                                              controller: _scrollController,
+                                              physics: const BouncingScrollPhysics(
+                                                parent:
+                                                    AlwaysScrollableScrollPhysics(),
+                                              ),
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  SizedBox(height: spacer),
+                                                  ..._buildLyricsLines(
+                                                    accentColor,
+                                                    lyricsFontSize,
+                                                  ),
+                                                  SizedBox(height: spacer),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (widget.showMiniPlayer && hasPlayer)
+          Positioned(
+            left: AppDimens.spacingMd,
+            right: AppDimens.spacingMd,
+            bottom: AppDimens.spacingMd,
+            child: SizedBox(
+              height: AppDimens.miniPlayerHeight * navIconScale,
+              child: PlayerUI(
+                showFullScreen: false,
+                isEmbedded: true,
+                glassOpacity: 0.16,
+                onMinimize: () {},
+                onExpand: () => widget.onClose(),
+              ),
+            ),
+          ),
+      ],
     );
+
+    return widget.embedded
+        ? content
+        : ClipRRect(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppDimens.radiusXxxl),
+            ),
+            child: content,
+          );
   }
 
   @override

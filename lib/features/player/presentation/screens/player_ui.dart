@@ -737,7 +737,8 @@ class PlayerUIState extends State<PlayerUI>
                   handlePlayPause: _handlePlayPause,
                   handleNext: _handleNext,
                 ),
-                if (_playerProvider.currentLocalSong == null)
+                if (_playerProvider.currentLocalSong == null) ...[
+                  const SizedBox(width: AppDimens.spacingXs),
                   Consumer<FavoriteSongProvider>(
                     builder: (context, favoriteSongProvider, child) {
                       return PlayerControls.buildFavoriteButton(
@@ -749,6 +750,7 @@ class PlayerUIState extends State<PlayerUI>
                       );
                     },
                   ),
+                ],
                 if (isWideScreen) ...[
                   const SizedBox(width: AppDimens.spacingXs),
                   IconButton(

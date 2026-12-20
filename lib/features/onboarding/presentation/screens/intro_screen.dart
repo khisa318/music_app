@@ -101,7 +101,6 @@ class _IntroScreenState extends State<IntroScreen>
         ImmersiveLiquidGlass(
           reduceEffects: reduceEffects,
           borderRadius: BorderRadius.circular(36),
-          tint: Colors.white.withValues(alpha: 0.08),
           child: SizedBox(
             width: cardSize,
             height: cardSize * 1.08,

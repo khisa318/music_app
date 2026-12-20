@@ -10,10 +10,13 @@ class ImmersiveLiquidGlass extends StatelessWidget {
     super.key,
     required this.child,
     required this.reduceEffects,
+    this.style = GlassStyle.clear,
     this.borderRadius = const BorderRadius.all(
       Radius.circular(ImmersiveTokens.cardRadius),
     ),
-    this.tint = const Color(0x1FFFFFFF),
+    this.tint,
+    this.reducedFill,
+    this.reducedOpacity,
     this.padding = EdgeInsets.zero,
     this.margin = EdgeInsets.zero,
     this.interactive = false,
@@ -21,8 +24,11 @@ class ImmersiveLiquidGlass extends StatelessWidget {
 
   final Widget child;
   final bool reduceEffects;
+  final GlassStyle style;
   final BorderRadius borderRadius;
-  final Color tint;
+  final Color? tint;
+  final Color? reducedFill;
+  final double? reducedOpacity;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
   final bool interactive;
@@ -43,13 +49,14 @@ class ImmersiveLiquidGlass extends StatelessWidget {
         : reduceEffects
         ? ImmersiveGlass(
             borderRadius: borderRadius,
-            fill: ImmersiveTokens.glassFill,
-            opacity: 0.72,
+            fill: reducedFill ?? ImmersiveTokens.glassFill,
+            opacity: reducedOpacity ?? 0.72,
             blur: 0,
             padding: padding,
             child: child,
           )
         : Glass(
+            style: style,
             radius: borderRadius.topLeft.x,
             tint: tint,
             brightness: Brightness.dark,
