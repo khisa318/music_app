@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 
 class ShimmerLoading {
   static Widget buildSectionHeader({double width = 180}) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[850]!,
-      highlightColor: Colors.grey[700]!,
+      baseColor: const Color(0xFF141414),
+      highlightColor: const Color(0xFF1E1E1E),
       child: Container(
         height: AppDimens.iconLg,
         width: width,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(AppDimens.radiusSm),
+          borderRadius: BorderRadius.circular(ImmersiveTokens.coverSmallRadius),
         ),
       ),
     );
@@ -24,8 +25,8 @@ class ShimmerLoading {
     double cardSize = AppDimens.headerImageSm,
   }) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[850]!,
-      highlightColor: Colors.grey[700]!,
+      baseColor: const Color(0xFF141414),
+      highlightColor: const Color(0xFF1E1E1E),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         physics: const NeverScrollableScrollPhysics(),
@@ -42,7 +43,7 @@ class ShimmerLoading {
                   width: cardSize,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusSm),
+                    borderRadius: BorderRadius.circular(ImmersiveTokens.coverSmallRadius),
                   ),
                 ),
                 const SizedBox(height: AppDimens.spacingSm),
@@ -73,7 +74,7 @@ class ShimmerLoading {
           padding: const EdgeInsets.all(AppDimens.paddingMd),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
+            borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -114,7 +115,7 @@ class ShimmerLoading {
                     height: cardHeight,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+                      borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
                     ),
                     padding: const EdgeInsets.all(AppDimens.paddingLg),
                     child: Column(
@@ -152,7 +153,7 @@ class ShimmerLoading {
                   height: cardHeight,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+                    borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
                   ),
                   padding: const EdgeInsets.all(AppDimens.paddingLg),
                   child: Column(
@@ -191,13 +192,13 @@ class ShimmerLoading {
     double borderRadius = AppDimens.radiusSm,
   }) {
     return Shimmer.fromColors(
-      baseColor: isDarkMode ? Colors.grey[800]! : Colors.grey[300]!,
-      highlightColor: isDarkMode ? Colors.grey[600]! : Colors.grey[100]!,
+      baseColor: isDarkMode ? const Color(0xFF141414) : Colors.grey[300]!,
+      highlightColor: isDarkMode ? const Color(0xFF242424) : Colors.grey[100]!,
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: isDarkMode ? Colors.grey[700] : Colors.grey[200],
+          color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),
@@ -209,8 +210,8 @@ class ShimmerLoading {
     double height = AppDimens.shimmerSection,
   }) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[850]!,
-      highlightColor: Colors.grey[700]!,
+      baseColor: const Color(0xFF141414),
+      highlightColor: const Color(0xFF1E1E1E),
       child: Container(
         width: width,
         margin: const EdgeInsets.symmetric(horizontal: AppDimens.spacingSm),
@@ -221,7 +222,7 @@ class ShimmerLoading {
               height: width,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(AppDimens.radiusSm),
+                borderRadius: BorderRadius.circular(ImmersiveTokens.coverSmallRadius),
               ),
             ),
             const SizedBox(height: AppDimens.spacingSm),
@@ -238,8 +239,8 @@ class ShimmerLoading {
 
   static Widget buildShimmerList() {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[850]!,
-      highlightColor: Colors.grey[700]!,
+      baseColor: const Color(0xFF141414),
+      highlightColor: const Color(0xFF1E1E1E),
       child: ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),

@@ -224,7 +224,7 @@ Desktop/tablet:
 - [~] Apply to song options, add-to-playlist, sleep timer, devices/audio output, lyrics appearance, and more sheet. (song options, add-to-playlist, sleep timer, volume, queue, more/player-more, video-mode dialog updated; no dedicated lyrics-appearance/devices-audio-output sheet components found)
 - [x] Update appearance settings: default dark/Immersive, Light/Auto retained if already supported, accent picker, artwork-accent toggle, reduce-effects label.
 - [x] Update onboarding theme choice to say Immersive and use the same preview language.
-- [~] Restyle shared list tiles, empty states, snackbars, shimmers, and connectivity banners. (connectivity banner, snackbar, song list tile destructive/radius pass done; empty states/shimmers still mostly legacy styling)
+- [~] Restyle shared list tiles, empty states, snackbars, shimmers, and connectivity banners. (connectivity banner, snackbar, song list tile/empty-state button radius pass, and main shimmers tokenized; remaining legacy surfaces may still exist)
 - [x] Keep all translations via `easy_localization`; add new keys rather than hard-coded strings.
 
 ### Phase 7 G�� Desktop/tablet shell

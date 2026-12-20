@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -31,7 +32,7 @@ class PlaylistAlbumContentShimmer {
             margin: const EdgeInsets.all(AppDimens.spacingLg),
             decoration: BoxDecoration(
               color: MainScreenColors.getSurfaceColor(isDarkMode),
-              borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+              borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.2),
@@ -47,62 +48,62 @@ class PlaylistAlbumContentShimmer {
                 children: [
                   Shimmer.fromColors(
                     baseColor: isDarkMode
-                        ? Colors.grey[800]!
+                        ? const Color(0xFF141414)
                         : Colors.grey[300]!,
                     highlightColor: isDarkMode
-                        ? Colors.grey[600]!
+                        ? const Color(0xFF242424)
                         : Colors.grey[100]!,
                     child: Container(
                       width: AppDimens.headerImageMd + AppDimens.spacingXxl,
                       height: AppDimens.headerImageMd + AppDimens.spacingXxl,
                       decoration: BoxDecoration(
-                        color: isDarkMode ? Colors.grey[700] : Colors.grey[200],
-                        borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+                        color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
+                        borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
                       ),
                     ),
                   ),
                   const SizedBox(height: AppDimens.spacingXl),
                   Shimmer.fromColors(
                     baseColor: isDarkMode
-                        ? Colors.grey[800]!
+                        ? const Color(0xFF141414)
                         : Colors.grey[300]!,
                     highlightColor: isDarkMode
-                        ? Colors.grey[600]!
+                        ? const Color(0xFF242424)
                         : Colors.grey[100]!,
                     child: Container(
                       height: 28,
                       width: leftWidth * 0.8,
-                      color: isDarkMode ? Colors.grey[700] : Colors.grey[200],
+                      color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
                     ),
                   ),
                   const SizedBox(height: AppDimens.spacingS),
                   Shimmer.fromColors(
                     baseColor: isDarkMode
-                        ? Colors.grey[800]!
+                        ? const Color(0xFF141414)
                         : Colors.grey[300]!,
                     highlightColor: isDarkMode
-                        ? Colors.grey[600]!
+                        ? const Color(0xFF242424)
                         : Colors.grey[100]!,
                     child: Container(
                       height: 16,
                       width: leftWidth * 0.6,
-                      color: isDarkMode ? Colors.grey[700] : Colors.grey[200],
+                      color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
                     ),
                   ),
                   const SizedBox(height: AppDimens.spacingXl),
                   Shimmer.fromColors(
                     baseColor: isDarkMode
-                        ? Colors.grey[800]!
+                        ? const Color(0xFF141414)
                         : Colors.grey[300]!,
                     highlightColor: isDarkMode
-                        ? Colors.grey[600]!
+                        ? const Color(0xFF242424)
                         : Colors.grey[100]!,
                     child: Container(
                       height: 44,
                       width: leftWidth * 0.9,
                       decoration: BoxDecoration(
-                        color: isDarkMode ? Colors.grey[700] : Colors.grey[200],
-                        borderRadius: BorderRadius.circular(24),
+                        color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
+                        borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
                       ),
                     ),
                   ),
