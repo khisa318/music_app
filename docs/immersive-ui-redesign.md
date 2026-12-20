@@ -1,6 +1,6 @@
 ﻿# MusiX Immersive UI Redesign Plan
 
-**Status:** Implementation in progress; Phase 5 next
+**Status:** Implementation in progress; Phase 5 in progress
 **Source of truth:** This document. Read it in full at the start of every continuation session, then resume at the first unchecked phase.  
 **Created:** 2026-12-15  
 **User decision:** Change the whole app UI/theme to a Spotify-style **Immersive** look based on Revera. **Do not use or recreate Revera's Classic look.**
