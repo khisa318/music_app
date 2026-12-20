@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquidum/liquidum.dart';
@@ -8,6 +9,8 @@ import 'package:music_app/core/providers/settings_provider.dart';
 import 'package:music_app/core/theme/app_theme.dart';
 import 'package:music_app/core/widgets/glass_modal.dart';
 import 'package:music_app/core/widgets/liquid_glass.dart';
+import 'package:music_app/features/home/presentation/widgets/immersive_home_widgets.dart';
+import 'package:music_app/features/library/presentation/widgets/immersive_library_widgets.dart';
 import 'package:music_app/features/onboarding/presentation/screens/intro_screen.dart';
 import 'package:music_app/features/search/presentation/widgets/immersive_search_widgets.dart';
 import 'package:provider/provider.dart';
@@ -49,6 +52,8 @@ void main() {
     expect(find.text('Podcasts'), findsWidgets);
     expect(find.text('Profile'), findsWidgets);
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
+    expect(tabBar.search?.label, 'Search');
 
     await tester.tap(find.text('Profile').first, warnIfMissed: false);
     expect(selected, 3);
@@ -76,7 +81,7 @@ void main() {
     );
   });
 
-  testWidgets('immersive search field uses Liquidum for its input and mode', (
+  testWidgets('search input and mode controls do not blur scroll content', (
     tester,
   ) async {
     final controller = TextEditingController();
@@ -102,10 +107,11 @@ void main() {
     );
 
     expect(find.text('Songs, artists, albums...'), findsOneWidget);
-    expect(find.byType(Glass), findsNWidgets(2));
+    expect(find.byType(Glass), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
-  testWidgets('mobile Material buttons use Liquidum glass surfaces', (
+  testWidgets('mobile buttons use static surfaces without backdrop glass', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -115,12 +121,22 @@ void main() {
             const Color(0xFFFF4F7B),
             reduceEffects: false,
           ),
-          child: FilledButton(onPressed: () {}, child: const Text('Continue')),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FilledButton(onPressed: () {}, child: const Text('Continue')),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.notifications_none_rounded),
+              ),
+            ],
+          ),
         ),
       ),
     );
 
-    expect(find.byType(Glass), findsOneWidget);
+    expect(find.byType(Glass), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets('mobile Material buttons honor reduced effects', (tester) async {
@@ -145,6 +161,8 @@ void main() {
         ImmersiveTopBar(
           title: 'Good evening',
           subtitle: 'Pick up where you left off',
+          leading: const Icon(Icons.album, key: ValueKey('brand-icon')),
+          titleStyle: const TextStyle(fontSize: 20),
           onProfileTap: () {},
         ),
       ),
@@ -152,7 +170,25 @@ void main() {
 
     expect(find.text('Good evening'), findsOneWidget);
     expect(find.text('Pick up where you left off'), findsOneWidget);
+    expect(find.byKey(const ValueKey('brand-icon')), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Good evening')).style?.fontSize, 20);
     expect(find.bySemanticsLabel('Profile'), findsOneWidget);
+  });
+
+  testWidgets('collapsed home top bar has no moving backdrop blur', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ImmersiveTopBar(
+          title: 'Good afternoon',
+          collapsed: true,
+          leading: Icon(Icons.album),
+        ),
+      ),
+    );
+
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets(
@@ -303,6 +339,80 @@ void main() {
     expect(result, isFalse);
   });
 
+  testWidgets('mobile glass text prompts return entered text', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = TextEditingController(text: 'Old name');
+    addTearDown(controller.dispose);
+    String? result;
+
+    await tester.pumpWidget(
+      _wrap(
+        Builder(
+          builder: (context) => FilledButton(
+            onPressed: () async {
+              result = await showGlassTextInput(
+                context: context,
+                title: 'Rename item',
+                controller: controller,
+                placeholder: 'Name',
+                cancelLabel: 'Cancel',
+                confirmLabel: 'Save',
+              );
+            },
+            child: const Text('Open input'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open input'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(CupertinoTextField), '  New name  ');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(result, 'New name');
+  });
+
+  testWidgets('scrollable home, library, and search chips avoid custom blur', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        Column(
+          children: [
+            ImmersiveHomeFacets(
+              selected: ImmersiveHomeFacet.all,
+              labels: const {
+                ImmersiveHomeFacet.all: 'All',
+                ImmersiveHomeFacet.music: 'Music',
+                ImmersiveHomeFacet.podcasts: 'Podcasts',
+                ImmersiveHomeFacet.audiobooks: 'Audiobooks',
+              },
+              onChanged: (_) {},
+            ),
+            ImmersiveLibraryChipRow(
+              labels: const ['All', 'Playlists'],
+              selectedIndex: 0,
+              onSelected: (_) {},
+            ),
+            ImmersiveSearchChipRow(
+              labels: const ['Songs', 'Artists'],
+              onSelected: (_) {},
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.byType(ImmersiveGlass), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
+  });
+
   testWidgets('Immersive bottom chrome hosts mini player and tabs', (
     tester,
   ) async {
@@ -336,6 +446,7 @@ void main() {
     );
 
     expect(find.text('Now playing'), findsOneWidget);
+    expect(find.byType(GlassTabBar), findsOneWidget);
     await tester.tap(
       find.ancestor(
         of: find.text('Now playing'),

@@ -155,48 +155,13 @@ class _MetadataEditorScreenState extends State<MetadataEditorScreen> {
       if (!status.isGranted) {
         if (!mounted) return;
 
-        final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-        final settingsProvider = Provider.of<SettingsProvider>(
-          context,
-          listen: false,
-        );
-        final accentColor = settingsProvider.accentColor;
-        final textColor = MainScreenColors.getTextColor(isDarkMode);
-
-        final shouldRequest = await showGlassDialog<bool>(
+        final shouldRequest = await showGlassConfirmation(
           context: context,
-          builder: (context) => AlertDialog(
-            backgroundColor: glassDialogColor(context),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-            ),
-            title: Text(
-              'Permission Required',
-              style: AppTextStyles.titleLg(isDarkMode: isDarkMode),
-            ),
-            content: Text(
+          title: 'Permission Required',
+          message:
               'To save metadata changes, the app needs permission to modify files on your device.',
-              style: AppTextStyles.bodyMd(isDarkMode: isDarkMode),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(
-                  'Cancel',
-                  style: AppTextStyles.button(
-                    color: textColor.withValues(alpha: 0.7),
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(
-                  'Grant Permission',
-                  style: AppTextStyles.button(color: accentColor),
-                ),
-              ),
-            ],
-          ),
+          cancelLabel: 'Cancel',
+          confirmLabel: 'Grant Permission',
         );
 
         if (shouldRequest != true) return;

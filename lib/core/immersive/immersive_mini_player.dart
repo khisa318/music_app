@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../providers/settings_provider.dart';
-import 'immersive_liquid_glass.dart';
 import 'immersive_tokens.dart';
 
 class ImmersiveMiniPlayer extends StatelessWidget {
@@ -17,10 +14,6 @@ class ImmersiveMiniPlayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceEffects = context.select<SettingsProvider, bool>(
-      (settings) => settings.reduceEffectsEnabled,
-    );
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: ImmersiveTokens.gutter),
       child: Semantics(
@@ -28,13 +21,17 @@ class ImmersiveMiniPlayer extends StatelessWidget {
         label: 'Open player',
         child: GestureDetector(
           onTap: onExpand,
-          child: ImmersiveLiquidGlass(
-            reduceEffects: reduceEffects,
-            borderRadius: BorderRadius.circular(24),
-            tint: Colors.white.withValues(alpha: 0.12),
-            interactive: true,
-            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
-            child: child,
+          child: Material(
+            color: ImmersiveTokens.raisedSurface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide(color: ImmersiveTokens.glassEdge),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+              child: child,
+            ),
           ),
         ),
       ),

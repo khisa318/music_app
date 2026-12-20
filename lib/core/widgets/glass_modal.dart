@@ -219,6 +219,70 @@ Future<bool?> showGlassConfirmation({
   );
 }
 
+/// Prompts for one line of text using Liquidum's native alert on mobile.
+Future<String?> showGlassTextInput({
+  required BuildContext context,
+  required String title,
+  required TextEditingController controller,
+  required String placeholder,
+  required String cancelLabel,
+  required String confirmLabel,
+  String? message,
+  TextInputType? keyboardType,
+  TextCapitalization textCapitalization = TextCapitalization.none,
+}) {
+  if (_isImmersiveMobile(context)) {
+    return showGlassAlert(
+      context: context,
+      title: title,
+      message: message,
+      textFields: [
+        GlassAlertTextField(
+          controller: controller,
+          placeholder: placeholder,
+          keyboardType: keyboardType,
+        ),
+      ],
+      actions: [
+        GlassAlertAction(label: cancelLabel, cancel: true),
+        GlassAlertAction(label: confirmLabel),
+      ],
+    ).then(
+      (action) =>
+          action == null || action.cancel ? null : controller.text.trim(),
+    );
+  }
+
+  return showGlassDialog<String>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: glassDialogColor(dialogContext),
+      title: Text(title),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        keyboardType: keyboardType,
+        textCapitalization: textCapitalization,
+        decoration: InputDecoration(
+          labelText: placeholder,
+          hintText: placeholder,
+        ),
+        onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: Text(cancelLabel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Shows a dialog over a blurred page.
 ///
 /// [showDialog] paints the barrier but leaves the page behind it sharp, which

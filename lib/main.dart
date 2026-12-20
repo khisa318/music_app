@@ -11,7 +11,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:jiosaavn/jiosaavn.dart';
-import 'package:liquidum/liquidum.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:metadata_god/metadata_god.dart';
 import 'package:path_provider/path_provider.dart';
@@ -694,7 +693,7 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
               settingsProvider.accentColor,
               reduceEffects: settingsProvider.reduceEffectsEnabled,
             ),
-            child: GlassGroup(brightness: Brightness.dark, child: appContent),
+            child: appContent,
           );
         }
 

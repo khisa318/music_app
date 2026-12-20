@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_components.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/models/song_model.dart';
 import '../../../../core/providers/favorite_artist_provider.dart';
 import '../../../../core/providers/favorite_song_provider.dart';
@@ -21,7 +22,7 @@ import '../../../podcasts/data/models/podcast_models.dart';
 import '../../../podcasts/data/providers/podcast_provider.dart';
 import '../../../podcasts/presentation/screens/podcast_detail_screen.dart';
 import '../../../podcasts/presentation/widgets/podcast_player_sheet.dart';
-import '../../../profile/presentation/screens/profile_screen.dart';
+import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../../trending/data/provider/trending_provider.dart';
 import '../../data/providers/covers_and_remixes_provider.dart';
 import '../../data/providers/home_screen_provider.dart';
@@ -146,10 +147,10 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
     ).push(MaterialPageRoute(builder: (_) => ContentRouter(content: content)));
   }
 
-  void _openProfile() {
+  void _openSettings() {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
+    ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
   }
 
   void _showWhatsNew() {
@@ -661,14 +662,34 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
             SliverToBoxAdapter(
               child: ImmersiveTopBar(
                 title: _greeting(),
+                titleStyle: ImmersiveTokens.headline,
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.32),
+                    ),
+                    image: const DecorationImage(
+                      image: AssetImage('assets/app_icon.png'),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
                 collapsed: _collapsed,
-                onProfileTap: _openProfile,
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.notifications_none_rounded),
                     color: accent,
                     tooltip: 'app_updates'.tr(),
                     onPressed: _showWhatsNew,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.settings_rounded),
+                    color: accent,
+                    tooltip: 'settings'.tr(),
+                    onPressed: _openSettings,
                   ),
                 ],
               ),
@@ -708,14 +729,6 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
                     child: ImmersiveHomeCardGrid(
                       title: 'recently_played'.tr(),
                       cards: recentMediaCards,
-                    ),
-                  ),
-                if (recentMediaCards.isEmpty &&
-                    !player.isLoadingLastPlayedSongs)
-                  SliverToBoxAdapter(
-                    child: _stateSliver(
-                      ImmersiveHomeStateType.empty,
-                      'recently_played'.tr(),
                     ),
                   ),
                 ...recommendationSections.map((section) {

@@ -65,49 +65,15 @@ class _EqualizerScreenState extends State<EqualizerScreen>
 
     final controller = TextEditingController();
     if (!mounted) return;
-    final name = await showGlassDialog<String>(
+    final name = await showGlassTextInput(
       context: context,
-      builder: (context) {
-        final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-        final settingsProvider = Provider.of<SettingsProvider>(context);
-        final accentColor = settingsProvider.accentColor;
-        return AlertDialog(
-          backgroundColor: glassDialogColor(context),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-          ),
-          title: Text(
-            'save_preset'.tr(),
-            style: TextStyle(color: MainScreenColors.getTextColor(isDarkMode)),
-          ),
-          content: TextField(
-            controller: controller,
-            cursorColor: accentColor,
-            decoration: InputDecoration(
-              hintText: 'preset_name'.tr(),
-              hintStyle: TextStyle(color: Colors.grey[500]),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: accentColor),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: accentColor, width: 2),
-              ),
-            ),
-            style: TextStyle(color: MainScreenColors.getTextColor(isDarkMode)),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('cancel'.tr(), style: TextStyle(color: accentColor)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: Text('save'.tr(), style: TextStyle(color: accentColor)),
-            ),
-          ],
-        );
-      },
+      title: 'save_preset'.tr(),
+      controller: controller,
+      placeholder: 'preset_name'.tr(),
+      cancelLabel: 'cancel'.tr(),
+      confirmLabel: 'save'.tr(),
     );
+    controller.dispose();
 
     if (name != null && name.isNotEmpty) {
       await _equalizerService.saveCustomPreset(name, bandGains);
@@ -119,48 +85,15 @@ class _EqualizerScreenState extends State<EqualizerScreen>
 
   Future<void> _renamePresetPrompt(String oldName) async {
     final controller = TextEditingController(text: oldName);
-    final newName = await showGlassDialog<String>(
+    final newName = await showGlassTextInput(
       context: context,
-      builder: (context) {
-        final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-        final settingsProvider = Provider.of<SettingsProvider>(context);
-        final accentColor = settingsProvider.accentColor;
-        return AlertDialog(
-          backgroundColor: glassDialogColor(context),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-          ),
-          title: Text(
-            'rename_preset'.tr(),
-            style: TextStyle(color: MainScreenColors.getTextColor(isDarkMode)),
-          ),
-          content: TextField(
-            controller: controller,
-            decoration: InputDecoration(
-              hintText: 'new_name'.tr(),
-              hintStyle: TextStyle(color: Colors.grey[500]),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: accentColor),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: accentColor, width: 2),
-              ),
-            ),
-            style: TextStyle(color: MainScreenColors.getTextColor(isDarkMode)),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('cancel'.tr(), style: TextStyle(color: accentColor)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: Text('rename'.tr(), style: TextStyle(color: accentColor)),
-            ),
-          ],
-        );
-      },
+      title: 'rename_preset'.tr(),
+      controller: controller,
+      placeholder: 'new_name'.tr(),
+      cancelLabel: 'cancel'.tr(),
+      confirmLabel: 'rename'.tr(),
     );
+    controller.dispose();
 
     if (newName != null && newName.isNotEmpty && newName != oldName) {
       final ok = await _equalizerService.renameCustomPreset(oldName, newName);

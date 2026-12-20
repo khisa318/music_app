@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:liquidum/liquidum.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_components.dart';
@@ -36,10 +35,18 @@ class ImmersiveMobileMainScreen extends StatefulWidget {
 
 class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
   int _index = 0;
+  bool _isBottomSheetOpen = false;
+  bool _isFullPlayerSheetOpen = false;
+  final Set<Route<dynamic>> _bottomSheetRoutes = {};
   final List<GlobalKey<NavigatorState>> _navKeys = List.generate(
     5,
     (_) => GlobalKey<NavigatorState>(),
   );
+  late final List<_BottomSheetVisibilityObserver> _routeObservers =
+      List.generate(
+        _navKeys.length,
+        (_) => _BottomSheetVisibilityObserver(_onBottomSheetVisibilityChanged),
+      );
   static const int _searchTabIndex = 4;
   final GlobalKey<ImmersiveSearchScreenState> _searchKey =
       GlobalKey<ImmersiveSearchScreenState>();
@@ -126,18 +133,48 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
   Widget _tabNavigator(int index, Widget child) {
     return Navigator(
       key: _navKeys[index],
+      observers: [_routeObservers[index]],
       onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => child),
     );
   }
 
-  void _showFullPlayerBottomSheet(BuildContext context) {
-    showImmersiveModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      enableDrag: true,
-      builder: (context) => const FullPlayerScreen(),
-    );
+  void _onBottomSheetVisibilityChanged(Route<dynamic> route, bool isOpen) {
+    if (isOpen) {
+      _bottomSheetRoutes.add(route);
+    } else {
+      _bottomSheetRoutes.remove(route);
+    }
+
+    final isAnySheetOpen =
+        _bottomSheetRoutes.isNotEmpty || _isFullPlayerSheetOpen;
+    if (mounted && isAnySheetOpen != _isBottomSheetOpen) {
+      setState(() => _isBottomSheetOpen = isAnySheetOpen);
+    }
+  }
+
+  Future<void> _showFullPlayerBottomSheet(BuildContext context) async {
+    if (!mounted) return;
+    setState(() {
+      _isFullPlayerSheetOpen = true;
+      _isBottomSheetOpen = true;
+    });
+
+    try {
+      await showImmersiveModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        enableDrag: true,
+        builder: (context) => const FullPlayerScreen(),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isFullPlayerSheetOpen = false;
+          _isBottomSheetOpen = _bottomSheetRoutes.isNotEmpty;
+        });
+      }
+    }
   }
 
   @override
@@ -190,43 +227,74 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
           return Scaffold(
             backgroundColor: Colors.transparent,
             extendBody: true,
-            body: GlassBackdrop(
-              child: IndexedStack(
-                index: _index,
-                children: [
-                  _tabNavigator(0, const ImmersiveHomeScreen()),
-                  _tabNavigator(1, const ImmersiveLibraryScreen()),
-                  _tabNavigator(2, const PodcastsScreen()),
-                  _tabNavigator(3, const ProfileScreen()),
-                  _tabNavigator(
-                    _searchTabIndex,
-                    ImmersiveSearchScreen(key: _searchKey),
-                  ),
-                ],
-              ),
-            ),
-            bottomNavigationBar: ImmersiveBottomChrome(
+            body: IndexedStack(
               index: _index,
-              onChanged: _selectTab,
-              homeLabel: 'home'.tr(),
-              libraryLabel: 'library'.tr(),
-              podcastsLabel: 'podcasts'.tr(),
-              profileLabel: 'profile'.tr(),
-              searchLabel: 'search'.tr(),
-              miniPlayer: hasPlayer && !isPodcastPlayerOpen
-                  ? PlayerUI(
-                      showFullScreen: false,
-                      isEmbedded: true,
-                      provideGlass: false,
-                      onMinimize: () {},
-                      onExpand: () => _showFullPlayerBottomSheet(context),
-                    )
-                  : null,
-              onExpandPlayer: () => _showFullPlayerBottomSheet(context),
+              children: [
+                _tabNavigator(0, const ImmersiveHomeScreen()),
+                _tabNavigator(1, const ImmersiveLibraryScreen()),
+                _tabNavigator(2, const PodcastsScreen()),
+                _tabNavigator(3, const ProfileScreen()),
+                _tabNavigator(
+                  _searchTabIndex,
+                  ImmersiveSearchScreen(key: _searchKey),
+                ),
+              ],
             ),
+            bottomNavigationBar: _isBottomSheetOpen || isPodcastPlayerOpen
+                ? null
+                : ImmersiveBottomChrome(
+                    index: _index,
+                    onChanged: _selectTab,
+                    homeLabel: 'home'.tr(),
+                    libraryLabel: 'library'.tr(),
+                    podcastsLabel: 'podcasts'.tr(),
+                    profileLabel: 'profile'.tr(),
+                    searchLabel: 'search'.tr(),
+                    miniPlayer: hasPlayer && !isPodcastPlayerOpen
+                        ? PlayerUI(
+                            showFullScreen: false,
+                            isEmbedded: true,
+                            provideGlass: false,
+                            onMinimize: () {},
+                            onExpand: () => _showFullPlayerBottomSheet(context),
+                          )
+                        : null,
+                    onExpandPlayer: () => _showFullPlayerBottomSheet(context),
+                  ),
           );
         },
       ),
     );
+  }
+}
+
+class _BottomSheetVisibilityObserver extends NavigatorObserver {
+  _BottomSheetVisibilityObserver(this.onChanged);
+
+  final void Function(Route<dynamic> route, bool isOpen) onChanged;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is ModalBottomSheetRoute) onChanged(route, true);
+    super.didPush(route, previousRoute);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged(route, false);
+    super.didPop(route, previousRoute);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged(route, false);
+    super.didRemove(route, previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (oldRoute != null) onChanged(oldRoute, false);
+    if (newRoute is ModalBottomSheetRoute) onChanged(newRoute, true);
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
   }
 }

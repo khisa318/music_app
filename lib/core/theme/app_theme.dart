@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:liquidum/liquidum.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_dimens.dart';
@@ -64,8 +63,8 @@ class AppTheme {
     Color accentColor, {
     required bool reduceEffects,
   }) {
-    final glassButtonStyle = _liquidButtonStyle(reduceEffects: reduceEffects);
-    final iconButtonStyle = glassButtonStyle.copyWith(
+    final mobileButtonStyle = _mobileButtonStyle(reduceEffects: reduceEffects);
+    final iconButtonStyle = mobileButtonStyle.copyWith(
       shape: const WidgetStatePropertyAll(CircleBorder()),
     );
 
@@ -93,11 +92,11 @@ class AppTheme {
           side: const BorderSide(color: Color(0x33FFFFFF)),
         ),
       ),
-      filledButtonTheme: FilledButtonThemeData(style: glassButtonStyle),
-      elevatedButtonTheme: ElevatedButtonThemeData(style: glassButtonStyle),
-      outlinedButtonTheme: OutlinedButtonThemeData(style: glassButtonStyle),
+      filledButtonTheme: FilledButtonThemeData(style: mobileButtonStyle),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: mobileButtonStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: mobileButtonStyle),
       textButtonTheme: TextButtonThemeData(
-        style: glassButtonStyle.copyWith(
+        style: mobileButtonStyle.copyWith(
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           ),
@@ -113,7 +112,7 @@ class AppTheme {
     );
   }
 
-  static ButtonStyle _liquidButtonStyle({required bool reduceEffects}) {
+  static ButtonStyle _mobileButtonStyle({required bool reduceEffects}) {
     const borderColor = Color(0x33FFFFFF);
     final radius = BorderRadius.circular(1000);
 
@@ -138,37 +137,20 @@ class AppTheme {
       backgroundBuilder: (context, states, child) {
         final disabled = states.contains(WidgetState.disabled);
         final content = child ?? const SizedBox.shrink();
-        final border = BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(color: disabled ? Colors.white12 : borderColor),
-        );
 
-        if (reduceEffects) {
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: disabled ? 0.04 : 0.08),
-              borderRadius: radius,
-              border: Border.all(
-                color: disabled ? Colors.white12 : borderColor,
-              ),
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(
+              alpha: disabled
+                  ? 0.04
+                  : reduceEffects
+                  ? 0.08
+                  : 0.1,
             ),
-            child: content,
-          );
-        }
-
-        return Glass(
-          tint: Colors.white.withValues(alpha: disabled ? 0.03 : 0.08),
-          brightness: Brightness.dark,
-          interactive: !disabled,
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              content,
-              Positioned.fill(
-                child: IgnorePointer(child: DecoratedBox(decoration: border)),
-              ),
-            ],
+            borderRadius: radius,
+            border: Border.all(color: disabled ? Colors.white12 : borderColor),
           ),
+          child: content,
         );
       },
     );

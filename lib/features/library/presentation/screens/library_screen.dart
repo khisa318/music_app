@@ -1104,6 +1104,45 @@ class _LibraryScreenState extends State<LibraryScreen>
     final isSelected = _selectedFilter == filterValue;
     final bool isMobile = AppDimens.isMobile(context);
 
+    final child = Material(
+      color: isMobile
+          ? isSelected
+                ? accentColor.withValues(alpha: 0.2)
+                : Colors.white.withValues(alpha: 0.07)
+          : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimens.radiusFull),
+        side: isMobile
+            ? BorderSide(color: Colors.white.withValues(alpha: 0.12))
+            : BorderSide.none,
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppDimens.radiusFull),
+        onTap: () {
+          setState(() {
+            _selectedFilter = filterValue;
+          });
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: isMobile ? AppDimens.paddingLg : AppDimens.paddingXl,
+            vertical: isMobile ? AppDimens.spacingMd : AppDimens.spacingMdLg,
+          ),
+          child: Text(
+            title,
+            style: AppTextStyles.caption(
+              isDarkMode: isDarkMode,
+              color: isSelected
+                  ? (isDarkMode ? Colors.white : Colors.black)
+                  : accentColor,
+            ).copyWith(fontWeight: AppTextStyles.weightSemiBold, fontSize: 14),
+          ),
+        ),
+      ),
+    );
+
+    if (isMobile) return child;
+
     return LiquidGlass(
       borderRadius: BorderRadius.circular(AppDimens.radiusFull),
       tint: isSelected ? accentColor : Colors.white,
@@ -1117,36 +1156,7 @@ class _LibraryScreenState extends State<LibraryScreen>
               ),
             ]
           : null,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppDimens.radiusFull),
-          onTap: () {
-            setState(() {
-              _selectedFilter = filterValue;
-            });
-          },
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? AppDimens.paddingLg : AppDimens.paddingXl,
-              vertical: isMobile ? AppDimens.spacingMd : AppDimens.spacingMdLg,
-            ),
-            child: Text(
-              title,
-              style:
-                  AppTextStyles.caption(
-                    isDarkMode: isDarkMode,
-                    color: isSelected
-                        ? (isDarkMode ? Colors.white : Colors.black)
-                        : accentColor,
-                  ).copyWith(
-                    fontWeight: AppTextStyles.weightSemiBold,
-                    fontSize: 14,
-                  ),
-            ),
-          ),
-        ),
-      ),
+      child: child,
     );
   }
 

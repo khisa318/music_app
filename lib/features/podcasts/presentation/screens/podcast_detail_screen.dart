@@ -5,7 +5,6 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/immersive/immersive_components.dart';
-import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/components/app_snackbar.dart';
@@ -93,9 +92,15 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                   ImmersiveTokens.gutter,
                   0,
                 ),
-                child: ImmersiveGlass(
-                  borderRadius: BorderRadius.circular(
-                    ImmersiveTokens.cardRadius,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: ImmersiveTokens.raisedSurface.withValues(
+                      alpha: 0.82,
+                    ),
+                    borderRadius: BorderRadius.circular(
+                      ImmersiveTokens.cardRadius,
+                    ),
+                    border: Border.all(color: ImmersiveTokens.glassEdge),
                   ),
                   padding: const EdgeInsets.all(AppDimens.paddingLg),
                   child: Row(
@@ -186,9 +191,15 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                     AppDimens.paddingLg,
                     0,
                   ),
-                  child: ImmersiveGlass(
-                    borderRadius: BorderRadius.circular(
-                      ImmersiveTokens.cardRadius,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: ImmersiveTokens.raisedSurface.withValues(
+                        alpha: 0.82,
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        ImmersiveTokens.cardRadius,
+                      ),
+                      border: Border.all(color: ImmersiveTokens.glassEdge),
                     ),
                     padding: const EdgeInsets.all(AppDimens.paddingLg),
                     child: Column(

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
-import 'immersive_glass.dart';
 import 'immersive_liquid_glass.dart';
 import 'immersive_mini_player.dart';
 import 'immersive_tokens.dart';
@@ -13,14 +12,18 @@ class ImmersiveTopBar extends StatelessWidget {
   const ImmersiveTopBar({
     super.key,
     required this.title,
+    this.leading,
     this.subtitle,
+    this.titleStyle,
     this.onProfileTap,
     this.actions = const [],
     this.collapsed = false,
   });
 
   final String title;
+  final Widget? leading;
   final String? subtitle;
+  final TextStyle? titleStyle;
   final VoidCallback? onProfileTap;
   final List<Widget> actions;
   final bool collapsed;
@@ -68,6 +71,7 @@ class ImmersiveTopBar extends StatelessWidget {
 
     final content = Row(
       children: [
+        if (leading != null) ...[leading!, const SizedBox(width: 12)],
         Expanded(
           child: AnimatedSize(
             duration: ImmersiveTokens.mediumDuration,
@@ -81,11 +85,11 @@ class ImmersiveTopBar extends StatelessWidget {
                   title,
                   maxLines: collapsed ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                      (collapsed
-                          ? textTheme.titleSmall
-                          : textTheme.displayLarge) ??
-                      ImmersiveTokens.largeTitle,
+                  style: collapsed
+                      ? textTheme.titleSmall ?? ImmersiveTokens.title
+                      : titleStyle ??
+                            textTheme.displayLarge ??
+                            ImmersiveTokens.largeTitle,
                 ),
                 if (!collapsed && subtitle != null) ...[
                   const SizedBox(height: 2),
@@ -117,13 +121,21 @@ class ImmersiveTopBar extends StatelessWidget {
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
         child: collapsed
-            ? ImmersiveGlass(
+            ? Material(
                 key: const ValueKey('collapsed'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                color: ImmersiveTokens.raisedSurface.withValues(alpha: 0.9),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: BorderSide(color: ImmersiveTokens.glassEdge),
                 ),
-                child: content,
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: content,
+                ),
               )
             : content,
       ),

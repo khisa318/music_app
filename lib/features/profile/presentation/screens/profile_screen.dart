@@ -314,12 +314,14 @@ class ProfileScreen extends StatelessWidget {
                           _buildMobileLink(
                             icon: Icons.send_rounded,
                             label: 'Telegram',
+                            iconColor: const Color(0xFF229ED9),
                             onTap: () =>
                                 _launchUrl('https://t.me/MusixUpdates'),
                           ),
                           _buildMobileLink(
                             icon: Icons.code_rounded,
                             label: 'GitHub',
+                            iconColor: const Color(0xFFF0F6FC),
                             onTap: () => _launchUrl(
                               'https://github.com/khisa318/music_app',
                             ),
@@ -327,6 +329,7 @@ class ProfileScreen extends StatelessWidget {
                           _buildMobileLink(
                             icon: Icons.language_rounded,
                             label: 'Website',
+                            iconColor: const Color(0xFF58A6FF),
                             onTap: () =>
                                 _launchUrl('https://musix-website.vercel.app/'),
                           ),
@@ -413,6 +416,7 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildMobileLink({
     required IconData icon,
     required String label,
+    required Color iconColor,
     required VoidCallback onTap,
   }) {
     return Expanded(
@@ -422,7 +426,7 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 20),
+            Icon(icon, size: 20, color: iconColor),
             const SizedBox(height: 6),
             Text(
               label,

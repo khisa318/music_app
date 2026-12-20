@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -108,197 +107,15 @@ class _FavoriteArtistsScreenState extends State<FavoriteArtistsScreen>
 
   Future<void> _editFavoriteName(String artistId, String currentName) async {
     final controller = TextEditingController(text: currentName);
-    final result = await showGlassDialog<String>(
+    final result = await showGlassTextInput(
       context: context,
-      builder: (context) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        final settings = Provider.of<SettingsProvider>(context, listen: false);
-        final accent = settings.accentColor;
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final screenWidth = MediaQuery.of(context).size.width;
-            final isWide = screenWidth >= 700;
-            final maxDialogWidth = min(
-              AppDimens.breakpointWideScreen,
-              screenWidth * 0.8,
-            );
-            return Dialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-              ),
-              backgroundColor: glassDialogColor(context),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: isWide ? maxDialogWidth : double.infinity,
-                ),
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppDimens.paddingXl,
-                      vertical: AppDimens.paddingLg,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'rename_artist'.tr(),
-                                style: AppTextStyles.titleSm(isDarkMode: isDark)
-                                    .copyWith(
-                                      fontWeight: AppTextStyles.weightBold,
-                                      color: MainScreenColors.getTextColor(
-                                        isDark,
-                                      ),
-                                    ),
-                              ),
-                            ),
-                            IconButton(
-                              icon: Icon(
-                                Icons.close,
-                                color: MainScreenColors.getTextColor(isDark),
-                              ),
-                              onPressed: () => Navigator.pop(context),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: AppDimens.spacingSm),
-                        TextField(
-                          controller: controller,
-                          cursorColor: accent,
-                          decoration: InputDecoration(
-                            hintText: 'artist_name'.tr(),
-                            filled: true,
-                            fillColor: MainScreenColors.getBackgroundColor(
-                              isDark,
-                            ),
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: AppDimens.paddingMd,
-                              vertical: AppDimens.paddingSm,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          autofocus: true,
-                        ),
-                        SizedBox(height: AppDimens.spacingMdLg),
-                        isWide
-                            ? Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  OutlinedButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    style: OutlinedButton.styleFrom(
-                                      side: BorderSide(
-                                        color: accent.withValues(alpha: 0.9),
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          AppDimens.radiusMd,
-                                        ),
-                                      ),
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: AppDimens.paddingMd,
-                                        horizontal: AppDimens.paddingXl,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      'Cancel',
-                                      style: AppTextStyles.button(
-                                        color: accent,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  ElevatedButton(
-                                    onPressed: () => Navigator.pop(
-                                      context,
-                                      controller.text.trim(),
-                                    ),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: accent,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          AppDimens.radiusMd,
-                                        ),
-                                      ),
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: AppDimens.paddingMd,
-                                        horizontal: AppDimens.paddingXxl,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      'Save',
-                                      style: AppTextStyles.button(),
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      style: OutlinedButton.styleFrom(
-                                        side: BorderSide(
-                                          color: accent.withValues(alpha: 0.9),
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            AppDimens.radiusMd,
-                                          ),
-                                        ),
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: AppDimens.paddingMd,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        'Cancel',
-                                        style: AppTextStyles.button(
-                                          color: accent,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: ElevatedButton(
-                                      onPressed: () => Navigator.pop(
-                                        context,
-                                        controller.text.trim(),
-                                      ),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: accent,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            AppDimens.radiusMd,
-                                          ),
-                                        ),
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: AppDimens.paddingMd,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        'Save',
-                                        style: AppTextStyles.button(),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
+      title: 'rename_artist'.tr(),
+      controller: controller,
+      placeholder: 'artist_name'.tr(),
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Save',
     );
+    controller.dispose();
 
     if (result != null && result.isNotEmpty && result != currentName) {
       if (!mounted) return;

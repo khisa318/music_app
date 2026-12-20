@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
-import 'dart:math' as math;
 
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -59,165 +58,62 @@ class _LocalFolderManagementScreenState
     }
   }
 
-  void _showAddExtensionDialog(SettingsProvider settings, bool include) {
+  Future<void> _showAddExtensionDialog(
+    SettingsProvider settings,
+    bool include,
+  ) async {
     final controller = TextEditingController();
-    final isDarkMode = settings.themeMode == ThemeMode.dark;
-
-    showGlassDialog(
+    final extension = await showGlassTextInput(
       context: context,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: glassDialogColor(context),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: math.min(
-                560.0,
-                MediaQuery.of(context).size.width * 0.92,
-              ),
-            ),
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(AppDimens.paddingXxl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'add_extension'.tr(),
-                      style: AppTextStyles.titleLg(isDarkMode: isDarkMode),
-                    ),
-                    SizedBox(height: AppDimens.spacingXl),
-                    TextField(
-                      controller: controller,
-                      cursorColor: settings.accentColor,
-
-                      decoration: InputDecoration(
-                        hintText: '.mp3',
-                        hintStyle: AppTextStyles.body2(isDarkMode: isDarkMode)
-                            .copyWith(
-                              color: MainScreenColors.getTextColor(
-                                isDarkMode,
-                              ).withValues(alpha: 0.5),
-                            ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusMd,
-                          ),
-                          borderSide: BorderSide(
-                            color: MainScreenColors.getTextColor(
-                              isDarkMode,
-                            ).withValues(alpha: 0.3),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusMd,
-                          ),
-                          borderSide: BorderSide(color: settings.accentColor),
-                        ),
-                      ),
-                      style: AppTextStyles.bodyMd(isDarkMode: isDarkMode),
-                    ),
-                    SizedBox(height: AppDimens.spacingXl),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: Text(
-                            'cancel'.tr(),
-                            style: AppTextStyles.bodyMd(
-                              isDarkMode: isDarkMode,
-                            ).copyWith(fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                        SizedBox(width: AppDimens.spacingSm),
-                        ElevatedButton(
-                          onPressed: () {
-                            String extension = controller.text.trim();
-                            if (extension.isNotEmpty &&
-                                extension.startsWith('.')) {
-                              final extLower = extension.toLowerCase();
-                              final includedExts = settings.includedExtensions
-                                  .map((e) => e.toLowerCase())
-                                  .toSet();
-                              final excludedExts = settings.excludedExtensions
-                                  .map((e) => e.toLowerCase())
-                                  .toSet();
-
-                              if (include && excludedExts.contains(extLower)) {
-                                AppSnackBar.showWarning(
-                                  context,
-                                  'Extension already exists in excluded extensions',
-                                );
-                                Navigator.pop(context);
-                                return;
-                              }
-
-                              if (!include && includedExts.contains(extLower)) {
-                                AppSnackBar.showWarning(
-                                  context,
-                                  'Extension already exists in included extensions',
-                                );
-                                Navigator.pop(context);
-                                return;
-                              }
-
-                              setState(() {
-                                if (include) {
-                                  if (!includedExts.contains(extLower)) {
-                                    settings.includedExtensions = [
-                                      ...settings.includedExtensions,
-                                      extLower,
-                                    ];
-                                  }
-                                } else {
-                                  if (!excludedExts.contains(extLower)) {
-                                    settings.excludedExtensions = [
-                                      ...settings.excludedExtensions,
-                                      extLower,
-                                    ];
-                                  }
-                                }
-                              });
-                            }
-                            Navigator.pop(context);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: settings.accentColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppDimens.radiusMd,
-                              ),
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppDimens.paddingXl,
-                              vertical: AppDimens.paddingMd,
-                            ),
-                          ),
-                          child: Text(
-                            'add'.tr(),
-                            style: AppTextStyles.button(
-                              color: MainScreenColors.getTextColor(!isDarkMode),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+      title: 'add_extension'.tr(),
+      controller: controller,
+      placeholder: '.mp3',
+      cancelLabel: 'cancel'.tr(),
+      confirmLabel: 'add'.tr(),
     );
+    controller.dispose();
+
+    if (extension == null || !mounted || !extension.startsWith('.')) return;
+
+    final extLower = extension.toLowerCase();
+    final includedExts = settings.includedExtensions
+        .map((e) => e.toLowerCase())
+        .toSet();
+    final excludedExts = settings.excludedExtensions
+        .map((e) => e.toLowerCase())
+        .toSet();
+
+    if (include && excludedExts.contains(extLower)) {
+      AppSnackBar.showWarning(
+        context,
+        'Extension already exists in excluded extensions',
+      );
+      return;
+    }
+
+    if (!include && includedExts.contains(extLower)) {
+      AppSnackBar.showWarning(
+        context,
+        'Extension already exists in included extensions',
+      );
+      return;
+    }
+
+    setState(() {
+      if (include) {
+        if (!includedExts.contains(extLower)) {
+          settings.includedExtensions = [
+            ...settings.includedExtensions,
+            extLower,
+          ];
+        }
+      } else if (!excludedExts.contains(extLower)) {
+        settings.excludedExtensions = [
+          ...settings.excludedExtensions,
+          extLower,
+        ];
+      }
+    });
   }
 
   @override

@@ -1,12 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../../../core/immersive/immersive_glass.dart';
-import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
-import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class ImmersiveSearchCategory {
@@ -143,8 +139,6 @@ class ImmersiveSearchChipRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = _accentOf(context);
-    final reduceEffects =
-        Provider.of<SettingsProvider?>(context)?.reduceEffectsEnabled ?? false;
 
     return SizedBox(
       height: 42,
@@ -198,20 +192,19 @@ class ImmersiveSearchChipRow extends StatelessWidget {
             ),
           );
 
-          return selected
-              ? ImmersiveLiquidGlass(
-                  reduceEffects: reduceEffects,
-                  borderRadius: BorderRadius.circular(21),
-                  tint: accent.withValues(alpha: 0.18),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  interactive: true,
-                  child: content,
-                )
-              : ImmersiveGlass(
-                  borderRadius: BorderRadius.circular(21),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: content,
-                );
+          return Material(
+            color: selected
+                ? accent.withValues(alpha: 0.18)
+                : Colors.white.withValues(alpha: 0.07),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(21),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: content,
+            ),
+          );
         },
       ),
     );
@@ -247,59 +240,61 @@ class ImmersiveSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = _accentOf(context);
-    final reduceEffects =
-        Provider.of<SettingsProvider?>(context)?.reduceEffectsEnabled ?? false;
 
     return Column(
       children: [
-        ImmersiveLiquidGlass(
-          reduceEffects: reduceEffects,
-          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
-          tint: Colors.white.withValues(alpha: 0.1),
-          interactive: true,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        Material(
+          color: Colors.white.withValues(alpha: 0.07),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: SizedBox(
-            height: 52,
-            child: Row(
-              children: [
-                Icon(
-                  Icons.search_rounded,
-                  color: ImmersiveTokens.textSecondary,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    onChanged: onChanged,
-                    onSubmitted: onSubmitted,
-                    style: ImmersiveTokens.body,
-                    cursorColor: accent,
-                    decoration: InputDecoration(
-                      hintText: hint,
-                      hintStyle: ImmersiveTokens.body.copyWith(
-                        color: ImmersiveTokens.textTertiary,
+            height: 60,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.search_rounded,
+                    color: ImmersiveTokens.textSecondary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      onChanged: onChanged,
+                      onSubmitted: onSubmitted,
+                      style: ImmersiveTokens.body,
+                      cursorColor: accent,
+                      decoration: InputDecoration(
+                        hintText: hint,
+                        hintStyle: ImmersiveTokens.body.copyWith(
+                          color: ImmersiveTokens.textTertiary,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                       ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
                     ),
                   ),
-                ),
-                if (controller.text.isNotEmpty)
+                  if (controller.text.isNotEmpty)
+                    IconButton(
+                      tooltip: 'Clear',
+                      icon: const Icon(Icons.close_rounded),
+                      color: ImmersiveTokens.textSecondary,
+                      onPressed: onClear,
+                    ),
                   IconButton(
-                    tooltip: 'Clear',
-                    icon: const Icon(Icons.close_rounded),
-                    color: ImmersiveTokens.textSecondary,
-                    onPressed: onClear,
+                    tooltip: 'Voice search',
+                    icon: const Icon(Icons.mic_rounded),
+                    color: accent,
+                    onPressed: onVoice,
                   ),
-                IconButton(
-                  tooltip: 'Voice search',
-                  icon: const Icon(Icons.mic_rounded),
-                  color: accent,
-                  onPressed: onVoice,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

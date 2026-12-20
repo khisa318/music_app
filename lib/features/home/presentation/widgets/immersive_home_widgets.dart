@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/models/song_model.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -65,19 +64,32 @@ class ImmersiveHomeFacets extends StatelessWidget {
           final facet = _order[index];
           final isSelected = facet == selected;
 
-          return ImmersiveGlass(
+          return Material(
+            color: isSelected
+                ? accent.withValues(alpha: 0.18)
+                : Colors.white.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(22),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: GestureDetector(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(22),
               onTap: () => onChanged(facet),
-              child: Semantics(
-                selected: isSelected,
-                button: true,
-                child: Text(
-                  labels[facet] ?? facet.name,
-                  style: ImmersiveTokens.subhead.copyWith(
-                    color: isSelected ? accent : ImmersiveTokens.textSecondary,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Semantics(
+                  selected: isSelected,
+                  button: true,
+                  child: Text(
+                    labels[facet] ?? facet.name,
+                    style: ImmersiveTokens.subhead.copyWith(
+                      color: isSelected
+                          ? accent
+                          : ImmersiveTokens.textSecondary,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -400,8 +412,13 @@ class ImmersiveHomeStateView extends StatelessWidget {
         ImmersiveTokens.gutter,
         8,
       ),
-      child: ImmersiveGlass(
+      child: Container(
         padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: ImmersiveTokens.raisedSurface.withValues(alpha: 0.82),
+          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+          border: Border.all(color: ImmersiveTokens.glassEdge),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -449,56 +466,53 @@ class _HeroCard extends StatelessWidget {
     return GestureDetector(
       onTap: card.onTap,
       onLongPress: card.onLongPress,
-      child: ImmersiveGlass(
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              _Artwork(
-                url: card.imageUrl,
-                size: double.infinity,
-                borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
-              ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Color(0xD9000000)],
-                    stops: [0.3, 1],
-                  ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _Artwork(
+              url: card.imageUrl,
+              size: double.infinity,
+              borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Color(0xD9000000)],
+                  stops: [0.3, 1],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (card.subtitle.isNotEmpty)
-                      Text(
-                        card.subtitle.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ImmersiveTokens.caption.copyWith(
-                          color: ImmersiveTokens.textSecondary,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    const SizedBox(height: 4),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (card.subtitle.isNotEmpty)
                     Text(
-                      card.title,
-                      maxLines: 2,
+                      card.subtitle.toUpperCase(),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ImmersiveTokens.headline,
+                      style: ImmersiveTokens.caption.copyWith(
+                        color: ImmersiveTokens.textSecondary,
+                        letterSpacing: 1.2,
+                      ),
                     ),
-                  ],
-                ),
+                  const SizedBox(height: 4),
+                  Text(
+                    card.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ImmersiveTokens.headline,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
 
@@ -31,20 +30,28 @@ class ImmersiveLibraryChipRow extends StatelessWidget {
         itemBuilder: (context, index) {
           final selected = index == selectedIndex;
 
-          return ImmersiveGlass(
+          return Material(
+            color: selected
+                ? accent.withValues(alpha: 0.18)
+                : Colors.white.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(21),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: GestureDetector(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(21),
               onTap: () => onSelected(index),
-              child: Semantics(
-                button: true,
-                selected: selected,
-                child: Center(
-                  child: Text(
-                    labels[index],
-                    style: ImmersiveTokens.subhead.copyWith(
-                      color: selected ? accent : ImmersiveTokens.textPrimary,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Semantics(
+                  button: true,
+                  selected: selected,
+                  child: Center(
+                    child: Text(
+                      labels[index],
+                      style: ImmersiveTokens.subhead.copyWith(
+                        color: selected ? accent : ImmersiveTokens.textPrimary,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
@@ -71,27 +78,31 @@ class ImmersiveLibraryHeaderAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ImmersiveGlass(
+    return Material(
+      color: Colors.white.withValues(alpha: 0.07),
       borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      child: GestureDetector(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
         onTap: onTap,
-        child: Semantics(
-          button: true,
-          label: label,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: ImmersiveTokens.textSecondary),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: ImmersiveTokens.caption.copyWith(
-                  color: ImmersiveTokens.textPrimary,
-                  fontWeight: FontWeight.w600,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Semantics(
+            button: true,
+            label: label,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: ImmersiveTokens.textSecondary),
+                const SizedBox(width: 5),
+                Text(
+                  label,
+                  style: ImmersiveTokens.caption.copyWith(
+                    color: ImmersiveTokens.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

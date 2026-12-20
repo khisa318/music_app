@@ -179,40 +179,15 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
 
     final controller = TextEditingController(text: oldName);
 
-    final newName = await showGlassDialog<String>(
+    final newName = await showGlassTextInput(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: glassDialogColor(dialogContext),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          title: const Text('Rename playlist'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Playlist name',
-              hintText: 'Enter a new name',
-            ),
-            onSubmitted: (value) {
-              Navigator.pop(dialogContext, value.trim());
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, controller.text.trim()),
-              child: const Text('Rename'),
-            ),
-          ],
-        );
-      },
+      title: 'Rename playlist',
+      controller: controller,
+      placeholder: 'Playlist name',
+      message: 'Enter a new name',
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Rename',
+      textCapitalization: TextCapitalization.sentences,
     );
 
     controller.dispose();

@@ -175,6 +175,7 @@ void main() {
 
     expect(find.text('Could not load home'), findsOneWidget);
     expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
 
     await tester.tap(find.text('Retry'));
     expect(retried, isTrue);
