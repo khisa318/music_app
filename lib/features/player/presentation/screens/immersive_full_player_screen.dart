@@ -73,105 +73,123 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     final player = context.watch<PlayerProvider>();
     final queue = context.watch<QueueProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = ImmersivePalette.resolve(
+    final accentTarget = ImmersivePalette.resolve(
       userAccent: settings.accentColor,
       artworkAccent: settings.artworkAccent,
       artworkAccentEnabled: settings.artworkAccentEnabled,
       adaptiveColorEnabled: settings.adaptiveColorEnabled,
     );
+    final reduceEffects = settings.reduceEffectsEnabled;
 
-    return AnimatedBuilder(
-      animation: _bgController,
-      builder: (context, _) {
-        final t = _bgController.value;
-        return Scaffold(
-          backgroundColor: Colors.black,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              _buildBackdrop(accent, t, player),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.18),
-                        Colors.black.withValues(alpha: 0.45),
-                        Colors.black.withValues(alpha: 0.82),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              SafeArea(
-                child: GestureDetector(
-                  onVerticalDragUpdate: (d) {
-                    _dragVelocity = d.primaryDelta ?? _dragVelocity;
-                    setState(
-                      () => _dragOffset = (_dragOffset + d.delta.dy).clamp(
-                        0.0,
-                        260.0,
+    return TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: accentTarget),
+      duration: Duration(milliseconds: reduceEffects ? 0 : 600),
+      curve: Curves.easeOutCubic,
+      builder: (context, accentValue, _) {
+        final accent = accentValue ?? accentTarget;
+        return AnimatedBuilder(
+          animation: _bgController,
+          builder: (context, _) {
+            final t = reduceEffects ? 0.35 : _bgController.value;
+            return Scaffold(
+              backgroundColor: Colors.black,
+              body: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _buildBackdrop(accent, t, player),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.18),
+                            Colors.black.withValues(alpha: 0.45),
+                            Colors.black.withValues(alpha: 0.82),
+                          ],
+                        ),
                       ),
-                    );
-                  },
-                  onVerticalDragEnd: (details) {
-                    final velocity = details.primaryVelocity ?? _dragVelocity;
-                    final shouldDismiss = _dragOffset > 120 || velocity > 900;
-                    if (shouldDismiss) {
-                      widget.onMinimize();
-                    }
-                    setState(() {
-                      _dragOffset = 0;
-                      _dragVelocity = 0;
-                    });
-                  },
-                  child: Transform.translate(
-                    offset: Offset(0, _dragOffset),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 8),
-                        _buildDismissStrip(),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: _buildTopBar(context, isDark, accent, player),
-                        ),
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final wide = constraints.maxWidth > 900;
-                              final content = wide
-                                  ? _buildWideContent(
-                                      context,
-                                      isDark,
-                                      accent,
-                                      player,
-                                      queue,
-                                      constraints,
-                                    )
-                                  : _buildNarrowContent(
-                                      context,
-                                      isDark,
-                                      accent,
-                                      player,
-                                      queue,
-                                      constraints,
-                                    );
-                              return AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 220),
-                                child: content,
-                              );
-                            },
-                          ),
-                        ),
-                      ],
                     ),
                   ),
-                ),
+                  SafeArea(
+                    child: GestureDetector(
+                      onVerticalDragUpdate: (d) {
+                        _dragVelocity = d.primaryDelta ?? _dragVelocity;
+                        setState(
+                          () => _dragOffset = (_dragOffset + d.delta.dy).clamp(
+                            0.0,
+                            260.0,
+                          ),
+                        );
+                      },
+                      onVerticalDragEnd: (details) {
+                        final velocity =
+                            details.primaryVelocity ?? _dragVelocity;
+                        final shouldDismiss =
+                            _dragOffset > 120 || velocity > 900;
+                        if (shouldDismiss) {
+                          widget.onMinimize();
+                        }
+                        setState(() {
+                          _dragOffset = 0;
+                          _dragVelocity = 0;
+                        });
+                      },
+                      child: Transform.translate(
+                        offset: Offset(0, _dragOffset),
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 8),
+                            _buildDismissStrip(),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              child: _buildTopBar(
+                                context,
+                                isDark,
+                                accent,
+                                player,
+                              ),
+                            ),
+                            Expanded(
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final wide = constraints.maxWidth > 900;
+                                  final content = wide
+                                      ? _buildWideContent(
+                                          context,
+                                          isDark,
+                                          accent,
+                                          player,
+                                          queue,
+                                          constraints,
+                                        )
+                                      : _buildNarrowContent(
+                                          context,
+                                          isDark,
+                                          accent,
+                                          player,
+                                          queue,
+                                          constraints,
+                                        );
+                                  return AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 220),
+                                    child: content,
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
