@@ -108,6 +108,27 @@ class AppearanceSettingsSection extends StatelessWidget {
               accentColor: accentColor,
             ),
 
+            Consumer<SettingsProvider>(
+              builder: (context, settingsProvider, child) {
+                final enabled = !settingsProvider.adaptiveColorEnabled;
+                return Opacity(
+                  opacity: enabled ? 1 : 0.5,
+                  child: SettingsToggleItem(
+                    icon: Icons.auto_fix_high_rounded,
+                    title: 'artwork_accent'.tr(),
+                    subtitle: 'artwork_accent_subtitle'.tr(),
+                    value: settingsProvider.artworkAccentEnabled,
+                    enabled: enabled,
+                    onChanged: (value) {
+                      settingsProvider.artworkAccentEnabled = value;
+                    },
+                    isDarkMode: isDarkMode,
+                    accentColor: accentColor,
+                  ),
+                );
+              },
+            ),
+
             SettingsItem(
               icon: Icons.movie_rounded,
               title: 'animation_type'.tr(),
@@ -162,21 +183,21 @@ class AppearanceSettingsSection extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildThemeButton(
-            label: 'Light',
+            label: 'light_mode'.tr(),
             selected: settingsProvider.theme == 'Light',
             onTap: () => settingsProvider.theme = 'Light',
             isDarkMode: isDarkMode,
             accentColor: accentColor,
           ),
           _buildThemeButton(
-            label: 'Dark',
+            label: 'immersive'.tr(),
             selected: settingsProvider.theme == 'Dark',
             onTap: () => settingsProvider.theme = 'Dark',
             isDarkMode: isDarkMode,
             accentColor: accentColor,
           ),
           _buildThemeButton(
-            label: 'Auto',
+            label: 'auto'.tr(),
             selected: settingsProvider.theme == 'System Default',
             onTap: () => settingsProvider.theme = 'System Default',
             isDarkMode: isDarkMode,

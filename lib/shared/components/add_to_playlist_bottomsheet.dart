@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../core/immersive/immersive_tokens.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/widgets/glass_modal.dart';
 import '../../features/playlists/data/providers/playlist_album_library_provider.dart';
@@ -259,7 +260,7 @@ class _AddToPlaylistBottomSheetState extends State<AddToPlaylistBottomSheet> {
                                   SizedBox(width: AppDimens.spacingSm),
                                   Icon(
                                     Icons.remove_circle_outline,
-                                    color: Colors.red,
+                                    color: ImmersiveTokens.destructive,
                                   ),
                                 ],
                               )

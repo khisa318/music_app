@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
 import '../constants/app_dimens.dart';
+import '../immersive/immersive_tokens.dart';
 import 'liquid_glass.dart';
 
 /// The frosted surface shared by modal sheets.
@@ -45,9 +45,9 @@ class GlassSheet extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: LiquidGlass(
         borderRadius: borderRadius,
-        tint: isDark ? Colors.white : Colors.white,
-        opacity: isDark ? 0.10 : 0.14,
-        blur: 20,
+        tint: ImmersiveTokens.raisedSurface,
+        opacity: isDark ? 0.72 : 0.82,
+        blur: 24,
         padding: padding,
         margin: margin,
         child: child,
@@ -60,7 +60,7 @@ class GlassSheet extends StatelessWidget {
 /// colour can stay translucent instead of falling back to an opaque surface.
 Color glassDialogColor(BuildContext context) {
   final bool isDark = Theme.of(context).brightness == Brightness.dark;
-  return MainScreenColors.getSurfaceColor(isDark).withValues(alpha: 0.28);
+  return ImmersiveTokens.raisedSurface.withValues(alpha: isDark ? 0.84 : 0.92);
 }
 
 /// Shows a dialog over a blurred page.

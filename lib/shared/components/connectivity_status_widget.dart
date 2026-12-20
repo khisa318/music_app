@@ -1,8 +1,11 @@
+import 'dart:ui';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../core/immersive/immersive_tokens.dart';
 import '../../core/providers/connectivity_provider.dart';
 
 class ConnectivityStatusWidget extends StatelessWidget {
@@ -36,28 +39,36 @@ class ConnectivityStatusWidget extends StatelessWidget {
   }
 
   Widget _buildOfflineIndicator(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        vertical: AppDimens.paddingSm,
-        horizontal: AppDimens.paddingLg,
-      ),
-      color: Colors.orange.shade700,
-      child: Row(
-        children: [
-          Icon(Icons.wifi_off, color: Colors.white, size: AppDimens.iconXs),
-          SizedBox(width: AppDimens.spacingSm),
-          Expanded(
-            child: Text(
-              'offline_mode_notice'.tr(),
-              style: AppTextStyles.caption().copyWith(
-                color: Colors.white,
-                fontWeight: AppTextStyles.weightMedium,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppDimens.paddingSm,
+            horizontal: AppDimens.paddingLg,
           ),
-        ],
+          decoration: BoxDecoration(
+            color: Colors.orange.shade800.withValues(alpha: 0.55),
+            border: Border(bottom: BorderSide(color: ImmersiveTokens.glassEdge)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.wifi_off, color: Colors.white, size: AppDimens.iconXs),
+              const SizedBox(width: AppDimens.spacingSm),
+              Expanded(
+                child: Text(
+                  'offline_mode_notice'.tr(),
+                  style: AppTextStyles.caption().copyWith(
+                    color: Colors.white,
+                    fontWeight: AppTextStyles.weightMedium,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -63,10 +63,20 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     _playerProvider = Provider.of<PlayerProvider>(context, listen: false);
     _queueProvider = Provider.of<QueueProvider>(context, listen: false);
     _playerService = _playerProvider.playerService;
+    _playerService.backgroundColorNotifier.addListener(_syncArtworkAccent);
+    _syncArtworkAccent();
+  }
+
+  void _syncArtworkAccent() {
+    if (!mounted) return;
+    final settings = Provider.of<SettingsProvider>(context, listen: false);
+    if (!settings.artworkAccentEnabled || settings.adaptiveColorEnabled) return;
+    settings.artworkAccent = _playerService.backgroundColorNotifier.value;
   }
 
   @override
   void dispose() {
+    _playerService.backgroundColorNotifier.removeListener(_syncArtworkAccent);
     _bgController.dispose();
     super.dispose();
   }
@@ -84,6 +94,11 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
       adaptiveColorEnabled: settings.adaptiveColorEnabled,
     );
     final reduceEffects = settings.reduceEffectsEnabled;
+    if (reduceEffects && _bgController.isAnimating) {
+      _bgController.stop();
+    } else if (!reduceEffects && !_bgController.isAnimating) {
+      _bgController.repeat(reverse: true);
+    }
 
     return TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: accentTarget),
@@ -334,7 +349,9 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
       child: Column(
         children: [
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
+            duration: const Duration(milliseconds: 420),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeOutCubic,
             child: showPanel
                 ? _buildMiniHeader(context, accent, player)
                 : SizedBox(
@@ -394,11 +411,26 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
           Expanded(
             flex: 5,
             child: Center(
-              child: _buildArtwork(
-                context,
-                accent,
-                player,
-                (constraints.maxWidth * 0.38).clamp(260.0, 520.0),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 420),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeOutCubic,
+                child: showPanel
+                    ? SizedBox(
+                        key: const ValueKey('wide-mini-artwork'),
+                        width: 220,
+                        height: 220,
+                        child: _buildArtwork(context, accent, player, 220),
+                      )
+                    : SizedBox(
+                        key: const ValueKey('wide-artwork'),
+                        child: _buildArtwork(
+                          context,
+                          accent,
+                          player,
+                          (constraints.maxWidth * 0.38).clamp(260.0, 520.0),
+                        ),
+                      ),
               ),
             ),
           ),

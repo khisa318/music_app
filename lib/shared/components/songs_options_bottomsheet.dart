@@ -11,6 +11,7 @@ import '../../core/constants/app_dimens.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/immersive/immersive_tokens.dart';
 import '../../core/widgets/glass_modal.dart';
 import '../../core/providers/favorite_song_provider.dart';
 import '../../core/providers/player_provider.dart';
@@ -371,7 +372,7 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
                       return AlertDialog(
                         backgroundColor: glassDialogColor(context),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
                         ),
                         title: Text(
                           'delete_songs'.tr(),
@@ -405,7 +406,7 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
                           TextButton(
                             child: Text(
                               'delete'.tr(),
-                              style: const TextStyle(color: Colors.red),
+                              style: const TextStyle(color: ImmersiveTokens.destructive),
                             ),
                             onPressed: () {
                               Navigator.of(context).pop(true);
@@ -427,7 +428,7 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
                     }
                   }
                 },
-                textColor: Colors.red,
+                textColor: ImmersiveTokens.destructive,
               );
             }
 

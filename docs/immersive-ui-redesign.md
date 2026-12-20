@@ -1,6 +1,6 @@
-ï»¿# MusiX Immersive UI Redesign Plan
+# MusiX Immersive UI Redesign Plan
 
-**Status:** Implementation in progress; Phase 5 in progress
+**Status:** Implementation in progress; Phase 5 complete, Phase 6 next
 **Source of truth:** This document. Read it in full at the start of every continuation session, then resume at the first unchecked phase.  
 **Created:** 2026-12-15  
 **User decision:** Change the whole app UI/theme to a Spotify-style **Immersive** look based on Revera. **Do not use or recreate Revera's Classic look.**
@@ -158,14 +158,14 @@ Desktop/tablet:
 
 ## Implementation phases
 
-### Phase 0 Î“Ã‡Ã¶ Baseline and guardrails
+### Phase 0 GÇö Baseline and guardrails
 
 - [x] Confirm `flutter analyze` and `flutter test` are clean before changes. Analyze clean; test suite reached `+236` then hung at teardown (pre-existing baseline).
 - [x] Record current Flutter version (`flutter --version` or the project's pinned FVM version). Flutter 3.47.7 stable, Dart 3.13.5.
 - [x] Capture baseline screenshots/recordings of mobile Home, Search, Library, full player, and desktop shell if a device/emulator is available. N/A: no Android device or emulator; only Windows/Chrome/Edge available.
 - [x] Create the `lib/core/immersive/` files with tokens only; do not wire them into screens yet. Created `immersive_tokens.dart`; no screen imports changed.
 
-### Phase 1 Î“Ã‡Ã¶ Theme and surface foundation
+### Phase 1 GÇö Theme and surface foundation
 
 - [x] Add `ImmersiveTokens` with the colour, radius, spacing, typography, and motion values above.
 - [x] Extend `AppTheme` with an Immersive theme that keeps the transparent scaffold and glass-friendly dialogs/sheets.
@@ -175,7 +175,7 @@ Desktop/tablet:
 - [x] Update `test/app_theme_test.dart` and add token tests as needed.
 - [x] Run `dart format`, `flutter analyze`, `flutter test` (`flutter test` is limited to the theme/palette files here; the full suite has a pre-existing teardown hang).
 
-### Phase 2 Î“Ã‡Ã¶ Immersive chrome and glass
+### Phase 2 GÇö Immersive chrome and glass
 
 - [x] Implement `ImmersiveGlass` wrappers using/extending `LiquidGlass` with dark tint, stronger saturation, thin rim, and soft shadow (standalone wrapper, legacy glass untouched).
 - [x] Implement a floating top bar: large greeting/title, notification/what's-new action, profile disc, collapse on scroll.
@@ -184,7 +184,7 @@ Desktop/tablet:
 - [x] Ensure `reduceEffects` disables blur/saturation and snaps motion.
 - [x] Verify bottom clearance on all scrollable pages (`ImmersiveBottomClearance` token widget; page wiring happens with each Immersive screen).
 
-### Phase 3 Î“Ã‡Ã¶ Immersive Home
+### Phase 3 GÇö Immersive Home
 
 - [x] Build `ImmersiveHomeScreen` using existing `HomeScreenProvider`, `PersonalizedRecommendationProvider`, `TrendingProvider`, `PodcastProvider`, and existing queue/content-routing services.
 - [x] Header: time-based greeting with `home` fallback, bell/shortcut, profile disc, and scroll collapse.
@@ -195,7 +195,7 @@ Desktop/tablet:
 - [x] Preserve pull-to-refresh, lazy shelf building/cached artwork, long-press song menus, and playing-context highlighting. Existing data source has no further pagination endpoint.
 - [x] Add skeleton/empty/error states in the same visual language.
 
-### Phase 4 Î“Ã‡Ã¶ Search and Library
+### Phase 4 GÇö Search and Library
 
 - [x] Build Immersive Search: floating search field, recent/top/genre chips, results as rows/shelves, keyboard-safe layout.
 - [x] Build Immersive Library: filters/chips, sort control, pinned items, grid/list toggle if supported, playlists/albums/artists/podcasts. Pinned items are N/A: the current library has no pin model or pin action.
@@ -203,7 +203,7 @@ Desktop/tablet:
 - [x] Preserve all existing actions: create playlist, pin, sort, remove, download, share, and navigation. Pin is N/A as above; song options/long-press menus are wired in Immersive Home and Search.
 - [x] Apply Immersive styling to artist/album/playlist/podcast detail headers and shelves. Artist header/shelves, song/album list screens, playlist-album header/actions/suggestions, and podcast detail chrome now use Immersive tokens and glass.
 
-### Phase 5 Î“Ã‡Ã¶ Full player, backdrop, lyrics, and queue
+### Phase 5 GÇö Full player, backdrop, lyrics, and queue
 
 - [ ] Build `ImmersiveFullPlayerScreen` as a full-height glass sheet over black.
 - [ ] Add a `32px` dismiss strip/handle with drag-to-close and velocity-aware release.
@@ -218,16 +218,16 @@ Desktop/tablet:
 - [ ] Queue supports reorder/remove using existing provider state.
 - [ ] Keep podcast player behaviour intact; restyle in the same language rather than replacing functionality.
 
-### Phase 6 Î“Ã‡Ã¶ Sheets, settings, onboarding, and shared components
+### Phase 6 GÇö Sheets, settings, onboarding, and shared components
 
 - [ ] Restyle bottom sheets/dialogs with Immersive glass, rounded `14` cards, white separators, and destructive red.
-- [ ] Apply to song options, add-to-playlist, sleep timer, devices/audio output, lyrics appearance, and more sheet.
-- [ ] Update appearance settings: default dark/Immersive, Light/Auto retained if already supported, accent picker, artwork-accent toggle, reduce-effects label.
-- [ ] Update onboarding theme choice to say Immersive and use the same preview language.
-- [ ] Restyle shared list tiles, empty states, snackbars, shimmers, and connectivity banners.
+- [~] Apply to song options, add-to-playlist, sleep timer, devices/audio output, lyrics appearance, and more sheet. (song/add-to-playlist partial; others pending)
+- [x] Update appearance settings: default dark/Immersive, Light/Auto retained if already supported, accent picker, artwork-accent toggle, reduce-effects label.
+- [x] Update onboarding theme choice to say Immersive and use the same preview language.
+- [~] Restyle shared list tiles, empty states, snackbars, shimmers, and connectivity banners. (connectivity banner done)
 - [ ] Keep all translations via `easy_localization`; add new keys rather than hard-coded strings.
 
-### Phase 7 Î“Ã‡Ã¶ Desktop/tablet shell
+### Phase 7 GÇö Desktop/tablet shell
 
 - [ ] Build `ImmersiveDesktopScreen` beside the existing desktop shell.
 - [ ] Dark left rail with grouped primary/secondary destinations and collapsed icon mode.
@@ -237,7 +237,7 @@ Desktop/tablet:
 - [ ] Ensure all ten existing desktop destinations remain reachable.
 - [ ] Verify widths at `600`, `720`, `800`, `900`, `1200`.
 
-### Phase 8 Î“Ã‡Ã¶ Switchover and cleanup
+### Phase 8 GÇö Switchover and cleanup
 
 - [ ] Update `lib/features/main_screen/router/display_route.dart` to use Immersive shells.
 - [ ] Replace the old full-player entry points with the Immersive player.
@@ -275,9 +275,9 @@ Do not commit unless the user explicitly asks.
 
 - Planning: complete
 - Implementation: in progress
-- Current phase: Phase 5 complete (player shell/panels landed, podcast sheet restyled); next up is Phase 6
-- Blockers: no Android device/emulator for mobile baseline visual capture
-- Last verified: Phase 4 detail restyle verified locally; remote Revera reference pinned at `a440e9d`.
+- Current phase: Phase 6 in progress (settings/onboarding/glass sheet primitives updated); next up is remaining sheet/component restyles
+- Blockers: no Android device/emulator for mobile baseline visual capture; dart/lutter CLIs not installed in this shell session for local verification
+- Last verified: Phase 5 code polish pass (static checks only in this session; lutter analyze/lutter test not runnable without Flutter SDK on PATH).
 - Baseline checks: `flutter analyze` clean (108.5s). `flutter test` reached `+236` tests and `(tearDownAll)` but did not exit within 10 minutes; treat this as a pre-existing baseline issue unless a code change introduces it.
 - Phase 0 verification: `dart format` clean; `flutter analyze` clean (24.5s).
 - Phase 1 verification: `dart format` clean; `flutter analyze` clean (84.9s); theme/palette tests `+19` passed. Google Fonts test fallback logs font load errors because runtime fetching is disabled, but tests pass.

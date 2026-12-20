@@ -82,6 +82,7 @@ class _ThemeSetupScreenState extends State<ThemeSetupScreen> {
                                         Icons.light_mode,
                                         size,
                                         isLarge: isLarge,
+                                        displayName: 'light_mode'.tr(),
                                       ),
                                     ),
                                     SizedBox(width: AppDimens.spacingXxxl),
@@ -92,6 +93,7 @@ class _ThemeSetupScreenState extends State<ThemeSetupScreen> {
                                         Icons.dark_mode,
                                         size,
                                         isLarge: isLarge,
+                                        displayName: 'immersive'.tr(),
                                       ),
                                     ),
                                     SizedBox(width: AppDimens.spacingXxxl),
@@ -102,6 +104,7 @@ class _ThemeSetupScreenState extends State<ThemeSetupScreen> {
                                         Icons.settings_suggest,
                                         size,
                                         isLarge: isLarge,
+                                        displayName: 'auto'.tr(),
                                       ),
                                     ),
                                   ],
@@ -131,6 +134,7 @@ class _ThemeSetupScreenState extends State<ThemeSetupScreen> {
                                   'bright_and_clean_interface'.tr(),
                                   Icons.light_mode,
                                   size,
+                                  displayName: 'light_mode'.tr(),
                                 ),
                                 SizedBox(height: AppDimens.spacingXxl),
                                 _buildThemeOption(
@@ -138,6 +142,7 @@ class _ThemeSetupScreenState extends State<ThemeSetupScreen> {
                                   'easy_on_the_eyes'.tr(),
                                   Icons.dark_mode,
                                   size,
+                                  displayName: 'immersive'.tr(),
                                 ),
                                 SizedBox(height: AppDimens.spacingXxl),
                                 _buildThemeOption(
@@ -145,6 +150,7 @@ class _ThemeSetupScreenState extends State<ThemeSetupScreen> {
                                   'system_default_theme'.tr(),
                                   Icons.settings_suggest,
                                   size,
+                                  displayName: 'auto'.tr(),
                                 ),
                               ],
                             ),
@@ -208,6 +214,7 @@ class _ThemeSetupScreenState extends State<ThemeSetupScreen> {
     IconData icon,
     Size size, {
     bool isLarge = false,
+    String? displayName,
   }) {
     final settingsProvider = Provider.of<SettingsProvider>(context);
     final isDarkMode = settingsProvider.themeMode == ThemeMode.dark;
@@ -280,7 +287,7 @@ class _ThemeSetupScreenState extends State<ThemeSetupScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    theme,
+                    displayName ?? theme,
                     style: AppTextStyles.titleSm(isDarkMode: isDarkMode)
                         .copyWith(
                           color: isSelected && !isDarkMode
