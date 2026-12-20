@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/widgets/liquid_glass.dart';
 
@@ -31,7 +31,7 @@ class SettingsSurface extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.margin = EdgeInsets.zero,
     this.color,
-    this.radius = AppDimens.radiusXxl,
+    this.radius = ImmersiveTokens.cardRadius,
     this.clipBehavior = Clip.antiAlias,
   });
 
@@ -45,38 +45,28 @@ class SettingsSurface extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? ImmersiveTokens.glassFill,
         gradient:
             tinted
                 ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    accentColor.withValues(
-                      alpha: isDarkMode ? 0.07 : 0.05,
-                    ),
-                    accentColor.withValues(
-                      alpha: isDarkMode ? 0.03 : 0.02,
-                    ),
+                    accentColor.withValues(alpha: 0.08),
+                    accentColor.withValues(alpha: 0.02),
                   ],
                 )
                 : null,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color:
-              tinted
-                  ? accentColor.withValues(alpha: AppDimens.opacityLight)
-                  : SettingsPalette.borderColor(isDarkMode),
+          color: tinted ? ImmersiveTokens.glassEdge : ImmersiveTokens.separator,
           width: AppDimens.borderWidthThin,
         ),
         boxShadow: [
           BoxShadow(
-            color:
-                tinted
-                    ? accentColor.withValues(alpha: 0.06)
-                    : Colors.black.withValues(
-                      alpha: isDarkMode ? 0.28 : 0.06,
-                    ),
+            color: tinted
+                ? accentColor.withValues(alpha: 0.06)
+                : ImmersiveTokens.page.withValues(alpha: 0.35),
             blurRadius: AppDimens.paddingMd,
             offset: const Offset(0, 4),
           ),
@@ -107,7 +97,7 @@ class SettingsDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = SettingsPalette.borderColor(isDarkMode);
+    final color = ImmersiveTokens.separator;
 
     return Padding(
       padding: EdgeInsetsDirectional.only(start: indent),
@@ -141,12 +131,9 @@ class SettingsChevron extends StatelessWidget {
     return Icon(
       Icons.chevron_right_rounded,
       size: AppDimens.iconLg,
-      color:
-          muted
-              ? SettingsPalette.mutedTextColor(
-                isDarkMode,
-              ).withValues(alpha: 0.35)
-              : accentColor.withValues(alpha: AppDimens.opacityFaded),
+      color: muted
+          ? ImmersiveTokens.textTertiary.withValues(alpha: 0.35)
+          : accentColor,
     );
   }
 }
@@ -155,16 +142,12 @@ class SettingsChevron extends StatelessWidget {
 class SettingsPalette {
   const SettingsPalette._();
 
-  static Color borderColor(bool isDarkMode) =>
-      isDarkMode
-      ? Colors.white.withValues(alpha: AppDimens.opacitySubtle)
-      : Colors.black.withValues(alpha: AppDimens.opacitySubtle);
+  static Color borderColor(bool isDarkMode) => ImmersiveTokens.separator;
 
-  static Color mutedTextColor(bool isDarkMode) =>
-      MainScreenColors.getTextColor(isDarkMode);
+  static Color mutedTextColor(bool isDarkMode) => ImmersiveTokens.textSecondary;
 
   static Color fillColor(bool isDarkMode, Color accentColor, double alpha) =>
-      accentColor.withValues(alpha: isDarkMode ? alpha : alpha * 1.3);
+      accentColor.withValues(alpha: alpha);
 }
 
 /// Page header shared by the settings screen and all of its sub-pages.
@@ -219,9 +202,7 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              accentColor.withValues(
-                alpha: isDarkMode ? 0.20 : 0.12,
-              ),
+              ImmersiveTokens.glassTintLarge,
               backgroundColor,
             ],
           ),
@@ -254,18 +235,23 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
                   end: Alignment.bottomRight,
                   colors: [accentColor, accentColor.withValues(alpha: 0.7)],
                 ),
-                borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+                borderRadius: BorderRadius.circular(
+                  ImmersiveTokens.buttonRadius,
+                ),
+                border: Border.all(color: ImmersiveTokens.glassEdge),
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withValues(
-                      alpha: AppDimens.opacityOverlay,
-                    ),
+                    color: accentColor.withValues(alpha: 0.3),
                     blurRadius: AppDimens.spacingSm,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: Icon(icon, color: Colors.white, size: 22 * iconScale),
+              child: Icon(
+                icon,
+                color: ImmersiveTokens.textPrimary,
+                size: 22 * iconScale,
+              ),
             ),
 
             const SizedBox(width: AppDimens.spacingMd),
@@ -288,9 +274,7 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
                       subtitle!,
                       style: AppTextStyles.caption(isDarkMode: isDarkMode)
                           .copyWith(
-                            color: SettingsPalette.mutedTextColor(
-                              isDarkMode,
-                            ).withValues(alpha: AppDimens.opacityMuted),
+                            color: ImmersiveTokens.textSecondary,
                           ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -328,8 +312,8 @@ class _CircleAction extends StatelessWidget {
     return LiquidGlass(
       borderRadius: BorderRadius.circular(21),
       blur: 14,
-      tint: Colors.white,
-      opacity: isDarkMode ? 0.10 : 0.14,
+      tint: ImmersiveTokens.textPrimary,
+      opacity: 0.08,
       child: SizedBox(
         width: 42,
         height: 42,
@@ -340,7 +324,7 @@ class _CircleAction extends StatelessWidget {
           icon: Icon(
             icon,
             size: 20 * iconScale,
-            color: MainScreenColors.getTextColor(isDarkMode),
+            color: ImmersiveTokens.textPrimary,
           ),
         ),
       ),

@@ -53,12 +53,6 @@ class AppTheme {
     text: MainScreenColors.darkTextColor,
   );
 
-  static ThemeData immersiveLightTheme(Color accentColor) => _buildImmersive(
-    ThemeData.light(),
-    accentColor,
-    brightness: Brightness.light,
-  );
-
   static ThemeData immersiveDarkTheme(Color accentColor) => _buildImmersive(
     ThemeData.dark(),
     accentColor,

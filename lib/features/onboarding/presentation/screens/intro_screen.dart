@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../main_screen/router/display_route.dart';
-import 'theme_setup_screen.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/connectivity_provider.dart';
 import '../../../../core/constants/app_dimens.dart';
@@ -355,15 +354,7 @@ class _IntroScreenState extends State<IntroScreen>
       return;
     }
 
-    Navigator.push(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => FadeTransition(
-          opacity: animation,
-          child: ThemeSetupScreen(onNext: _completeSetup),
-        ),
-      ),
-    );
+    await _completeSetup();
   }
 
   Future<void> _completeSetup() async {
@@ -375,12 +366,6 @@ class _IntroScreenState extends State<IntroScreen>
     final box = await SettingsStorageService.getBox();
     await box.put('first_time', false);
 
-    // The chosen theme is already published by SettingsProvider, which
-    // MusiXApp watches for MaterialApp.themeMode, so the app picks it up on
-    // the next frame. Restarting the process to get there meant killing the
-    // running engine and re-running every startup step - Hive, providers,
-    // services - behind a black window for several seconds. Navigating
-    // instead applies the theme immediately and costs nothing.
     if (mounted) {
       Navigator.pushReplacement(
         context,

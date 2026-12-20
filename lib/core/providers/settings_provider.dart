@@ -70,7 +70,6 @@ class SettingsProvider with ChangeNotifier {
 
   String _audioQuality = 'High';
   bool _headsetControlsEnabled = true;
-  String _theme = 'Dark';
   bool _notificationsEnabled = true;
   String _language = 'English';
   Color _accentColor =
@@ -108,7 +107,7 @@ class SettingsProvider with ChangeNotifier {
   String get audioQuality => _audioQuality;
   bool get sleepTimerFadeEnabled => _sleepTimerFadeEnabled;
   bool get headsetControlsEnabled => _headsetControlsEnabled;
-  String get theme => _theme;
+  String get theme => 'Dark';
   bool get notificationsEnabled => _notificationsEnabled;
   String get language => _language;
   Color get accentColor => _accentColor;
@@ -157,25 +156,7 @@ class SettingsProvider with ChangeNotifier {
   bool get crossfadeEnabled => _crossfadeEnabled;
   int get crossfadeDuration => _crossfadeDuration;
 
-  /// The mode the app is actually rendered in, always resolved to light or
-  /// dark.
-  ///
-  /// Nothing here ever hands back [ThemeMode.system]: the widgets across the
-  /// app ask `themeMode == ThemeMode.dark` to pick their surfaces, and if this
-  /// could answer `system` they would be guessing while [MaterialApp] followed
-  /// the platform, and the two would disagree about how dark the app is.
-  ThemeMode get themeMode {
-    switch (_theme) {
-      case 'Light':
-        return ThemeMode.light;
-      case 'Dark':
-        return ThemeMode.dark;
-      default:
-        final brightness =
-            WidgetsBinding.instance.platformDispatcher.platformBrightness;
-        return brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
-    }
-  }
+  ThemeMode get themeMode => ThemeMode.dark;
 
   set audioQuality(String value) {
     _audioQuality = value;
@@ -190,9 +171,7 @@ class SettingsProvider with ChangeNotifier {
   }
 
   set theme(String value) {
-    _theme = value;
-    _saveToPrefs(_themeKey, value);
-    notifyListeners();
+    _saveToPrefs(_themeKey, 'Dark');
   }
 
   set notificationsEnabled(bool value) {
@@ -524,7 +503,7 @@ class SettingsProvider with ChangeNotifier {
     final box = await SettingsStorageService.getBox();
     _audioQuality = (box.get(_audioQualityKey) as String?) ?? 'High';
     _headsetControlsEnabled = (box.get(_headsetControlsKey) as bool?) ?? true;
-    _theme = (box.get(_themeKey) as String?) ?? 'Dark';
+    await box.put(_themeKey, 'Dark');
     _notificationsEnabled = (box.get(_notificationsKey) as bool?) ?? true;
     _language = (box.get(_languageKey) as String?) ?? 'English';
 
@@ -614,17 +593,6 @@ class SettingsProvider with ChangeNotifier {
       return;
     }
     await box.put(key, value);
-  }
-
-  void toggleTheme() {
-    if (_theme == 'Dark') {
-      theme = 'Light';
-    } else if (_theme == 'Light') {
-      theme = 'Dark';
-    } else {
-      final currentMode = themeMode;
-      theme = currentMode == ThemeMode.dark ? 'Light' : 'Dark';
-    }
   }
 
   void clearCache() async {

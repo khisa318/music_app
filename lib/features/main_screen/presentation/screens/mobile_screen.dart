@@ -239,9 +239,7 @@ class _MobileMainScreenState extends State<MobileMainScreen> {
             builder: (context, settingsProvider, child) {
               final accentColor = settingsProvider.accentColor;
 
-              final theme = settingsProvider.themeMode == ThemeMode.dark
-                  ? AppTheme.darkTheme(accentColor)
-                  : AppTheme.lightTheme(accentColor);
+              final theme = AppTheme.immersiveDarkTheme(accentColor);
 
               final mq = MediaQuery.of(context);
 
@@ -715,17 +713,6 @@ class _TabWrapper extends StatelessWidget {
                   // HOME ACTIONS
                   // ------------------------------------------------------------
                   if (isHome) ...[
-                    IconButton(
-                      icon: Icon(
-                        settingsProvider.themeMode == ThemeMode.dark
-                            ? Icons.light_mode_rounded
-                            : Icons.dark_mode_rounded,
-                        size: AppDimens.iconLg * appBarIconScale,
-                      ),
-                      onPressed: settingsProvider.toggleTheme,
-                      tooltip: 'toggle_theme'.tr(),
-                    ),
-
                     IconButton(
                       icon: Icon(
                         Icons.search_rounded,

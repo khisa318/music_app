@@ -227,19 +227,6 @@ class _DesktopMainScreenState extends State<DesktopMainScreen> {
                                     ? 'Collapse Menu'
                                     : 'Expand Menu',
                               ),
-                              const SizedBox(height: AppDimens.spacingS),
-                              IconButton(
-                                icon: Icon(
-                                  isDarkMode
-                                      ? Icons.light_mode
-                                      : Icons.dark_mode,
-                                  color: MainScreenColors.getTextColor(
-                                    isDarkMode,
-                                  ),
-                                ),
-                                onPressed: () => settingsProvider.toggleTheme(),
-                                tooltip: 'Toggle Theme',
-                              ),
                             ],
                           ),
                         ),

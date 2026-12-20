@@ -617,15 +617,6 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
   }
 
   @override
-  void didChangePlatformBrightness() {
-    super.didChangePlatformBrightness();
-
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final settingsProvider = Provider.of<SettingsProvider>(context);
 
@@ -640,11 +631,11 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
 
       title: 'MusiX',
 
-      theme: AppTheme.immersiveLightTheme(settingsProvider.accentColor),
+      theme: AppTheme.immersiveDarkTheme(settingsProvider.accentColor),
 
       darkTheme: AppTheme.immersiveDarkTheme(settingsProvider.accentColor),
 
-      themeMode: settingsProvider.themeMode,
+      themeMode: ThemeMode.dark,
 
       // The animated background lives behind the navigator so it is painted
       // once for the whole app. Screens reveal it through a transparent

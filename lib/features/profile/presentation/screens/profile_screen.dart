@@ -5,9 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../downloads/presentation/screens/downloads_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
@@ -151,12 +151,7 @@ class ProfileScreen extends StatelessWidget {
                                         AppTextStyles.bodyMd(
                                           isDarkMode: isDarkMode,
                                         ).copyWith(
-                                          color:
-                                              MainScreenColors.getTextColor(
-                                                isDarkMode,
-                                              ).withValues(
-                                                alpha: AppDimens.opacityMuted,
-                                              ),
+                                          color: ImmersiveTokens.textSecondary,
                                           height: AppTextStyles.lineHeightBody,
                                         ),
                                   ),
@@ -256,7 +251,8 @@ class ProfileScreen extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                accentColor.withValues(alpha: AppDimens.opacityMedium),
+                accentColor.withValues(alpha: 0.18),
+                ImmersiveTokens.glassTintLarge,
                 backgroundColor,
               ],
             ),
@@ -270,23 +266,29 @@ class ProfileScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(AppDimens.paddingXs),
                   decoration: BoxDecoration(
+                    color: ImmersiveTokens.raisedSurface,
                     gradient: LinearGradient(
                       colors: [
-                        accentColor,
-                        accentColor.withValues(alpha: AppDimens.opacityMid),
+                        accentColor.withValues(alpha: 0.45),
+                        accentColor.withValues(alpha: 0.12),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(AppDimens.radiusAvatar),
+                    borderRadius: BorderRadius.circular(
+                      ImmersiveTokens.coverMediumRadius,
+                    ),
+                    border: Border.all(color: ImmersiveTokens.glassEdge),
                     boxShadow: [
                       BoxShadow(
-                        color: accentColor.withValues(alpha: 0.4),
+                        color: accentColor.withValues(alpha: 0.3),
                         blurRadius: AppDimens.paddingXl,
                         spreadRadius: 2,
                       ),
                     ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppDimens.radiusXxxl),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        ImmersiveTokens.coverSmallRadius,
+                      ),
                     child: Image.asset(
                       'assets/default_artwork.png',
                       width: logoSize,
@@ -314,11 +316,7 @@ class ProfileScreen extends StatelessWidget {
                     'welcome'.tr(),
                     textAlign: TextAlign.center,
                     style: AppTextStyles.bodyLg(isDarkMode: isDarkMode)
-                        .copyWith(
-                          color: MainScreenColors.getTextColor(
-                            isDarkMode,
-                          ).withValues(alpha: AppDimens.opacityMuted),
-                        ),
+                        .copyWith(color: ImmersiveTokens.textSecondary),
                   ),
                 ),
 
@@ -347,13 +345,18 @@ class ProfileScreen extends StatelessWidget {
             horizontal: AppDimens.paddingXl,
           ),
           decoration: BoxDecoration(
+            color: ImmersiveTokens.glassFill,
             gradient: LinearGradient(
-              colors: [accentColor, accentColor.withValues(alpha: 0.8)],
+              colors: [
+                accentColor.withValues(alpha: 0.22),
+                accentColor.withValues(alpha: 0.08),
+              ],
             ),
-            borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
+            borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
+            border: Border.all(color: ImmersiveTokens.glassEdge),
             boxShadow: [
               BoxShadow(
-                color: accentColor.withValues(alpha: AppDimens.opacityOverlay),
+                color: accentColor.withValues(alpha: 0.2),
                 blurRadius: AppDimens.spacingSm,
                 offset: const Offset(0, 4),
               ),
@@ -363,7 +366,7 @@ class ProfileScreen extends StatelessWidget {
             'v$version${buildNumber.isNotEmpty ? ' (${'build'.tr()} $buildNumber)' : ''}',
             style: (isMobile ? AppTextStyles.caption() : AppTextStyles.body2())
                 .copyWith(
-                  color: Colors.white,
+                  color: accentColor,
                   fontWeight: AppTextStyles.weightSemiBold,
                 ),
           ),

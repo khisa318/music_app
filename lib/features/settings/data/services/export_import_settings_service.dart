@@ -194,7 +194,7 @@ class ExportImportSettingsService {
     return {
       'audioQuality': box.get('audioQuality'),
       'headsetControls': box.get('headsetControls'),
-      'theme': box.get('theme'),
+      'theme': 'Dark',
       'notifications': box.get('notifications'),
       'language': box.get('language'),
       'accentColor': box.get('accentColor'),
@@ -373,7 +373,7 @@ class ExportImportSettingsService {
       await box.put('headsetControls', data['headsetControls'] ?? true);
     }
     if (data.containsKey('theme')) {
-      await box.put('theme', data['theme'] ?? 'Dark');
+      await box.put('theme', 'Dark');
     }
     if (data.containsKey('notifications')) {
       await box.put('notifications', data['notifications'] ?? true);

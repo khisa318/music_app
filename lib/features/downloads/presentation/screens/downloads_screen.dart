@@ -1721,7 +1721,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
   @override
   Widget build(BuildContext context) {
     final settingsProvider = Provider.of<SettingsProvider>(context);
-    final isDarkMode = settingsProvider.theme == 'Dark';
+    final isDarkMode = settingsProvider.themeMode == ThemeMode.dark;
     final accentColor = settingsProvider.accentColor;
     final isDesktopLayout = !AppDimens.isMobile(context);
     final textColor = MainScreenColors.getTextColor(isDarkMode);

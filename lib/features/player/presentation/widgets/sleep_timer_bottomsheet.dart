@@ -32,10 +32,7 @@ class _SleepTimerBottomSheetState extends State<SleepTimerBottomSheet> {
     final settingsProvider = Provider.of<SettingsProvider>(context);
     final accentColor = settingsProvider.accentColor;
     final isTimerActive = playerProvider.isSleepTimerActive;
-    final isDarkMode =
-        settingsProvider.theme == 'Dark' ||
-        (settingsProvider.theme == 'System Default' &&
-            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+    final isDarkMode = settingsProvider.themeMode == ThemeMode.dark;
 
     return GlassSheet(
       padding: const EdgeInsets.all(AppDimens.paddingLg),

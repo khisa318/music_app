@@ -1,6 +1,6 @@
 # MusiX Immersive UI Redesign Plan
 
-**Status:** Implementation in progress; Phase 5 complete, Phase 6 next
+**Status:** Immersive mobile implementation in progress; Phase 6 complete; immersive-only theme patches applied; Phase 7 desktop/tablet work deferred to a separate branch
 **Source of truth:** This document. Read it in full at the start of every continuation session, then resume at the first unchecked phase.  
 **Created:** 2026-12-15  
 **User decision:** Change the whole app UI/theme to a Spotify-style **Immersive** look based on Revera. **Do not use or recreate Revera's Classic look.**
@@ -222,12 +222,12 @@ Desktop/tablet:
 
 - [~] Restyle bottom sheets/dialogs with Immersive glass, rounded `14` cards, white separators, and destructive red. (core sheet/dialog primitives + key player/share sheets updated)
 - [~] Apply to song options, add-to-playlist, sleep timer, devices/audio output, lyrics appearance, and more sheet. (song options, add-to-playlist, sleep timer, volume, queue, more/player-more, video-mode dialog updated; no dedicated lyrics-appearance/devices-audio-output sheet components found)
-- [x] Update appearance settings: default dark/Immersive, Light/Auto retained if already supported, accent picker, artwork-accent toggle, reduce-effects label.
-- [x] Update onboarding theme choice to say Immersive and use the same preview language.
+- [x] Update appearance settings: immersive-only dark, accent picker, artwork-accent toggle, reduce-effects label; Light/Auto selectors removed.
+- [x] Remove the onboarding theme choice screen and enter setup directly in Immersive dark.
 - [~] Restyle shared list tiles, empty states, snackbars, shimmers, and connectivity banners. (connectivity banner, snackbar, song list tile/empty-state button radius pass, and main shimmers tokenized; remaining legacy surfaces may still exist)
 - [x] Keep all translations via `easy_localization`; add new keys rather than hard-coded strings.
 
-### Phase 7 G�� Desktop/tablet shell
+### Phase 7 G�� Desktop/tablet shell (deferred; mobile-only app)
 
 - [ ] Build `ImmersiveDesktopScreen` beside the existing desktop shell.
 - [ ] Dark left rail with grouped primary/secondary destinations and collapsed icon mode.
@@ -249,7 +249,7 @@ Desktop/tablet:
 
 ## Acceptance criteria
 
-- The app opens to an Immersive dark, black-based Home with floating glass chrome.
+- The app always opens to an Immersive dark, black-based Home with floating glass chrome; there is no Light/System theme mode.
 - Mobile primary navigation is Home/Library/Search; profile and podcasts are still reachable.
 - Full player is artwork-driven with dynamic tint, lyrics/queue panels, and drag-to-close.
 - Revera Classic elements are absent from main surfaces: no purple/blue particle background, no classic card stack, no five-tab glass dock.
@@ -275,9 +275,9 @@ Do not commit unless the user explicitly asks.
 
 - Planning: complete
 - Implementation: in progress
-- Current phase: Phase 6 in progress (settings/onboarding/glass sheet primitives updated); next up is remaining sheet/component restyles
-- Blockers: no Android device/emulator for mobile baseline visual capture; dart/lutter CLIs not installed in this shell session for local verification
-- Last verified: Phase 6 sheet/component pass (targeted `flutter analyze` on touched files clean; `flutter test`/build not run).
+- Current phase: Phase 6 complete; immersive-only theme and settings/profile restyle applied; remaining work is focused patches on mobile surfaces
+- Blockers: no Android device/emulator for mobile visual capture; desktop/web cleanup deferred to a separate branch
+- Last verified: immersive-only theme/settings/profile pass (targeted `flutter analyze` on touched files clean; `flutter test`/build not run).
 - Baseline checks: `flutter analyze` clean (108.5s). `flutter test` reached `+236` tests and `(tearDownAll)` but did not exit within 10 minutes; treat this as a pre-existing baseline issue unless a code change introduces it.
 - Phase 0 verification: `dart format` clean; `flutter analyze` clean (24.5s).
 - Phase 1 verification: `dart format` clean; `flutter analyze` clean (84.9s); theme/palette tests `+19` passed. Google Fonts test fallback logs font load errors because runtime fetching is disabled, but tests pass.
@@ -297,6 +297,8 @@ Do not commit unless the user explicitly asks.
 | 2026-12-18 | Add new Immersive Home labels to the English catalog and rely on `fallbackLocale: en` | Keeps strings localized without rewriting every locale |
 | 2026-12-19 | Switch the app theme to Immersive light/dark now that the mobile shell and Search/Library are wired | Keeps new and legacy surfaces visually consistent while the rest of the migration continues |
 | 2026-12-19 | Treat pinned items as N/A in Immersive Library | The current library data model has no pin state or pin action; do not invent persistence during a presentation-layer migration |
+| 2026-12-20 | Remove Light/Dark/System theme functionality and keep Immersive dark only | Explicit user request; the app is mobile-only for this phase |
+| 2026-12-20 | Defer desktop/tablet Immersive shell and desktop/web code removal to a separate branch | Explicit user correction; do not add an Immersive desktop screen in this branch |
 
 ## Change log
 
@@ -313,3 +315,4 @@ Do not commit unless the user explicitly asks.
 | 2026-12-19 | Phase 4: Immersive detail surfaces and podcast header/about card; restored the full source-of-truth plan | `lib/features/artist/presentation/screens/artist_content.dart`, `lib/features/playlist_album_content/presentation/screens/playlist_album_content_screen.dart`, `lib/features/podcasts/presentation/screens/podcast_detail_screen.dart`, `docs/immersive-ui-redesign.md` |
 | 2026-12-19 | Phase 4: search song long-press/options parity using the existing song options sheet | `lib/features/search/data/search_screen_services.dart`, `lib/features/search/presentation/screens/immersive_search_screen.dart`, `lib/features/search/presentation/widgets/immersive_search_widgets.dart`, `docs/immersive-ui-redesign.md` |
 | 2026-12-19 | Phase 4: complete Immersive detail headers/shelves for artist, album, playlist, and podcast surfaces | `lib/features/artist/presentation/screens/artist_content.dart`, `lib/features/artist/presentation/screens/popular_songs_list_screen.dart`, `lib/features/artist/presentation/widgets/album_list.dart`, `lib/features/artist/presentation/widgets/artist_song_list_tile.dart`, `lib/features/playlist_album_content/presentation/screens/playlist_album_content_screen.dart`, `lib/features/podcasts/presentation/screens/podcast_detail_screen.dart`, `docs/immersive-ui-redesign.md` |
+| 2026-12-20 | Force immersive-only dark theme, remove theme selectors/onboarding chooser, and restyle settings/profile surfaces | `lib/main.dart`, `lib/core/providers/settings_provider.dart`, `lib/core/theme/app_theme.dart`, `lib/features/settings`, `lib/features/profile`, `lib/features/onboarding`, `lib/features/main_screen`, `lib/features/player`, `lib/features/downloads`, `docs/immersive-ui-redesign.md` |

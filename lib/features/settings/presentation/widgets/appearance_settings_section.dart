@@ -6,6 +6,7 @@ import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/widgets/glass_modal.dart';
 import 'settings_item.dart';
 import 'settings_surface.dart';
@@ -38,24 +39,6 @@ class AppearanceSettingsSection extends StatelessWidget {
             Consumer<SettingsProvider>(
               builder: (context, settingsProvider, child) {
                 return SettingsItem(
-                  icon: Icons.brightness_6_rounded,
-                  title: 'theme_card_title'.tr(),
-                  showChevron: false,
-                  trailing: _buildThemeSelector(
-                    context,
-                    settingsProvider,
-                    isDarkMode,
-                    accentColor,
-                  ),
-                  isDarkMode: isDarkMode,
-                  accentColor: accentColor,
-                );
-              },
-            ),
-
-            Consumer<SettingsProvider>(
-              builder: (context, settingsProvider, child) {
-                return SettingsItem(
                   icon: Icons.palette_rounded,
                   title: 'accent_color_card_title'.tr(),
                   showChevron: false,
@@ -74,9 +57,7 @@ class AppearanceSettingsSection extends StatelessWidget {
                             color: settingsProvider.accentColor,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: MainScreenColors.getTextColor(
-                                isDarkMode,
-                              ).withValues(alpha: 0.25),
+                              color: ImmersiveTokens.glassEdge,
                               width: AppDimens.borderWidthThin,
                             ),
                           ),
@@ -165,98 +146,6 @@ class AppearanceSettingsSection extends StatelessWidget {
     );
   }
 
-  Widget _buildThemeSelector(
-    BuildContext context,
-    SettingsProvider settingsProvider,
-    bool isDarkMode,
-    Color accentColor,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: MainScreenColors.getTextColor(
-          isDarkMode,
-        ).withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(AppDimens.radiusMdLg),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildThemeButton(
-            label: 'light_mode'.tr(),
-            selected: settingsProvider.theme == 'Light',
-            onTap: () => settingsProvider.theme = 'Light',
-            isDarkMode: isDarkMode,
-            accentColor: accentColor,
-          ),
-          _buildThemeButton(
-            label: 'immersive'.tr(),
-            selected: settingsProvider.theme == 'Dark',
-            onTap: () => settingsProvider.theme = 'Dark',
-            isDarkMode: isDarkMode,
-            accentColor: accentColor,
-          ),
-          _buildThemeButton(
-            label: 'auto'.tr(),
-            selected: settingsProvider.theme == 'System Default',
-            onTap: () => settingsProvider.theme = 'System Default',
-            isDarkMode: isDarkMode,
-            accentColor: accentColor,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildThemeButton({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-    required bool isDarkMode,
-    required Color accentColor,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppDimens.spacingMd,
-          vertical: AppDimens.spacingXs + 1,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? accentColor : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppDimens.radiusSm),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: accentColor.withValues(alpha: 0.3),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          style:
-              AppTextStyles.caption(
-                isDarkMode: isDarkMode,
-                color: selected
-                    ? Colors.black
-                    : MainScreenColors.getTextColor(
-                        isDarkMode,
-                      ).withValues(alpha: 0.7),
-              ).copyWith(
-                fontWeight: selected
-                    ? AppTextStyles.weightSemiBold
-                    : AppTextStyles.weightRegular,
-              ),
-        ),
-      ),
-    );
-  }
-
   void _showColorPickerDialog(
     BuildContext context,
     SettingsProvider settingsProvider,
@@ -268,7 +157,7 @@ class AppearanceSettingsSection extends StatelessWidget {
         return AlertDialog(
           backgroundColor: glassDialogColor(context),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+            borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
           ),
           title: Text(
             'choose_accent_color_dialog_title'.tr(),
@@ -306,9 +195,9 @@ class AppearanceSettingsSection extends StatelessWidget {
                             AppDimens.radiusMd,
                           ),
                           border: Border.all(
-                            color: settingsProvider.accentColor == color
-                                ? MainScreenColors.getTextColor(isDarkMode)
-                                : Colors.transparent,
+                              color: settingsProvider.accentColor == color
+                                  ? ImmersiveTokens.textPrimary
+                                  : ImmersiveTokens.glassEdge,
                             width: AppDimens.borderWidthThick,
                           ),
                         ),

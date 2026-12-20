@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 
 /// The card language of the About page, lifted out of that screen.
 ///
@@ -27,27 +27,23 @@ class PremiumGradientCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
+        color: ImmersiveTokens.glassFill,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: isDarkMode
-              ? [
-                  accentColor.withValues(alpha: 0.08),
-                  accentColor.withValues(alpha: 0.03),
-                ]
-              : [
-                  accentColor.withValues(alpha: 0.05),
-                  accentColor.withValues(alpha: 0.02),
-                ],
+          colors: [
+            accentColor.withValues(alpha: 0.10),
+            accentColor.withValues(alpha: 0.02),
+          ],
         ),
-        borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
+        borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
         border: Border.all(
-          color: accentColor.withValues(alpha: AppDimens.opacityLight),
+          color: ImmersiveTokens.glassEdge,
           width: AppDimens.borderWidthThin,
         ),
         boxShadow: [
           BoxShadow(
-            color: accentColor.withValues(alpha: 0.05),
+            color: accentColor.withValues(alpha: 0.06),
             blurRadius: AppDimens.paddingMd,
             offset: const Offset(0, 4),
           ),
@@ -81,19 +77,21 @@ class PremiumActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+      borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
       child: Container(
         padding: const EdgeInsets.all(AppDimens.paddingXl),
         decoration: BoxDecoration(
-          color: isDarkMode
-              ? Colors.white.withValues(alpha: 0.03)
-              : Colors.black.withValues(alpha: 0.02),
-          borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-          border: Border.all(
-            color: isDarkMode
-                ? Colors.white.withValues(alpha: AppDimens.opacitySubtle)
-                : Colors.black.withValues(alpha: AppDimens.opacitySubtle),
+          color: ImmersiveTokens.glassFill,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              accentColor.withValues(alpha: 0.07),
+              accentColor.withValues(alpha: 0.02),
+            ],
           ),
+          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+          border: Border.all(color: ImmersiveTokens.glassEdge),
         ),
         child: Row(
           children: [
@@ -103,12 +101,13 @@ class PremiumActionCard extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: [accentColor, accentColor.withValues(alpha: 0.7)],
                 ),
-                borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+                borderRadius: BorderRadius.circular(
+                  ImmersiveTokens.buttonRadius,
+                ),
+                border: Border.all(color: ImmersiveTokens.glassEdge),
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withValues(
-                      alpha: AppDimens.opacityOverlay,
-                    ),
+                    color: accentColor.withValues(alpha: 0.3),
                     blurRadius: AppDimens.spacingSm,
                     offset: const Offset(0, 4),
                   ),
@@ -130,9 +129,7 @@ class PremiumActionCard extends StatelessWidget {
                     subtitle,
                     style: AppTextStyles.caption(isDarkMode: isDarkMode)
                         .copyWith(
-                          color: MainScreenColors.getTextColor(
-                            isDarkMode,
-                          ).withValues(alpha: AppDimens.opacityMid),
+                          color: ImmersiveTokens.textSecondary,
                         ),
                   ),
                 ],
@@ -174,22 +171,23 @@ class PremiumSocialButton extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+        borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppDimens.paddingXl),
           decoration: BoxDecoration(
+            color: ImmersiveTokens.glassFill,
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
                 accentColor.withValues(alpha: 0.15),
-                accentColor.withValues(alpha: 0.08),
+                accentColor.withValues(alpha: 0.04),
               ],
             ),
-            borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+            borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
             border: Border.all(
-              color: accentColor.withValues(alpha: AppDimens.opacityMedium),
-              width: AppDimens.borderWidthThick,
+              color: ImmersiveTokens.glassEdge,
+              width: AppDimens.borderWidthThin,
             ),
           ),
           child: Column(
@@ -197,8 +195,9 @@ class PremiumSocialButton extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(AppDimens.paddingMd),
                 decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.15),
+                  color: ImmersiveTokens.raisedSurface,
                   shape: BoxShape.circle,
+                  border: Border.all(color: ImmersiveTokens.glassEdge),
                 ),
                 child: Icon(icon, color: accentColor, size: AppDimens.iconXl),
               ),
@@ -237,7 +236,12 @@ class PremiumSectionLabel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(height: AppDimens.spacingXxxl),
-        Text(title, style: AppTextStyles.heading(isDarkMode: isDarkMode)),
+        Text(
+          title,
+          style: AppTextStyles.heading(
+            isDarkMode: isDarkMode,
+          ).copyWith(color: ImmersiveTokens.textPrimary),
+        ),
         SizedBox(height: AppDimens.spacingLg),
       ],
     );

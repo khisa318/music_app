@@ -2,9 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/models/ota_model.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
@@ -330,9 +330,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       color: Colors.transparent,
       child: InkWell(
         onTap: _openUpdateScreen,
-        borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-        splashColor: accentColor.withValues(alpha: 0.08),
-        highlightColor: accentColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
+        splashColor: accentColor.withValues(alpha: 0.12),
+        highlightColor: accentColor.withValues(alpha: 0.06),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppDimens.paddingLg,
@@ -349,7 +349,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     end: Alignment.bottomRight,
                     colors: [accentColor, accentColor.withValues(alpha: 0.7)],
                   ),
-                  borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+                  borderRadius: BorderRadius.circular(
+                    ImmersiveTokens.buttonRadius,
+                  ),
+                  border: Border.all(color: ImmersiveTokens.glassEdge),
                 ),
                 child: const Icon(
                   Icons.system_update_rounded,
@@ -377,9 +380,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       'ota_update_size'.tr(args: [info.size]),
                       style: AppTextStyles.caption(isDarkMode: isDarkMode)
                           .copyWith(
-                            color: MainScreenColors.getTextColor(
-                              isDarkMode,
-                            ).withValues(alpha: AppDimens.opacityMuted),
+                            color: ImmersiveTokens.textSecondary,
                           ),
                     ),
                   ],

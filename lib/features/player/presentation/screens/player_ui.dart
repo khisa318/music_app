@@ -764,10 +764,7 @@ class PlayerUIState extends State<PlayerUI>
       context,
       listen: true,
     );
-    final isDarkMode =
-        settingsProvider.theme == 'Dark' ||
-        (settingsProvider.theme == 'System Default' &&
-            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+    final isDarkMode = settingsProvider.themeMode == ThemeMode.dark;
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isWideScreen = screenWidth > AppDimens.breakpointWideScreen;

@@ -26,7 +26,7 @@ class DownloadSettingsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
-    final isDarkMode = settings.theme == 'Dark';
+    final isDarkMode = settings.themeMode == ThemeMode.dark;
     final accentColor = settings.accentColor;
 
     return ConstrainedBox(

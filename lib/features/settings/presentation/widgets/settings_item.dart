@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import 'settings_surface.dart';
 
 /// A single row inside a [SettingsSurface].
@@ -39,9 +39,9 @@ class SettingsItem extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-        splashColor: accentColor.withValues(alpha: 0.08),
-        highlightColor: accentColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
+        splashColor: accentColor.withValues(alpha: 0.12),
+        highlightColor: accentColor.withValues(alpha: 0.06),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppDimens.paddingLg,
@@ -54,19 +54,19 @@ class SettingsItem extends StatelessWidget {
                 height: AppDimens.buttonSizeLg,
                 padding: const EdgeInsets.all(AppDimens.spacingSm),
                 decoration: BoxDecoration(
+                  color: ImmersiveTokens.raisedSurface,
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      accentColor.withValues(
-                        alpha: isDarkMode ? 0.22 : 0.16,
-                      ),
-                      accentColor.withValues(
-                        alpha: isDarkMode ? 0.10 : 0.07,
-                      ),
+                      accentColor.withValues(alpha: 0.18),
+                      accentColor.withValues(alpha: 0.04),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+                  borderRadius: BorderRadius.circular(
+                    ImmersiveTokens.coverSmallRadius,
+                  ),
+                  border: Border.all(color: ImmersiveTokens.glassEdge),
                 ),
                 child: Icon(icon, color: accentColor, size: AppDimens.iconMd),
               ),
@@ -92,9 +92,7 @@ class SettingsItem extends StatelessWidget {
                         style: AppTextStyles.caption(
                           isDarkMode: isDarkMode,
                         ).copyWith(
-                          color: MainScreenColors.getTextColor(
-                            isDarkMode,
-                          ).withValues(alpha: AppDimens.opacityMuted),
+                          color: ImmersiveTokens.textSecondary,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -188,18 +186,14 @@ class SettingsToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trackColor = !enabled
-        ? MainScreenColors.getTextColor(
-            isDarkMode,
-          ).withValues(alpha: 0.08)
+        ? ImmersiveTokens.textTertiary.withValues(alpha: 0.12)
         : value
-        ? (isDarkMode
-              ? accentColor.withValues(alpha: 0.34)
-              : accentColor)
-        : accentColor.withValues(alpha: 0.16);
+        ? accentColor.withValues(alpha: 0.34)
+        : ImmersiveTokens.textTertiary.withValues(alpha: 0.16);
 
     final knobColor = !enabled
-        ? Colors.grey.shade500
-        : (isDarkMode ? accentColor : Colors.white);
+        ? ImmersiveTokens.textTertiary
+        : accentColor;
 
     return Semantics(
       toggled: value,
@@ -296,18 +290,23 @@ class SettingsSectionHeader extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [accentColor, accentColor.withValues(alpha: 0.7)],
               ),
-              borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+              borderRadius: BorderRadius.circular(
+                ImmersiveTokens.buttonRadius,
+              ),
+              border: Border.all(color: ImmersiveTokens.glassEdge),
               boxShadow: [
                 BoxShadow(
-                  color: accentColor.withValues(
-                    alpha: AppDimens.opacityOverlay,
-                  ),
+                  color: accentColor.withValues(alpha: 0.3),
                   blurRadius: AppDimens.spacingSm,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: Icon(icon, color: Colors.white, size: AppDimens.iconMd),
+            child: Icon(
+              icon,
+              color: ImmersiveTokens.textPrimary,
+              size: AppDimens.iconMd,
+            ),
           ),
           const SizedBox(width: AppDimens.spacingMd),
           Flexible(
@@ -315,7 +314,10 @@ class SettingsSectionHeader extends StatelessWidget {
               title,
               style: AppTextStyles.subtitle(
                 isDarkMode: isDarkMode,
-              ).copyWith(fontWeight: AppTextStyles.weightSemiBold),
+              ).copyWith(
+                color: ImmersiveTokens.textPrimary,
+                fontWeight: AppTextStyles.weightSemiBold,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

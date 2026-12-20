@@ -164,9 +164,6 @@ class _LibraryHubScreenState extends State<LibraryHubScreen>
             setSheetState(() => _sortAscending = value);
             setState(() => _sortAscending = value);
           },
-          onThemeChanged: () {
-            Provider.of<SettingsProvider>(context, listen: false).toggleTheme();
-          },
         ),
       ),
     );
@@ -356,7 +353,7 @@ class _HeaderIconButton extends StatelessWidget {
 // =============================================================================
 
 /// Hosts the options that no longer fit on the page itself: how favourites are
-/// presented, sort order and appearance.
+/// presented and sort order.
 ///
 /// The song collections are not here any more; each is a chip on the page.
 class _LibraryFilterSheet extends StatelessWidget {
@@ -366,7 +363,6 @@ class _LibraryFilterSheet extends StatelessWidget {
   final ValueChanged<LibraryFavoritesView> onFavoritesViewChanged;
   final ValueChanged<String> onSortByChanged;
   final ValueChanged<bool> onSortAscendingChanged;
-  final VoidCallback onThemeChanged;
 
   const _LibraryFilterSheet({
     required this.favoritesView,
@@ -375,7 +371,6 @@ class _LibraryFilterSheet extends StatelessWidget {
     required this.onFavoritesViewChanged,
     required this.onSortByChanged,
     required this.onSortAscendingChanged,
-    required this.onThemeChanged,
   });
 
   @override
@@ -462,6 +457,7 @@ class _LibraryFilterSheet extends StatelessWidget {
                 _SheetSection(
                   isDarkMode: isDarkMode,
                   title: 'sort_by'.tr(),
+                  isLast: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -525,29 +521,6 @@ class _LibraryFilterSheet extends StatelessWidget {
                             activeTrackColor: accentColor,
                           ),
                         ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                _SheetSection(
-                  isDarkMode: isDarkMode,
-                  title: 'appearance'.tr(),
-                  isLast: true,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          isDarkMode ? 'dark_mode'.tr() : 'light_mode'.tr(),
-                          style: AppTextStyles.bodyMd(isDarkMode: isDarkMode),
-                        ),
-                      ),
-
-                      Switch(
-                        value: isDarkMode,
-                        onChanged: (_) => onThemeChanged(),
-                        activeThumbColor: Colors.black,
-                        activeTrackColor: accentColor,
                       ),
                     ],
                   ),
