@@ -120,10 +120,7 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         Theme(
-          data: AppTheme.immersiveMobileTheme(
-            const Color(0xFFFF4F7B),
-            reduceEffects: false,
-          ),
+          data: AppTheme.immersiveMobileTheme(const Color(0xFFFF4F7B)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -140,22 +137,6 @@ void main() {
 
     expect(find.byType(Glass), findsNothing);
     expect(find.byType(BackdropFilter), findsNothing);
-  });
-
-  testWidgets('mobile Material buttons honor reduced effects', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        Theme(
-          data: AppTheme.immersiveMobileTheme(
-            const Color(0xFFFF4F7B),
-            reduceEffects: true,
-          ),
-          child: FilledButton(onPressed: () {}, child: const Text('Continue')),
-        ),
-      ),
-    );
-
-    expect(find.byType(Glass), findsNothing);
   });
 
   testWidgets('Immersive top bar shows title and profile disc', (tester) async {
@@ -194,31 +175,9 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
   });
 
-  testWidgets(
-    'Liquid Glass adapter uses the plain-glass reduced-effects path',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          const ImmersiveLiquidGlass(
-            reduceEffects: true,
-            child: Text('Reduced effects'),
-          ),
-        ),
-      );
-
-      expect(find.byType(ImmersiveGlass), findsOneWidget);
-      expect(find.byType(Glass), findsNothing);
-    },
-  );
-
   testWidgets('Liquid Glass adapter uses Liquidum on mobile', (tester) async {
     await tester.pumpWidget(
-      _wrap(
-        const ImmersiveLiquidGlass(
-          reduceEffects: false,
-          child: Text('Liquid Glass'),
-        ),
-      ),
+      _wrap(const ImmersiveLiquidGlass(child: Text('Liquid Glass'))),
     );
 
     expect(find.byType(Glass), findsOneWidget);
@@ -233,10 +192,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        const ImmersiveLiquidGlass(
-          reduceEffects: false,
-          child: Text('Desktop glass'),
-        ),
+        const ImmersiveLiquidGlass(child: Text('Desktop glass')),
         platform: TargetPlatform.linux,
       ),
     );
@@ -478,25 +434,6 @@ void main() {
 
     await tester.tap(find.text('Library').first, warnIfMissed: false);
     expect(selected, 1);
-  });
-
-  testWidgets('reduced-effects glass supports matching transparency', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const ImmersiveLiquidGlass(
-          reduceEffects: true,
-          reducedFill: Colors.white,
-          reducedOpacity: 0.08,
-          child: Text('Now playing'),
-        ),
-      ),
-    );
-
-    final glass = tester.widget<ImmersiveGlass>(find.byType(ImmersiveGlass));
-    expect(glass.opacity, 0.08);
-    expect(glass.fill, Colors.white);
   });
 
   testWidgets('Immersive bottom clearance reserves dock space', (tester) async {

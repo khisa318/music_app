@@ -1,9 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../providers/settings_provider.dart';
 import '../immersive/immersive_tokens.dart';
 
 class ImmersiveGlass extends StatelessWidget {
@@ -35,12 +33,11 @@ class ImmersiveGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
-    final reduced = _reduceEffectsEnabled(context);
 
     final base = fill ?? ImmersiveTokens.glassFillFor(brightness);
     final alpha = opacity ?? (brightness == Brightness.dark ? 0.34 : 0.22);
 
-    final filter = reduced
+    final filter = blur <= 0
         ? null
         : ImageFilter.compose(
             outer: ColorFilter.matrix(_saturationMatrix(saturation)),
@@ -100,14 +97,6 @@ class ImmersiveGlass extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  bool _reduceEffectsEnabled(BuildContext context) {
-    try {
-      return Provider.of<SettingsProvider>(context).reduceEffectsEnabled;
-    } catch (_) {
-      return false;
-    }
   }
 }
 

@@ -248,7 +248,6 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     if (!isMobile) return button;
 
     return ImmersiveLiquidGlass(
-      reduceEffects: context.watch<SettingsProvider>().reduceEffectsEnabled,
       borderRadius: BorderRadius.circular(24),
       interactive: true,
       child: SizedBox(width: 48, height: 48, child: button),

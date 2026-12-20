@@ -664,10 +664,7 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
         );
         if (isMobile) {
           appContent = Theme(
-            data: AppTheme.immersiveMobileTheme(
-              settingsProvider.accentColor,
-              reduceEffects: settingsProvider.reduceEffectsEnabled,
-            ),
+            data: AppTheme.immersiveMobileTheme(settingsProvider.accentColor),
             child: appContent,
           );
         }

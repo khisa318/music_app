@@ -36,11 +36,11 @@ implementation untouched.
   commit above.
 - Retain `third_party/liquidum/LICENSE` and `UPSTREAM.md`. Keep the lockfile
   committed; do not track the upstream `main` branch as a dependency.
-- Keep provider state, nested navigation, audio services, routes, and existing
-  localization strings. Adapt presentation widgets, not feature logic.
-- Keep `reduceEffects` behavior and add a clear/transparency fallback. Liquidum
-  requires Impeller for refraction; honor the user's reduced-effects setting
-  and do not assume every renderer can show the same effect.
+- Keep provider state, nested navigation, audio services, routes, and
+  localization for retained features. Adapt presentation widgets, not feature
+  logic.
+- Keep glass rendering consistent across supported renderers. Liquidum requires
+  Impeller for refraction; do not assume every renderer can show the same effect.
 - Apply glass only to foreground controls and transient surfaces. Do not add a
   glass layer to every card or list row, and avoid stacking multiple filtered
   surfaces over video or other high-cost content.
@@ -54,19 +54,17 @@ implementation untouched.
 - [x] Vendor Liquidum, resolve `flutter pub get`, run analysis, and build the
   Android debug APK.
 - Build a small profile-mode screen using the intended dark tint, accent, and
-  artwork backdrop; confirm shader behavior and reduce-effects fallback.
+  artwork backdrop; confirm shader behavior and renderer fallback.
 - Record a baseline and compare it with the Liquidum version on a lower-tier
   60 Hz Android device and a higher-tier device. Stop or narrow the rollout if
   scrolling, sheet transitions, or memory use regress.
 
 ### 2. Shared glass adapter and tokens
 
-- [x] Add `ImmersiveLiquidGlass` and connect it to
-  `SettingsProvider.reduceEffectsEnabled`.
+- [x] Add `ImmersiveLiquidGlass` with mobile Liquidum and desktop/web fallback.
 - [x] Gate Liquidum rendering to Android/iOS; preserve the previous glass
   rendering on desktop/web.
-- [x] Add focused tests for mobile selection, reduced effects, and desktop
-  fallback.
+- [x] Add focused tests for mobile selection and desktop fallback.
 
 ### 3. Mobile navigation and now-playing chrome
 

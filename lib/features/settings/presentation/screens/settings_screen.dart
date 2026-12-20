@@ -11,7 +11,6 @@ import '../../../../core/providers/settings_provider.dart';
 import '../../../main_screen/presentation/screens/full_player_screen.dart';
 import '../../../ota/data/providers/ota_provider.dart';
 import '../../../player/presentation/screens/player_ui.dart';
-import '../widgets/appearance_settings_section.dart';
 import '../widgets/audio_settings_section.dart';
 import '../widgets/custom_dropdown.dart';
 import '../widgets/general_settings_section.dart';
@@ -126,11 +125,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   SizedBox(
                                     width: columnWidth,
                                     child: const GeneralSettingsSection(),
-                                  ),
-
-                                  SizedBox(
-                                    width: columnWidth,
-                                    child: const AppearanceSettingsSection(),
                                   ),
 
                                   SizedBox(

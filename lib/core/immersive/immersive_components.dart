@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquidum/liquidum.dart';
-import 'package:provider/provider.dart';
 
-import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
 import 'immersive_liquid_glass.dart';
 import 'immersive_mini_player.dart';
@@ -35,12 +33,6 @@ class ImmersiveTopBar extends StatelessWidget {
     Widget? profileButton;
     if (onProfileTap != null) {
       profileButton = ImmersiveLiquidGlass(
-        reduceEffects:
-            Provider.of<SettingsProvider?>(
-              context,
-              listen: false,
-            )?.reduceEffectsEnabled ??
-            false,
         borderRadius: BorderRadius.circular(20),
         interactive: true,
         child: GestureDetector(
@@ -220,9 +212,6 @@ class ImmersiveTabBar extends StatelessWidget {
             fontSize: ImmersiveTokens.tabLabelSize,
           ),
           padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
-          reduceTransparency: Provider.of<SettingsProvider>(
-            context,
-          ).reduceEffectsEnabled,
         ),
       ),
     );
@@ -313,12 +302,6 @@ class ImmersiveBackButton extends StatelessWidget {
     final iconColor =
         color ?? (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white);
     return ImmersiveLiquidGlass(
-      reduceEffects:
-          Provider.of<SettingsProvider?>(
-            context,
-            listen: false,
-          )?.reduceEffectsEnabled ??
-          false,
       borderRadius: BorderRadius.circular(22),
       interactive: true,
       child: SizedBox(

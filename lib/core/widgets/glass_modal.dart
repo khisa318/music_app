@@ -3,12 +3,10 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:liquidum/liquidum.dart';
-import 'package:provider/provider.dart';
 
 import '../constants/app_dimens.dart';
 import '../immersive/immersive_liquid_glass.dart';
 import '../immersive/immersive_tokens.dart';
-import '../providers/settings_provider.dart';
 import 'liquid_glass.dart';
 
 /// The frosted surface shared by modal sheets.
@@ -55,9 +53,6 @@ class GlassSheet extends StatelessWidget {
         (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
     final glass = isMobile
         ? ImmersiveLiquidGlass(
-            reduceEffects: context
-                .watch<SettingsProvider>()
-                .reduceEffectsEnabled,
             borderRadius: borderRadius,
             tint: ImmersiveTokens.raisedSurface.withValues(alpha: opacity),
             padding: padding,

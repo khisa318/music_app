@@ -98,7 +98,6 @@ Motion target:
 - Press: stiff spring, no wobble.
 - Glass/selection: damped spring with slight overshoot.
 - Full player: critically damped slide with a soft landing.
-- Respect `reduceEffects`/reduce-motion by snapping and using flat glass.
 
 ## Current app map
 
@@ -111,7 +110,6 @@ Motion target:
 - Theme: `lib/core/theme/app_theme.dart`.
 - Colours/dimens/text: `lib/core/constants/app_colors.dart`, `app_dimens.dart`, `app_text_styles.dart`.
 - Theme setting: `lib/core/providers/settings_provider.dart`.
-- Appearance UI: `lib/features/settings/presentation/widgets/appearance_settings_section.dart`.
 - Existing glass: `lib/core/widgets/liquid_glass.dart`, `lib/core/widgets/glass_modal.dart`.
 - Existing background: `lib/core/widgets/animated_app_background.dart`.
 - Player widgets: `lib/features/player/presentation/widgets/`.
@@ -181,7 +179,6 @@ Desktop/tablet:
 - [x] Implement a floating top bar: large greeting/title, notification/what's-new action, profile disc, collapse on scroll.
 - [x] Implement the floating three-tab bar: Home/Library pill with sliding selection, separate Search circle, max width `440`, inset `6`, icon `22`, label `10`.
 - [x] Implement a glass mini player above the tab bar.
-- [x] Ensure `reduceEffects` disables blur/saturation and snaps motion.
 - [x] Verify bottom clearance on all scrollable pages (`ImmersiveBottomClearance` token widget; page wiring happens with each Immersive screen).
 
 ### Phase 3 G�� Immersive Home
@@ -260,7 +257,6 @@ Desktop/tablet:
 - Full player is artwork-driven with dynamic tint, lyrics/queue panels, and drag-to-close.
 - Revera Classic elements are absent from main surfaces: no purple/blue particle background, no classic card stack, no five-tab glass dock.
 - Existing songs, playback, downloads, podcasts, playlists, settings, localization, and desktop pages still work.
-- `reduceEffects`/reduce-motion has a visible, consistent effect.
 - `flutter analyze` reports zero issues; `flutter test` passes; debug build succeeds.
 - Screenshots/recordings are attached to the PR as required by `CONTRIBUTING.md`.
 

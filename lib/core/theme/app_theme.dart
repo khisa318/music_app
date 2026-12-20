@@ -59,11 +59,8 @@ class AppTheme {
     brightness: Brightness.dark,
   );
 
-  static ThemeData immersiveMobileTheme(
-    Color accentColor, {
-    required bool reduceEffects,
-  }) {
-    final mobileButtonStyle = _mobileButtonStyle(reduceEffects: reduceEffects);
+  static ThemeData immersiveMobileTheme(Color accentColor) {
+    final mobileButtonStyle = _mobileButtonStyle();
     final iconButtonStyle = mobileButtonStyle.copyWith(
       shape: const WidgetStatePropertyAll(CircleBorder()),
     );
@@ -112,7 +109,7 @@ class AppTheme {
     );
   }
 
-  static ButtonStyle _mobileButtonStyle({required bool reduceEffects}) {
+  static ButtonStyle _mobileButtonStyle() {
     const borderColor = Color(0x33FFFFFF);
     final radius = BorderRadius.circular(1000);
 
@@ -140,13 +137,7 @@ class AppTheme {
 
         return DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(
-              alpha: disabled
-                  ? 0.04
-                  : reduceEffects
-                  ? 0.08
-                  : 0.1,
-            ),
+            color: Colors.white.withValues(alpha: disabled ? 0.04 : 0.1),
             borderRadius: radius,
             border: Border.all(color: disabled ? Colors.white12 : borderColor),
           ),

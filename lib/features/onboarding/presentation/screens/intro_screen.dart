@@ -10,7 +10,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/connectivity_provider.dart';
-import '../../../../core/providers/settings_provider.dart';
+
 import '../../../../core/services/download_notification_service.dart';
 import '../../../../shared/components/app_snackbar.dart';
 import 'favorite_artist_onboarding_screen.dart';
@@ -90,16 +90,12 @@ class _IntroScreenState extends State<IntroScreen>
     final double cardSize = (h * 0.38)
         .clamp(170.0, math.min(w * 0.82, 280.0))
         .toDouble();
-    final reduceEffects = context
-        .watch<SettingsProvider>()
-        .reduceEffectsEnabled;
     const List<double> waveform = [10, 18, 30, 20, 38, 24, 34, 16, 26, 12];
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         ImmersiveLiquidGlass(
-          reduceEffects: reduceEffects,
           borderRadius: BorderRadius.circular(36),
           child: SizedBox(
             width: cardSize,

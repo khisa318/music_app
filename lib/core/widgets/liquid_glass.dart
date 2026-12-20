@@ -1,9 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-import '../providers/settings_provider.dart';
 
 /// A frosted "liquid glass" surface: the backdrop is blurred and slightly
 /// saturated, then covered with a faint tint and framed with a soft specular
@@ -15,9 +12,6 @@ import '../providers/settings_provider.dart';
 /// treatment.
 ///
 /// Used for the floating bottom dock, the player chrome and the glass bars.
-/// With "reduce effects" on, the backdrop blur and saturation are dropped while
-/// the tint stays at its normal strength, so the surface becomes flatter
-/// without turning into an opaque slab.
 class LiquidGlass extends StatelessWidget {
   const LiquidGlass({
     super.key,
@@ -32,7 +26,6 @@ class LiquidGlass extends StatelessWidget {
     this.margin = EdgeInsets.zero,
     this.boxShadow,
     this.saturation = 1.3,
-    this.reduceEffects,
   });
 
   final Widget child;
@@ -64,12 +57,6 @@ class LiquidGlass extends StatelessWidget {
 
   final List<BoxShadow>? boxShadow;
 
-  /// Overrides the global "reduce effects" setting for this surface. When
-  /// null, the [SettingsProvider] value is used. Callers that need the
-  /// opposite of the global setting (for example the bottom dock, where the
-  /// toggle is intentionally inverted) can pass an explicit value.
-  final bool? reduceEffects;
-
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
@@ -79,12 +66,9 @@ class LiquidGlass extends StatelessWidget {
 
     final BorderRadius radius = borderRadius;
 
-    final bool shouldReduceEffects =
-        reduceEffects ?? _reduceEffectsEnabled(context);
-
     final double renderOpacity = opacity;
 
-    final ImageFilter? filter = (shouldReduceEffects || blur <= 0)
+    final ImageFilter? filter = blur <= 0
         ? null
         : (saturation == 1.0
               ? ImageFilter.blur(sigmaX: blur, sigmaY: blur)
@@ -138,14 +122,6 @@ class LiquidGlass extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  bool _reduceEffectsEnabled(BuildContext context) {
-    try {
-      return Provider.of<SettingsProvider>(context).reduceEffectsEnabled;
-    } catch (_) {
-      return false;
-    }
   }
 }
 
