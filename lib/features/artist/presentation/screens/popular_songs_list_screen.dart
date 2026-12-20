@@ -1,16 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
 import 'package:provider/provider.dart';
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import '../widgets/artist_song_list_tile.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/models/song_model.dart';
 import '../../../../core/services/content_details_service.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
-import '../../../../core/providers/settings_provider.dart';
 import '../widgets/song_search_delegate.dart';
 import '../../../../shared/components/app_snackbar.dart';
 
@@ -24,18 +24,14 @@ class SongListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final accentColor = settingsProvider.accentColor;
+    final accentColor =
+        Theme.of(context).extension<MusiXAccent>()?.color ??
+        ImmersiveTokens.accent;
 
     return Theme(
-      data: ThemeData(
-        scaffoldBackgroundColor: Colors.transparent,
-        appBarTheme: AppBarTheme(
-          backgroundColor: MainScreenColors.getSurfaceColor(isDarkMode),
-          elevation: AppDimens.elevationNone,
-          iconTheme: IconThemeData(color: accentColor),
-          titleTextStyle: AppTextStyles.appBarTitle(isDarkMode: isDarkMode),
-        ),
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: ImmersiveTokens.page,
+        cardColor: ImmersiveTokens.raisedSurface,
       ),
       child: Consumer<PlayerProvider>(
         builder: (context, playerProvider, child) {
@@ -46,38 +42,42 @@ class SongListScreen extends StatelessWidget {
           return SafeArea(
             top: false,
             child: Scaffold(
+              backgroundColor: ImmersiveTokens.page,
               appBar: AppBar(
-                title: Text(title),
-                leading: IconButton(
-                  icon: Container(
-                    padding: EdgeInsets.all(AppDimens.paddingSm),
-                    decoration: BoxDecoration(
-                      color: MainScreenColors.getSurfaceColor(isDarkMode),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                title: Text(title, style: ImmersiveTokens.title),
+                leading: Padding(
+                  padding: const EdgeInsets.all(AppDimens.paddingSm),
+                  child: ImmersiveGlass(
+                    borderRadius: BorderRadius.circular(30),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: ImmersiveTokens.textPrimary,
+                      ),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    child: Icon(Icons.arrow_back, color: accentColor),
                   ),
-                  onPressed: () => Navigator.pop(context),
                 ),
                 actions: [
-                  Container(
-                    margin: EdgeInsets.only(right: AppDimens.spacingSm),
-                    decoration: BoxDecoration(
-                      color: MainScreenColors.getSurfaceColor(isDarkMode),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-                    ),
-                    child: IconButton(
-                      icon: Icon(Icons.search, color: accentColor),
-                      onPressed: () {
-                        showSearch(
-                          context: context,
-                          delegate: SongSearchDelegate(
-                            songs: songs,
-                            isDarkMode: isDarkMode,
-                            accentColor: accentColor,
-                          ),
-                        );
-                      },
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppDimens.spacingSm),
+                    child: ImmersiveGlass(
+                      borderRadius: BorderRadius.circular(30),
+                      child: IconButton(
+                        icon: Icon(Icons.search_rounded, color: accentColor),
+                        onPressed: () {
+                          showSearch(
+                            context: context,
+                            delegate: SongSearchDelegate(
+                              songs: songs,
+                              isDarkMode: isDarkMode,
+                              accentColor: accentColor,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ],
@@ -103,10 +103,14 @@ class SongListScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: isCurrentlyPlaying
                               ? accentColor.withValues(alpha: 0.2)
-                              : Colors.transparent,
-
+                              : ImmersiveTokens.raisedSurface,
                           borderRadius: BorderRadius.circular(
-                            AppDimens.radiusLg,
+                            ImmersiveTokens.cardRadius,
+                          ),
+                          border: Border.all(
+                            color: isCurrentlyPlaying
+                                ? accentColor.withValues(alpha: 0.4)
+                                : ImmersiveTokens.separator,
                           ),
                         ),
                         child: ArtistSongListTile(

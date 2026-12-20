@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import '../../../../shared/components/marquee_text.dart';
-import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/providers/settings_provider.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/song_model.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/providers/download_provider.dart';
 import 'songs_options_bottomsheet_artist.dart';
 
@@ -61,8 +60,8 @@ class ArtistSongListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = MainScreenColors.getTextColor(isDarkMode);
-    final accentColor = Provider.of<SettingsProvider>(context).accentColor;
+    final textColor = ImmersiveTokens.textPrimary;
+    final accentColor = context.accentColor;
     final downloadProvider = Provider.of<DownloadProvider>(context);
 
     final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
@@ -129,10 +128,10 @@ class ArtistSongListTile extends StatelessWidget {
                         fit: BoxFit.cover,
                       ),
                       errorWidget: (context, url, error) => Container(
-                        color: isDarkMode ? Colors.grey[850] : Colors.grey[200],
+                        color: ImmersiveTokens.raisedSurface,
                         child: Icon(
                           Icons.error,
-                          color: isDarkMode ? Colors.white : Colors.black,
+                          color: ImmersiveTokens.textTertiary,
                           size: AppDimens.iconMd * uiScale,
                         ),
                       ),
@@ -160,14 +159,10 @@ class ArtistSongListTile extends StatelessWidget {
           ),
           title: MarqueeText(
             text: song.name,
-            style:
-                AppTextStyles.bodyLg(
-                  isDarkMode: isDarkMode,
-                  color: isPlaying ? accentColor : textColor,
-                ).copyWith(
-                  height: AppTextStyles.lineHeightDefault,
-                  fontWeight: AppTextStyles.weightMedium,
-                ),
+            style: ImmersiveTokens.body.copyWith(
+              color: isPlaying ? accentColor : textColor,
+              fontWeight: FontWeight.w600,
+            ),
             speedPxPerSecond: marqueeSpeed,
             pauseDuration: const Duration(milliseconds: 300),
           ),
@@ -180,12 +175,11 @@ class ArtistSongListTile extends StatelessWidget {
                   ),
                   child: MarqueeText(
                     text: _getArtistText(),
-                    style: AppTextStyles.body2(
-                      isDarkMode: isDarkMode,
+                    style: ImmersiveTokens.subhead.copyWith(
                       color: isPlaying
                           ? accentColor.withValues(alpha: 0.7)
-                          : textColor.withValues(alpha: 0.7),
-                    ).copyWith(height: AppTextStyles.lineHeightDefault),
+                          : ImmersiveTokens.textSecondary,
+                    ),
                     speedPxPerSecond: marqueeSpeed,
                     pauseDuration: const Duration(milliseconds: 300),
                   ),
@@ -194,10 +188,10 @@ class ArtistSongListTile extends StatelessWidget {
               SizedBox(width: AppDimens.spacingSm),
               Text(
                 _formatDuration(song.duration as Duration?),
-                style: AppTextStyles.caption(isDarkMode: isDarkMode).copyWith(
+                style: ImmersiveTokens.caption.copyWith(
                   color: isPlaying
                       ? accentColor.withValues(alpha: 0.7)
-                      : textColor.withValues(alpha: 0.5),
+                      : ImmersiveTokens.textTertiary,
                 ),
               ),
             ],
@@ -240,9 +234,10 @@ class ArtistSongListTile extends StatelessWidget {
                       ),
                       Text(
                         '${(downloadProgress.progress * 100).toInt()}%',
-                        style: AppTextStyles.badge(
-                          isDarkMode: isDarkMode,
-                        ).copyWith(color: textColor, fontWeight: FontWeight.bold),
+                        style: ImmersiveTokens.caption.copyWith(
+                          color: textColor,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),

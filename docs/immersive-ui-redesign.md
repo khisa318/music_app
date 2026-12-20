@@ -1,6 +1,6 @@
 ﻿# MusiX Immersive UI Redesign Plan
 
-**Status:** Implementation in progress; Phase 4 in progress
+**Status:** Implementation in progress; Phase 5 next
 **Source of truth:** This document. Read it in full at the start of every continuation session, then resume at the first unchecked phase.  
 **Created:** 2026-12-15  
 **User decision:** Change the whole app UI/theme to a Spotify-style **Immersive** look based on Revera. **Do not use or recreate Revera's Classic look.**
@@ -201,7 +201,7 @@ Desktop/tablet:
 - [x] Build Immersive Library: filters/chips, sort control, pinned items, grid/list toggle if supported, playlists/albums/artists/podcasts. Pinned items are N/A: the current library has no pin model or pin action.
 - [x] Move profile and podcast entry points into their new locations.
 - [x] Preserve all existing actions: create playlist, pin, sort, remove, download, share, and navigation. Pin is N/A as above; song options/long-press menus are wired in Immersive Home and Search.
-- [ ] Apply Immersive styling to artist/album/playlist/podcast detail headers and shelves. Partial: podcast header/about card and artist/playlist-album surfaces use Immersive tokens; detail shelves still need a full reusable-component pass.
+- [x] Apply Immersive styling to artist/album/playlist/podcast detail headers and shelves. Artist header/shelves, song/album list screens, playlist-album header/actions/suggestions, and podcast detail chrome now use Immersive tokens and glass.
 
 ### Phase 5 ΓÇö Full player, backdrop, lyrics, and queue
 
@@ -275,15 +275,15 @@ Do not commit unless the user explicitly asks.
 
 - Planning: complete
 - Implementation: in progress
-- Current phase: Phase 4 in progress (Search/Library wired to mobile shell; detail headers/shelves still being restyled)
+- Current phase: Phase 4 complete; next up is Phase 5 (full player, backdrop, lyrics, and queue)
 - Blockers: no Android device/emulator for mobile baseline visual capture
-- Last verified: Phase 4 commits through `0a92262` pushed to `origin/main`; remote Revera reference pinned at `a440e9d`.
+- Last verified: Phase 4 detail restyle verified locally; remote Revera reference pinned at `a440e9d`.
 - Baseline checks: `flutter analyze` clean (108.5s). `flutter test` reached `+236` tests and `(tearDownAll)` but did not exit within 10 minutes; treat this as a pre-existing baseline issue unless a code change introduces it.
 - Phase 0 verification: `dart format` clean; `flutter analyze` clean (24.5s).
 - Phase 1 verification: `dart format` clean; `flutter analyze` clean (84.9s); theme/palette tests `+19` passed. Google Fonts test fallback logs font load errors because runtime fetching is disabled, but tests pass.
 - Phase 2 verification: `dart format` clean; `flutter analyze` clean (21.9s); theme/palette/component tests `+23` passed.
 - Phase 3 verification: `dart format` clean for changed files; `flutter analyze` clean (18.6s); theme/palette/component/home tests `+28` passed. Google Fonts fallback logs remain non-fatal.
-- Phase 4 verification (partial): `flutter test test/immersive_search_widgets_test.dart test/immersive_library_widgets_test.dart` passed (4/4); targeted `dart analyze` clean on touched shell/search/library/detail files.
+- Phase 4 verification: `dart format` clean on touched files; `flutter analyze` clean (44.0s); theme/palette/component/home/search/library tests passed (32/32). Google Fonts fallback logs remain non-fatal.
 
 ## Decision log
 
@@ -312,3 +312,4 @@ Do not commit unless the user explicitly asks.
 | 2026-12-19 | Phase 4: app-wide Immersive theme, Phase 4 status updates, and bottom-clearance fixes for playlist/podcast lists | `lib/main.dart`, `lib/features/playlists/presentation/screens/playlists_screen.dart`, `lib/features/podcasts/presentation/screens/podcasts_screen.dart`, `lib/features/podcasts/presentation/screens/podcast_detail_screen.dart`, `docs/immersive-ui-redesign.md` |
 | 2026-12-19 | Phase 4: Immersive detail surfaces and podcast header/about card; restored the full source-of-truth plan | `lib/features/artist/presentation/screens/artist_content.dart`, `lib/features/playlist_album_content/presentation/screens/playlist_album_content_screen.dart`, `lib/features/podcasts/presentation/screens/podcast_detail_screen.dart`, `docs/immersive-ui-redesign.md` |
 | 2026-12-19 | Phase 4: search song long-press/options parity using the existing song options sheet | `lib/features/search/data/search_screen_services.dart`, `lib/features/search/presentation/screens/immersive_search_screen.dart`, `lib/features/search/presentation/widgets/immersive_search_widgets.dart`, `docs/immersive-ui-redesign.md` |
+| 2026-12-19 | Phase 4: complete Immersive detail headers/shelves for artist, album, playlist, and podcast surfaces | `lib/features/artist/presentation/screens/artist_content.dart`, `lib/features/artist/presentation/screens/popular_songs_list_screen.dart`, `lib/features/artist/presentation/widgets/album_list.dart`, `lib/features/artist/presentation/widgets/artist_song_list_tile.dart`, `lib/features/playlist_album_content/presentation/screens/playlist_album_content_screen.dart`, `lib/features/podcasts/presentation/screens/podcast_detail_screen.dart`, `docs/immersive-ui-redesign.md` |

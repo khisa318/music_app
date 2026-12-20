@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/models/song_model.dart';
 import '../widgets/playlist_album_content_shimmer.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/glass_modal.dart';
 import '../../../../shared/components/song_list_tile.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
@@ -364,16 +364,12 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               : AppDimens.headerImageMd);
 
     final TextStyle titleStyle = isDesktop
-        ? AppTextStyles.display()
+        ? ImmersiveTokens.largeTitle
         : (effectiveWidth < AppDimens.breakpointMobile
-              ? AppTextStyles.titleLg()
-              : AppTextStyles.headingLg());
+              ? ImmersiveTokens.title
+              : ImmersiveTokens.title);
 
-    final TextStyle subtitleStyle = isDesktop
-        ? AppTextStyles.subtitle()
-        : (effectiveWidth < AppDimens.breakpointMobile
-              ? AppTextStyles.bodyLg()
-              : AppTextStyles.subtitle());
+    final TextStyle subtitleStyle = ImmersiveTokens.subhead;
 
     final padding = isDesktop
         ? AppDimens.paddingXl
@@ -418,7 +414,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                   placeholder: (context, url) => Container(
                     width: imageSize,
                     height: imageSize,
-                    color: Colors.grey[850],
+                    color: ImmersiveTokens.raisedSurface,
                     child: const Center(
                       child: Icon(
                         Icons.my_library_music,
@@ -429,7 +425,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                   errorWidget: (context, url, error) => Container(
                     width: imageSize,
                     height: imageSize,
-                    color: Colors.grey[850],
+                    color: ImmersiveTokens.raisedSurface,
                     child: const Icon(Icons.error, size: AppDimens.iconHero),
                   ),
                 ),
@@ -439,11 +435,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
           SizedBox(height: AppDimens.spacingXl),
           Text(
             widget.content.name,
-            style: titleStyle.copyWith(
-              color: MainScreenColors.getTextColor(isDarkMode),
-              height: 1.2,
-              fontWeight: FontWeight.bold,
-            ),
+            style: titleStyle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -451,12 +443,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
           SizedBox(height: AppDimens.spacingS),
           Text(
             _provider.contentDescription,
-            style: subtitleStyle.copyWith(
-              color: MainScreenColors.getTextColor(
-                isDarkMode,
-              ).withValues(alpha: 0.7),
-              height: 1.4,
-            ),
+            style: subtitleStyle,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -464,12 +451,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
           SizedBox(height: AppDimens.spacingXs),
           Text(
             '${_provider.songs.length} songs • ${_provider.formatTotalDuration()}',
-            style: subtitleStyle.copyWith(
-              color: MainScreenColors.getTextColor(
-                isDarkMode,
-              ).withValues(alpha: 0.7),
-              height: 1.4,
-            ),
+            style: subtitleStyle,
             textAlign: TextAlign.center,
           ),
           SizedBox(height: AppDimens.spacingXl),
@@ -501,13 +483,13 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                       memCacheWidth: (imageSize * 2).toInt(),
                       memCacheHeight: (imageSize * 2).toInt(),
                       placeholder: (context, url) => Container(
-                        color: Colors.grey[850],
+                        color: ImmersiveTokens.raisedSurface,
                         child: const Center(
                           child: Icon(Icons.my_library_music),
                         ),
                       ),
                       errorWidget: (context, url, error) => Container(
-                        color: Colors.grey[850],
+                        color: ImmersiveTokens.raisedSurface,
                         child: const Icon(Icons.error),
                       ),
                     ),
@@ -525,11 +507,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                   children: [
                     Text(
                       widget.content.name,
-                      style: titleStyle.copyWith(
-                        color: MainScreenColors.getTextColor(isDarkMode),
-                        height: 1.2,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: titleStyle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -540,12 +518,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                     ),
                     Text(
                       _provider.contentDescription,
-                      style: subtitleStyle.copyWith(
-                        color: MainScreenColors.getTextColor(
-                          isDarkMode,
-                        ).withValues(alpha: 0.7),
-                        height: 1.4,
-                      ),
+                      style: subtitleStyle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -556,12 +529,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                     ),
                     Text(
                       '${_provider.songs.length} songs • ${_provider.formatTotalDuration()}',
-                      style: subtitleStyle.copyWith(
-                        color: MainScreenColors.getTextColor(
-                          isDarkMode,
-                        ).withValues(alpha: 0.7),
-                        height: 1.4,
-                      ),
+                      style: subtitleStyle,
                     ),
                   ],
                 ),
@@ -590,8 +558,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   }
 
   Widget _buildActionButtons(bool isDarkMode, {bool isDesktop = false}) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final accentColor = settingsProvider.accentColor;
+    final accentColor = context.accentColor;
     final screenWidth = MediaQuery.of(context).size.width;
     if (isDesktop) {
       final double buttonPadding = AppDimens.spacingSmMd;
@@ -606,19 +573,24 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               onPressed: _provider.songs.isEmpty
                   ? null
                   : () => _playSong(_provider.songs.first),
-              icon: const Icon(Icons.play_arrow, color: Colors.black),
+              icon: const Icon(
+                Icons.play_arrow_rounded,
+                color: ImmersiveTokens.lightPrimaryText,
+              ),
               label: Text(
-                'Play All',
-                style: AppTextStyles.bodyLg(
-                  color: Colors.white,
-                ).copyWith(fontWeight: FontWeight.w500),
+                'play_all'.tr(),
+                style: ImmersiveTokens.bodyStrong.copyWith(
+                  color: ImmersiveTokens.lightPrimaryText,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: accentColor,
-                foregroundColor: Colors.white,
+                foregroundColor: ImmersiveTokens.lightPrimaryText,
                 padding: EdgeInsets.symmetric(vertical: AppDimens.spacingMdLg),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
+                  borderRadius: BorderRadius.circular(
+                    ImmersiveTokens.buttonRadius,
+                  ),
                 ),
               ),
             ),
@@ -715,10 +687,8 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               : AppDimens.iconMd);
 
     final TextStyle playButtonStyle = isVerySmall
-        ? AppTextStyles.finePrint()
-        : (screenWidth < AppDimens.breakpointMobile
-              ? AppTextStyles.caption()
-              : AppTextStyles.button());
+        ? ImmersiveTokens.caption
+        : ImmersiveTokens.bodyStrong;
 
     final EdgeInsets playButtonPadding = isVerySmall
         ? const EdgeInsets.symmetric(
@@ -784,16 +754,20 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                 : () => _playSong(_provider.songs.first),
             style: ElevatedButton.styleFrom(
               backgroundColor: accentColor,
-              foregroundColor: Colors.white,
+              foregroundColor: ImmersiveTokens.lightPrimaryText,
               padding: playButtonPadding,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusMdLg),
+                borderRadius: BorderRadius.circular(
+                  ImmersiveTokens.buttonRadius,
+                ),
               ),
             ),
             child: Center(
               child: Text(
                 'play_all'.tr(),
-                style: playButtonStyle.copyWith(color: Colors.black),
+                style: playButtonStyle.copyWith(
+                  color: ImmersiveTokens.lightPrimaryText,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -834,15 +808,16 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: MainScreenColors.getTextColor(isDarkMode).withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+        color: ImmersiveTokens.raisedSurface,
+        borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
+        border: Border.all(color: ImmersiveTokens.separator),
       ),
       child: IconButton(
         onPressed: onPressed,
         icon: Icon(icon),
         tooltip: tooltip,
         iconSize: iconSize,
-        color: MainScreenColors.getTextColor(isDarkMode),
+        color: ImmersiveTokens.textPrimary,
         padding: EdgeInsets.all(padding),
         constraints: BoxConstraints(minWidth: size, minHeight: size),
       ),
@@ -850,8 +825,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   }
 
   Widget _buildSuggestionsSection(bool isDarkMode) {
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final accentColor = settingsProvider.accentColor;
+    final accentColor = context.accentColor;
 
     if (_loadingSuggestions) {
       return Padding(
@@ -862,10 +836,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Suggested for you',
-              style: AppTextStyles.titleSm(isDarkMode: isDarkMode),
-            ),
+            Text('Suggested for you', style: ImmersiveTokens.headline),
             const SizedBox(height: AppDimens.spacingLg),
             Center(
               child: CircularProgressIndicator(
@@ -900,10 +871,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                 color: accentColor,
               ),
               const SizedBox(width: AppDimens.spacingMd),
-              Text(
-                'Suggested for you',
-                style: AppTextStyles.titleSm(isDarkMode: isDarkMode),
-              ),
+              Text('Suggested for you', style: ImmersiveTokens.headline),
             ],
           ),
         ),
@@ -919,29 +887,27 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                 width: AppDimens.thumbnailDefault,
                 height: AppDimens.thumbnailDefault,
                 fit: BoxFit.cover,
-                placeholder: (_, _) => Container(
-                  color: MainScreenColors.getSurfaceColor(isDarkMode),
-                ),
+                placeholder: (_, _) =>
+                    Container(color: ImmersiveTokens.raisedSurface),
                 errorWidget: (_, _, _) => Container(
-                  color: MainScreenColors.getSurfaceColor(isDarkMode),
-                  child: const Icon(Icons.music_note, size: 20),
+                  color: ImmersiveTokens.raisedSurface,
+                  child: const Icon(
+                    Icons.music_note,
+                    size: 20,
+                    color: ImmersiveTokens.textTertiary,
+                  ),
                 ),
               ),
             ),
             title: Text(
               song.name,
-              style: AppTextStyles.queueItem(isDarkMode: isDarkMode),
+              style: ImmersiveTokens.bodyStrong,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
               song.artists.isNotEmpty ? song.artists.first.name : '',
-              style: AppTextStyles.bodyMd(
-                isDarkMode: isDarkMode,
-                color: MainScreenColors.getTextColor(
-                  isDarkMode,
-                ).withValues(alpha: 0.7),
-              ),
+              style: ImmersiveTokens.subhead,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -969,21 +935,20 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
         child: ElevatedButton(
           onPressed: hasMoreSongs ? _loadMoreSongs : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: MainScreenColors.getTextColor(
-              isDarkMode,
-            ).withValues(alpha: 0.1),
-            foregroundColor: MainScreenColors.getTextColor(isDarkMode),
+            backgroundColor: ImmersiveTokens.raisedSurface,
+            foregroundColor: ImmersiveTokens.textPrimary,
             padding: const EdgeInsets.symmetric(
               horizontal: AppDimens.spacingXxl,
               vertical: AppDimens.paddingMd,
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
+              borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
+              side: const BorderSide(color: ImmersiveTokens.separator),
             ),
           ),
           child: Text(
             hasMoreSongs ? 'load_more_songs'.tr() : 'no_more_songs'.tr(),
-            style: AppTextStyles.bodyMd().copyWith(fontWeight: FontWeight.w500),
+            style: ImmersiveTokens.bodyStrong,
           ),
         ),
       ),
@@ -1002,9 +967,9 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
     return Theme(
       data: Theme.of(context).copyWith(
         scaffoldBackgroundColor: ImmersiveTokens.page,
-        cardColor: MainScreenColors.getSurfaceColor(isDarkMode),
+        cardColor: ImmersiveTokens.raisedSurface,
         popupMenuTheme: PopupMenuThemeData(
-          color: MainScreenColors.getSurfaceColor(isDarkMode),
+          color: ImmersiveTokens.raisedSurface,
         ),
       ),
       child: Consumer<PlayerProvider>(
@@ -1016,28 +981,33 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               appBar: AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
-                leading: IconButton(
-                  icon: Container(
-                    padding: const EdgeInsets.all(AppDimens.paddingSm),
-                    decoration: BoxDecoration(
-                      color: MainScreenColors.getSurfaceColor(isDarkMode),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-                    ),
-                    child: Icon(
-                      Icons.arrow_back,
-                      color: MainScreenColors.getTextColor(isDarkMode),
+                leading: Padding(
+                  padding: const EdgeInsets.all(AppDimens.paddingSm),
+                  child: ImmersiveGlass(
+                    borderRadius: BorderRadius.circular(30),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: ImmersiveTokens.textPrimary,
+                      ),
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                  onPressed: () => Navigator.pop(context),
                 ),
                 actions: [
-                  IconButton(
-                    icon: Icon(Icons.search),
-                    onPressed: () => showSearch(
-                      context: context,
-                      delegate: SongSearchDelegate(
-                        songs: _provider.songs,
-                        onPlay: _playSong,
+                  ImmersiveGlass(
+                    borderRadius: BorderRadius.circular(30),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.search_rounded,
+                        color: ImmersiveTokens.textPrimary,
+                      ),
+                      onPressed: () => showSearch(
+                        context: context,
+                        delegate: SongSearchDelegate(
+                          songs: _provider.songs,
+                          onPlay: _playSong,
+                        ),
                       ),
                     ),
                   ),
@@ -1254,9 +1224,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               Container(
                 width: 1,
                 height: double.infinity,
-                color: MainScreenColors.getTextColor(
-                  isDarkMode,
-                ).withValues(alpha: 0.1),
+                color: ImmersiveTokens.separator,
               ),
               Expanded(child: _buildSongList(playerProvider, isDarkMode)),
             ],

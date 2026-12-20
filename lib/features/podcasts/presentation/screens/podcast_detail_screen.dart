@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -58,8 +56,6 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
     final episodes = provider.episodesFor(show.id);
     final isLoading = provider.isLoadingEpisodes(show.id);
     final error = provider.episodeError(show.id);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
       backgroundColor: ImmersiveTokens.page,
       body: SafeArea(
@@ -259,7 +255,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                     Expanded(
                       child: Text(
                         'podcast_latest_episodes'.tr(),
-                        style: AppTextStyles.titleSm(isDarkMode: isDark),
+                        style: ImmersiveTokens.headline,
                       ),
                     ),
                     if (isLoading)
@@ -335,17 +331,13 @@ class _RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: MainScreenColors.getSurfaceColor(
-        isDark,
-      ).withValues(alpha: isDark ? 0.6 : 0.9),
-      shape: const CircleBorder(),
+    return ImmersiveGlass(
+      borderRadius: BorderRadius.circular(30),
       child: IconButton(
         onPressed: onTap,
         icon: Icon(
           icon,
-          color: MainScreenColors.getTextColor(isDark),
+          color: ImmersiveTokens.textPrimary,
           size: AppDimens.iconMdLg,
         ),
       ),
@@ -361,7 +353,6 @@ class _SubscribeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return TextButton.icon(
       onPressed: onTap,
       icon: Icon(
@@ -375,9 +366,9 @@ class _SubscribeButton extends StatelessWidget {
       ),
       style: TextButton.styleFrom(
         foregroundColor: context.accentColor,
-        textStyle: AppTextStyles.caption(
-          isDarkMode: isDark,
-        ).copyWith(fontWeight: FontWeight.w600),
+        textStyle: ImmersiveTokens.caption.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -390,28 +381,17 @@ class _InfoPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimens.spacingSmMd,
         vertical: AppDimens.spacingXxs,
       ),
       decoration: BoxDecoration(
-        color: MainScreenColors.getSurfaceColor(
-          isDark,
-        ).withValues(alpha: isDark ? 0.5 : 0.8),
-        borderRadius: BorderRadius.circular(AppDimens.radiusPill),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-        ),
+        color: ImmersiveTokens.glassTint,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: ImmersiveTokens.separator),
       ),
-      child: Text(
-        label,
-        style: AppTextStyles.finePrint(
-          isDarkMode: isDark,
-          color: MainScreenColors.getTextColor(isDark).withValues(alpha: 0.62),
-        ),
-      ),
+      child: Text(label, style: ImmersiveTokens.caption),
     );
   }
 }
@@ -421,13 +401,8 @@ class _EpisodeSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final base = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : Colors.black.withValues(alpha: 0.06);
-    final highlight = isDark
-        ? Colors.white.withValues(alpha: 0.13)
-        : Colors.black.withValues(alpha: 0.1);
+    final base = ImmersiveTokens.raisedSurface;
+    final highlight = ImmersiveTokens.separator;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingLg),

@@ -6,14 +6,14 @@ import 'package:provider/provider.dart';
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/constants/app_text_styles.dart';
 import '../widgets/album_list.dart';
 import '../widgets/artist_song_list_tile.dart';
 import '../../../../shared/components/content_details_shimmer.dart';
 import '../widgets/artist_content_shimmer.dart';
 import '../../../../core/providers/favorite_artist_provider.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/models/song_model.dart';
 import '../../../../core/services/content_details_service.dart';
 import '../../../../core/providers/player_provider.dart';
@@ -137,7 +137,6 @@ class _ArtistContentState extends State<ArtistContent>
   }
 
   Widget _buildHeader({bool isDesktop = false}) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 600;
 
@@ -180,7 +179,7 @@ class _ArtistContentState extends State<ArtistContent>
                   placeholder: (context, url) => Container(
                     width: imageSize,
                     height: imageSize,
-                    color: Colors.grey[850],
+                    color: ImmersiveTokens.raisedSurface,
                     child: const Center(
                       child: CircularProgressIndicator(
                         strokeWidth: AppDimens.progressStroke,
@@ -190,7 +189,7 @@ class _ArtistContentState extends State<ArtistContent>
                   errorWidget: (context, url, error) => Container(
                     width: imageSize,
                     height: imageSize,
-                    color: Colors.grey[850],
+                    color: ImmersiveTokens.raisedSurface,
                     child: const Icon(Icons.error, size: AppDimens.iconHero),
                   ),
                 ),
@@ -200,9 +199,7 @@ class _ArtistContentState extends State<ArtistContent>
           SizedBox(height: AppDimens.spacingXl),
           Text(
             widget.artist.name,
-            style: AppTextStyles.headingLg(
-              isDarkMode: isDarkMode,
-            ).copyWith(height: AppTextStyles.lineHeightDefault),
+            style: ImmersiveTokens.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -210,12 +207,7 @@ class _ArtistContentState extends State<ArtistContent>
           SizedBox(height: AppDimens.spacingS),
           Text(
             _contentDescription,
-            style: AppTextStyles.subtitle(isDarkMode: isDarkMode).copyWith(
-              color: MainScreenColors.getTextColor(
-                isDarkMode,
-              ).withValues(alpha: 0.7),
-              height: AppTextStyles.lineHeightBody,
-            ),
+            style: ImmersiveTokens.subhead,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -233,17 +225,17 @@ class _ArtistContentState extends State<ArtistContent>
                 AppDimens.spacingMd +
                 (isSmallScreen ? AppDimens.spacingSm : AppDimens.spacingMd),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+              borderRadius: BorderRadius.circular(
+                ImmersiveTokens.coverLargeRadius,
+              ),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  MainScreenColors.getPrimaryColor(
-                    isDarkMode,
-                  ).withValues(alpha: 0.2),
+                  ImmersiveTokens.raisedSurface,
                   Provider.of<SettingsProvider>(
                     context,
-                  ).accentColor.withValues(alpha: 0.1),
+                  ).accentColor.withValues(alpha: 0.12),
                 ],
               ),
             ),
@@ -276,7 +268,7 @@ class _ArtistContentState extends State<ArtistContent>
                         memCacheWidth: (imageSize * 2).toInt(),
                         memCacheHeight: (imageSize * 2).toInt(),
                         placeholder: (context, url) => Container(
-                          color: Colors.grey[850],
+                          color: ImmersiveTokens.raisedSurface,
                           child: const Center(
                             child: CircularProgressIndicator(
                               strokeWidth: AppDimens.progressStroke,
@@ -284,7 +276,7 @@ class _ArtistContentState extends State<ArtistContent>
                           ),
                         ),
                         errorWidget: (context, url, error) => Container(
-                          color: Colors.grey[850],
+                          color: ImmersiveTokens.raisedSurface,
                           child: const Icon(Icons.error),
                         ),
                       ),
@@ -298,22 +290,14 @@ class _ArtistContentState extends State<ArtistContent>
                     children: [
                       Text(
                         widget.artist.name,
-                        style: AppTextStyles.titleSm(
-                          isDarkMode: isDarkMode,
-                        ).copyWith(height: AppTextStyles.lineHeightDefault),
+                        style: ImmersiveTokens.headline,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       SizedBox(height: AppDimens.spacingXs),
                       Text(
                         _contentDescription,
-                        style: AppTextStyles.caption(isDarkMode: isDarkMode)
-                            .copyWith(
-                              color: MainScreenColors.getTextColor(
-                                isDarkMode,
-                              ).withValues(alpha: 0.7),
-                              height: AppTextStyles.lineHeightBody,
-                            ),
+                        style: ImmersiveTokens.subhead,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -347,8 +331,7 @@ class _ArtistContentState extends State<ArtistContent>
     bool isSmallScreen, {
     bool isDesktop = false,
   }) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final accentColor = Provider.of<SettingsProvider>(context).accentColor;
+    final accentColor = context.accentColor;
 
     if (isDesktop) {
       return Column(
@@ -360,9 +343,8 @@ class _ArtistContentState extends State<ArtistContent>
               icon: const Icon(Icons.play_arrow, color: Colors.black),
               label: Text(
                 'play'.tr(),
-                style: AppTextStyles.bodyLg(isDarkMode: false).copyWith(
-                  fontWeight: AppTextStyles.weightSemiBold,
-                  color: Colors.black,
+                style: ImmersiveTokens.bodyStrong.copyWith(
+                  color: ImmersiveTokens.lightPrimaryText,
                 ),
               ),
               style: ElevatedButton.styleFrom(
@@ -400,9 +382,8 @@ class _ArtistContentState extends State<ArtistContent>
                     },
                     tooltip: isFavorite ? 'unfollow'.tr() : 'follow'.tr(),
                     color: isFavorite
-                        ? Colors.red
-                        : MainScreenColors.getTextColor(isDarkMode),
-                    isDarkMode: isDarkMode,
+                        ? ImmersiveTokens.destructive
+                        : ImmersiveTokens.textPrimary,
                     isSmallScreen: false,
                   );
                 },
@@ -411,7 +392,6 @@ class _ArtistContentState extends State<ArtistContent>
                 icon: Icons.share,
                 onPressed: _shareArtist,
                 tooltip: 'share'.tr(),
-                isDarkMode: isDarkMode,
                 isSmallScreen: false,
               ),
             ],
@@ -445,7 +425,12 @@ class _ArtistContentState extends State<ArtistContent>
                   size: isSmallScreen ? AppDimens.iconSm : AppDimens.iconMd,
                 ),
                 SizedBox(width: AppDimens.spacingXs),
-                Text('play'.tr(), style: AppTextStyles.button()),
+                Text(
+                  'play'.tr(),
+                  style: ImmersiveTokens.bodyStrong.copyWith(
+                    color: ImmersiveTokens.lightPrimaryText,
+                  ),
+                ),
               ],
             ),
           ),
@@ -473,9 +458,8 @@ class _ArtistContentState extends State<ArtistContent>
               },
               tooltip: isFavorite ? 'unfollow'.tr() : 'follow'.tr(),
               color: isFavorite
-                  ? Colors.red
-                  : MainScreenColors.getTextColor(isDarkMode),
-              isDarkMode: isDarkMode,
+                  ? ImmersiveTokens.destructive
+                  : ImmersiveTokens.textPrimary,
               isSmallScreen: isSmallScreen,
             );
           },
@@ -484,7 +468,6 @@ class _ArtistContentState extends State<ArtistContent>
           icon: Icons.share,
           onPressed: _shareArtist,
           tooltip: 'share'.tr(),
-          isDarkMode: isDarkMode,
           isSmallScreen: isSmallScreen,
         ),
       ],
@@ -496,7 +479,6 @@ class _ArtistContentState extends State<ArtistContent>
     required VoidCallback? onPressed,
     required String tooltip,
     Color? color,
-    required bool isDarkMode,
     required bool isSmallScreen,
   }) {
     return Container(
@@ -504,15 +486,13 @@ class _ArtistContentState extends State<ArtistContent>
         right: isSmallScreen ? AppDimens.spacingXs : AppDimens.paddingSm,
       ),
       decoration: BoxDecoration(
-        color: MainScreenColors.getSurfaceColor(isDarkMode),
-        borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+        color: ImmersiveTokens.raisedSurface,
+        borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
+        border: Border.all(color: ImmersiveTokens.separator),
       ),
       child: IconButton(
         onPressed: onPressed,
-        icon: Icon(
-          icon,
-          color: color ?? MainScreenColors.getTextColor(isDarkMode),
-        ),
+        icon: Icon(icon, color: color ?? ImmersiveTokens.textPrimary),
         tooltip: tooltip,
         iconSize: isSmallScreen ? AppDimens.iconSm : AppDimens.iconMd,
         padding: EdgeInsets.all(
@@ -773,22 +753,22 @@ class _ArtistContentState extends State<ArtistContent>
     String title, {
     VoidCallback? onMoreTap,
   }) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppDimens.spacingLg,
+        ImmersiveTokens.gutter,
         AppDimens.spacingXxl,
-        AppDimens.spacingLg,
-        AppDimens.spacingXxl,
+        ImmersiveTokens.gutter,
+        AppDimens.spacingMd,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: AppTextStyles.titleLg(isDarkMode: isDarkMode).copyWith(
-              color: Provider.of<SettingsProvider>(context).accentColor,
+          Expanded(
+            child: Text(
+              title,
+              style: ImmersiveTokens.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (onMoreTap != null)
@@ -796,10 +776,9 @@ class _ArtistContentState extends State<ArtistContent>
               onPressed: onMoreTap,
               child: Text(
                 'more'.tr(),
-                style: AppTextStyles.bodyMd(isDarkMode: isDarkMode).copyWith(
-                  color: MainScreenColors.getTextColor(
-                    isDarkMode,
-                  ).withValues(alpha: 0.7),
+                style: ImmersiveTokens.caption.copyWith(
+                  color: context.accentColor,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -963,9 +942,7 @@ class _ArtistContentState extends State<ArtistContent>
               Container(
                 width: AppDimens.borderWidthThin,
                 height: double.infinity,
-                color: MainScreenColors.getTextColor(
-                  isDarkMode,
-                ).withValues(alpha: 0.1),
+                color: ImmersiveTokens.separator,
               ),
               Expanded(
                 child: SingleChildScrollView(
@@ -1032,7 +1009,7 @@ class _ArtistContentState extends State<ArtistContent>
     return Theme(
       data: Theme.of(context).copyWith(
         scaffoldBackgroundColor: ImmersiveTokens.page,
-        cardColor: MainScreenColors.getSurfaceColor(isDarkMode),
+        cardColor: ImmersiveTokens.raisedSurface,
       ),
       child: Consumer<PlayerProvider>(
         builder: (context, playerProvider, child) {
@@ -1043,19 +1020,18 @@ class _ArtistContentState extends State<ArtistContent>
               appBar: AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
-                leading: IconButton(
-                  icon: Container(
-                    padding: const EdgeInsets.all(AppDimens.paddingSm),
-                    decoration: BoxDecoration(
-                      color: MainScreenColors.getSurfaceColor(isDarkMode),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-                    ),
-                    child: Icon(
-                      Icons.arrow_back,
-                      color: MainScreenColors.getTextColor(isDarkMode),
+                leading: Padding(
+                  padding: const EdgeInsets.all(AppDimens.paddingSm),
+                  child: ImmersiveGlass(
+                    borderRadius: BorderRadius.circular(30),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: ImmersiveTokens.textPrimary,
+                      ),
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                  onPressed: () => Navigator.pop(context),
                 ),
               ),
               body: _buildContent(playerProvider, isDarkMode),
@@ -1081,8 +1057,6 @@ class ArtistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
     return InkWell(
       onTap: () {
         final artistDetailed = ArtistDetailed(
@@ -1103,41 +1077,35 @@ class ArtistCard extends StatelessWidget {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: MainScreenColors.getSurfaceColor(isDarkMode),
-          borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          color: ImmersiveTokens.raisedSurface,
+          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+          border: Border.all(color: ImmersiveTokens.separator),
         ),
         child: Column(
           children: [
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(AppDimens.radiusLg),
+                  top: Radius.circular(ImmersiveTokens.cardRadius),
                 ),
                 child: CachedNetworkImage(
                   imageUrl: artist.thumbnailUrl,
                   width: double.infinity,
                   fit: BoxFit.cover,
                   placeholder: (context, url) => Container(
-                    color: isDarkMode ? Colors.grey[850] : Colors.grey[200],
-                    child: Center(
+                    color: ImmersiveTokens.raisedSurface,
+                    child: const Center(
                       child: Icon(
                         Icons.music_note,
-                        color: isDarkMode ? Colors.white : Colors.black,
+                        color: ImmersiveTokens.textTertiary,
                       ),
                     ),
                   ),
                   errorWidget: (context, url, error) => Container(
-                    color: isDarkMode ? Colors.grey[850] : Colors.grey[200],
-                    child: Icon(
+                    color: ImmersiveTokens.raisedSurface,
+                    child: const Icon(
                       Icons.error,
-                      color: isDarkMode ? Colors.white : Colors.black,
+                      color: ImmersiveTokens.textTertiary,
                     ),
                   ),
                 ),
@@ -1147,7 +1115,7 @@ class ArtistCard extends StatelessWidget {
               padding: const EdgeInsets.all(AppDimens.paddingSm),
               child: Text(
                 artist.name,
-                style: AppTextStyles.queueItem(isDarkMode: isDarkMode),
+                style: ImmersiveTokens.bodyStrong,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,

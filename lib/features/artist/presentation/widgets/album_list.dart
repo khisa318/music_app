@@ -1,12 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/player_provider.dart';
-import '../../../../core/providers/settings_provider.dart';
 import '../../../playlist_album_content/presentation/screens/playlist_album_content_screen.dart';
 
 class AlbumListScreen extends StatelessWidget {
@@ -17,20 +16,10 @@ class AlbumListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final settingsProvider = Provider.of<SettingsProvider>(context);
-    final accentColor = settingsProvider.accentColor;
-
     return Theme(
-      data: ThemeData(
-        brightness: isDarkMode ? Brightness.dark : Brightness.light,
-        scaffoldBackgroundColor: Colors.transparent,
-        appBarTheme: AppBarTheme(
-          backgroundColor: MainScreenColors.getSurfaceColor(isDarkMode),
-          elevation: AppDimens.elevationNone,
-          iconTheme: IconThemeData(color: accentColor),
-          titleTextStyle: AppTextStyles.appBarTitle(isDarkMode: isDarkMode),
-        ),
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: ImmersiveTokens.page,
+        cardColor: ImmersiveTokens.raisedSurface,
       ),
       child: Consumer<PlayerProvider>(
         builder: (context, playerProvider, child) {
@@ -41,22 +30,23 @@ class AlbumListScreen extends StatelessWidget {
           return SafeArea(
             top: false,
             child: Scaffold(
+              backgroundColor: ImmersiveTokens.page,
               appBar: AppBar(
-                backgroundColor: MainScreenColors.getSurfaceColor(isDarkMode),
-                title: Text(
-                  title,
-                  style: AppTextStyles.appBarTitle(isDarkMode: isDarkMode),
-                ),
-                leading: IconButton(
-                  icon: Container(
-                    padding: EdgeInsets.all(AppDimens.paddingSm),
-                    decoration: BoxDecoration(
-                      color: MainScreenColors.getSurfaceColor(isDarkMode),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                title: Text(title, style: ImmersiveTokens.title),
+                leading: Padding(
+                  padding: const EdgeInsets.all(AppDimens.paddingSm),
+                  child: ImmersiveGlass(
+                    borderRadius: BorderRadius.circular(30),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: ImmersiveTokens.textPrimary,
+                      ),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    child: Icon(Icons.arrow_back, color: accentColor),
                   ),
-                  onPressed: () => Navigator.pop(context),
                 ),
               ),
               body: Stack(
@@ -94,17 +84,13 @@ class AlbumListScreen extends StatelessWidget {
                         itemCount: albums.length,
                         itemBuilder: (context, index) => Container(
                           decoration: BoxDecoration(
-                            color: MainScreenColors.getSurfaceColor(isDarkMode),
+                            color: ImmersiveTokens.raisedSurface,
                             borderRadius: BorderRadius.circular(
-                              AppDimens.radiusLg,
+                              ImmersiveTokens.cardRadius,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.2),
-                                blurRadius: 5,
-                                offset: Offset(0, AppDimens.elevationLow),
-                              ),
-                            ],
+                            border: Border.all(
+                              color: ImmersiveTokens.separator,
+                            ),
                           ),
                           child: AlbumCard(album: albums[index]),
                         ),
@@ -128,8 +114,6 @@ class AlbumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
     return InkWell(
       onTap: () => Navigator.push(
         context,
@@ -140,15 +124,16 @@ class AlbumCard extends StatelessWidget {
       child: Container(
         width: AppDimens.shimmerGridItem,
         decoration: BoxDecoration(
-          color: MainScreenColors.getSurfaceColor(isDarkMode),
-          borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+          color: ImmersiveTokens.raisedSurface,
+          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+          border: Border.all(color: ImmersiveTokens.separator),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
               borderRadius: BorderRadius.vertical(
-                top: Radius.circular(AppDimens.radiusLg),
+                top: Radius.circular(ImmersiveTokens.cardRadius),
               ),
               child: CachedNetworkImage(
                 imageUrl: album.thumbnails.last.url,
@@ -156,19 +141,19 @@ class AlbumCard extends StatelessWidget {
                 width: AppDimens.shimmerGridItem,
                 fit: BoxFit.cover,
                 placeholder: (context, url) => Container(
-                  color: isDarkMode ? Colors.grey[850] : Colors.grey[200],
-                  child: Center(
+                  color: ImmersiveTokens.raisedSurface,
+                  child: const Center(
                     child: Icon(
                       Icons.music_note,
-                      color: isDarkMode ? Colors.white : Colors.black,
+                      color: ImmersiveTokens.textTertiary,
                     ),
                   ),
                 ),
                 errorWidget: (context, url, error) => Container(
-                  color: isDarkMode ? Colors.grey[850] : Colors.grey[200],
-                  child: Icon(
+                  color: ImmersiveTokens.raisedSurface,
+                  child: const Icon(
                     Icons.error,
-                    color: isDarkMode ? Colors.white : Colors.black,
+                    color: ImmersiveTokens.textTertiary,
                   ),
                 ),
               ),
@@ -180,17 +165,13 @@ class AlbumCard extends StatelessWidget {
                 children: [
                   Text(
                     album.name,
-                    style: AppTextStyles.bodyMd(
-                      isDarkMode: isDarkMode,
-                    ).copyWith(fontWeight: AppTextStyles.weightSemiBold),
+                    style: ImmersiveTokens.bodyStrong,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     album.artist.name,
-                    style: AppTextStyles.settingsSubtitle(
-                      isDarkMode: isDarkMode,
-                    ),
+                    style: ImmersiveTokens.caption,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
