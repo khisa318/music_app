@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'immersive_glass.dart';
+import '../widgets/liquid_glass.dart';
 import 'immersive_tokens.dart';
 
 class ImmersiveMiniPlayer extends StatelessWidget {
@@ -22,8 +22,11 @@ class ImmersiveMiniPlayer extends StatelessWidget {
         label: 'Open player',
         child: GestureDetector(
           onTap: onExpand,
-          child: ImmersiveGlass(
+          child: LiquidGlass(
             borderRadius: BorderRadius.circular(24),
+            blur: 18,
+            tint: Colors.white,
+            opacity: 0.12,
             padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
             child: child,
           ),
