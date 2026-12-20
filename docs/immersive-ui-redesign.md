@@ -275,7 +275,7 @@ Do not commit unless the user explicitly asks.
 
 - Planning: complete
 - Implementation: in progress
-- Current phase: Phase 5 in progress (player shell + in-player lyrics/queue panels landed; podcast parity/final polish next)
+- Current phase: Phase 5 complete (player shell/panels landed, podcast sheet restyled); next up is Phase 6
 - Blockers: no Android device/emulator for mobile baseline visual capture
 - Last verified: Phase 4 detail restyle verified locally; remote Revera reference pinned at `a440e9d`.
 - Baseline checks: `flutter analyze` clean (108.5s). `flutter test` reached `+236` tests and `(tearDownAll)` but did not exit within 10 minutes; treat this as a pre-existing baseline issue unless a code change introduces it.
