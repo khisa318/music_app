@@ -214,7 +214,7 @@ class PodcastPlayerSheet extends StatelessWidget {
                         icon: Icons.skip_previous_rounded,
                         onTap: podcast.playPrevious,
                       ),
-                      _PlayPauseButton(podcast: podcast, accent: accent),
+                      _PlayPauseButton(podcast: podcast),
                       _ControlButton(
                         icon: Icons.skip_next_rounded,
                         onTap: podcast.playNext,
@@ -267,10 +267,9 @@ class PodcastPlayerSheet extends StatelessWidget {
 }
 
 class _PlayPauseButton extends StatelessWidget {
-  const _PlayPauseButton({required this.podcast, required this.accent});
+  const _PlayPauseButton({required this.podcast});
 
   final PodcastProvider podcast;
-  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -282,13 +281,14 @@ class _PlayPauseButton extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: accent,
+            color: Colors.black.withValues(alpha: 0.58),
             shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             boxShadow: [
               BoxShadow(
-                color: accent.withValues(alpha: 0.35),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
+                color: Colors.black.withValues(alpha: 0.3),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           ),

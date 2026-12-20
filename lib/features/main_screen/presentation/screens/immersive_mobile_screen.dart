@@ -223,6 +223,9 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
           final isPodcastPlayerOpen = context.select<PodcastProvider, bool>(
             (p) => p.isPlayerSheetOpen,
           );
+          final isSearchKeyboardOpen =
+              _index == _searchTabIndex &&
+              MediaQuery.viewInsetsOf(context).bottom > 0;
 
           return Scaffold(
             backgroundColor: Colors.transparent,
@@ -240,7 +243,10 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
                 ),
               ],
             ),
-            bottomNavigationBar: _isBottomSheetOpen || isPodcastPlayerOpen
+            bottomNavigationBar:
+                _isBottomSheetOpen ||
+                    isPodcastPlayerOpen ||
+                    isSearchKeyboardOpen
                 ? null
                 : ImmersiveBottomChrome(
                     index: _index,

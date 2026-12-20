@@ -145,59 +145,33 @@ class PlayerControls {
               );
             }
 
-            if (isPlaying) {
-              return Container(
-                width: outer,
-                height: outer,
-                decoration: BoxDecoration(
-                  color: isDarkMode ? Colors.white : Colors.black,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: BoxConstraints(
-                      minWidth: outer,
-                      minHeight: outer,
-                      maxWidth: outer,
-                      maxHeight: outer,
-                    ),
-                    icon: Icon(
-                      Icons.pause_rounded,
-                      size: icon,
-                      color: isDarkMode ? Colors.black : Colors.white,
-                    ),
-                    onPressed: handlePlayPause,
+            final foreground = isDarkMode ? Colors.white : Colors.black;
+            return Container(
+              width: outer,
+              height: outer,
+              decoration: BoxDecoration(
+                color: foreground.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+                border: Border.all(color: foreground.withValues(alpha: 0.24)),
+              ),
+              child: Center(
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: BoxConstraints(
+                    minWidth: outer,
+                    minHeight: outer,
+                    maxWidth: outer,
+                    maxHeight: outer,
                   ),
-                ),
-              );
-            } else {
-              return Container(
-                width: outer,
-                height: outer,
-                decoration: BoxDecoration(
-                  color: isDarkMode ? Colors.white : Colors.black,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: BoxConstraints(
-                      minWidth: outer,
-                      minHeight: outer,
-                      maxWidth: outer,
-                      maxHeight: outer,
-                    ),
-                    icon: Icon(
-                      Icons.play_arrow_rounded,
-                      size: icon,
-                      color: isDarkMode ? Colors.black : Colors.white,
-                    ),
-                    onPressed: handlePlayPause,
+                  icon: Icon(
+                    isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: icon,
+                    color: foreground,
                   ),
+                  onPressed: handlePlayPause,
                 ),
-              );
-            }
+              ),
+            );
           },
         );
       },

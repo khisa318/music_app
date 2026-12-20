@@ -12,6 +12,8 @@ import '../../data/models/podcast_models.dart';
 import '../../data/providers/podcast_provider.dart';
 
 const _podcastIconFallback = Icons.podcasts_rounded;
+const _playButtonFill = Color(0xB3000000);
+const _playButtonBorder = Color(0x40FFFFFF);
 
 class PodcastArtwork extends StatelessWidget {
   const PodcastArtwork({
@@ -221,7 +223,6 @@ class PodcastFeaturedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.accentColor;
     return SizedBox(
       width: width,
       height: 196,
@@ -303,15 +304,9 @@ class PodcastFeaturedCard extends StatelessWidget {
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: accent,
+                          color: _playButtonFill,
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: accent.withValues(alpha: 0.4),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
+                          border: Border.all(color: _playButtonBorder),
                         ),
                         child: const Icon(
                           Icons.play_arrow_rounded,
@@ -577,9 +572,10 @@ class PodcastEpisodeTile extends StatelessWidget {
                     height: 40,
                     decoration: BoxDecoration(
                       color: isPlaying
-                          ? accent
-                          : accent.withValues(alpha: 0.14),
+                          ? _playButtonFill
+                          : _playButtonFill.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
+                      border: Border.all(color: _playButtonBorder),
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
@@ -588,7 +584,7 @@ class PodcastEpisodeTile extends StatelessWidget {
                         isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        color: isPlaying ? Colors.white : accent,
+                        color: Colors.white,
                         size: AppDimens.iconLg,
                       ),
                     ),
@@ -711,7 +707,20 @@ class PodcastContinueCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppDimens.spacingSm),
-                Icon(Icons.play_circle_fill_rounded, color: accent, size: 34),
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: _playButtonFill,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: _playButtonBorder),
+                  ),
+                  child: const Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
               ],
             ),
           ),

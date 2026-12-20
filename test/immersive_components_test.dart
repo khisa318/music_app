@@ -54,9 +54,9 @@ void main() {
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
     final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
     expect(tabBar.search?.label, 'Search');
-    expect(tabBar.glassColor, Colors.transparent);
-    expect(tabBar.indicatorColor, Colors.transparent);
-    expect(tabBar.transparent, isTrue);
+    expect(tabBar.glassColor, isNull);
+    expect(tabBar.indicatorColor, isNull);
+    expect(tabBar.transparent, isFalse);
 
     await tester.tap(find.text('Profile').first, warnIfMissed: false);
     expect(selected, 3);
@@ -418,9 +418,9 @@ void main() {
     expect(miniPlayerBounds.width, 360);
     expect(find.byType(GlassTabBar), findsOneWidget);
     final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
-    expect(tabBar.glassColor, Colors.transparent);
-    expect(tabBar.indicatorColor, Colors.transparent);
-    expect(tabBar.transparent, isTrue);
+    expect(tabBar.glassColor, isNull);
+    expect(tabBar.indicatorColor, isNull);
+    expect(tabBar.transparent, isFalse);
     final playerGlass = tester.widget<Glass>(find.byType(Glass));
     expect(playerGlass.style, GlassStyle.clear);
     expect(playerGlass.tint, isNull);

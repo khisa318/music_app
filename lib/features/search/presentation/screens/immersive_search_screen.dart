@@ -359,12 +359,14 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = context.read<SettingsProvider>().accentColor;
+    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final playingSongId = context.select<PlayerProvider, String?>(
       (provider) => provider.currentSong?.videoId,
     );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         bottom: false,
         child: Stack(
@@ -411,9 +413,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(
-                      bottom:
-                          MediaQuery.viewInsetsOf(context).bottom +
-                          ImmersiveTokens.bottomChrome,
+                      bottom: isKeyboardOpen ? 0 : ImmersiveTokens.bottomChrome,
                     ),
                     child: RefreshIndicator(
                       color: accent,
