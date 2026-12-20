@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_app/core/theme/app_theme.dart';
+import 'package:music_app/core/widgets/category_grid_tile.dart';
 import 'package:music_app/features/search/presentation/widgets/immersive_search_widgets.dart';
 
 Widget _wrap(Widget child) {
@@ -11,6 +12,26 @@ Widget _wrap(Widget child) {
 }
 
 void main() {
+  testWidgets('category grid tile displays and selects its category', (
+    tester,
+  ) async {
+    var selected = false;
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryGridTile(
+          title: 'Pop',
+          icon: Icons.star_rounded,
+          onTap: () => selected = true,
+        ),
+      ),
+    );
+
+    expect(find.text('Pop'), findsOneWidget);
+    await tester.tap(find.text('Pop'));
+    expect(selected, isTrue);
+  });
+
   testWidgets('Immersive search chip row reports selection', (tester) async {
     var selected = -1;
 

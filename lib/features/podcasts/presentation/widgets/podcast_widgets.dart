@@ -7,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/category_grid_tile.dart';
 import '../../data/models/podcast_models.dart';
 import '../../data/providers/podcast_provider.dart';
 
@@ -743,73 +744,14 @@ class PodcastCategoryTile extends StatelessWidget {
     Icons.psychology_alt_rounded,
   ];
 
-  static const _colors = <List<Color>>[
-    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
-    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
-    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
-    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
-    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
-    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
-    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
-    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final colors = _colors[index % _colors.length];
     final icon = _icons[index % _icons.length];
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                colors.first.withValues(alpha: 0.9),
-                colors.last.withValues(alpha: 0.9),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                right: -8,
-                bottom: -10,
-                child: Icon(
-                  icon,
-                  size: 64,
-                  color: Colors.white.withValues(alpha: 0.18),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppDimens.paddingMd),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Icon(icon, color: Colors.white, size: 24),
-                    Text(
-                      category.titleKey.tr(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodyMd(isDarkMode: true).copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return CategoryGridTile(
+      title: category.titleKey.tr(),
+      icon: icon,
+      onTap: onTap,
     );
   }
 }

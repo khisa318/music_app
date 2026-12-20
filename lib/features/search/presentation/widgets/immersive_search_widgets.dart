@@ -10,13 +10,11 @@ class ImmersiveSearchCategory {
     required this.label,
     required this.query,
     required this.icon,
-    required this.color,
   });
 
   final String label;
   final String query;
   final IconData icon;
-  final Color color;
 }
 
 const List<ImmersiveSearchCategory> immersiveSearchCategories = [
@@ -24,97 +22,81 @@ const List<ImmersiveSearchCategory> immersiveSearchCategories = [
     label: 'Pop',
     query: 'pop music',
     icon: Icons.star_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Rock',
     query: 'rock music',
     icon: Icons.electric_bolt_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Hip-Hop',
     query: 'hip hop music',
     icon: Icons.mic_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'R&B',
     query: 'rnb music',
     icon: Icons.favorite_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Jazz',
     query: 'jazz music',
     icon: Icons.piano_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Electronic',
     query: 'electronic music',
     icon: Icons.graphic_eq_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Classical',
     query: 'classical music',
     icon: Icons.music_note_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Country',
     query: 'country music',
     icon: Icons.landscape_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Reggae',
     query: 'reggae music',
     icon: Icons.waves_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'K-Pop',
     query: 'kpop music',
     icon: Icons.auto_awesome_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Latin',
     query: 'latin music',
     icon: Icons.local_fire_department_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Metal',
     query: 'metal music',
     icon: Icons.bolt_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Blues',
     query: 'blues music',
     icon: Icons.nightlife_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Soul',
     query: 'soul music',
     icon: Icons.spa_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Dance',
     query: 'dance music',
     icon: Icons.disc_full_rounded,
-    color: Colors.white,
   ),
   ImmersiveSearchCategory(
     label: 'Indie',
     query: 'indie music',
     icon: Icons.headphones_rounded,
-    color: Colors.white,
   ),
 ];
 

@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/models/song_model.dart';
 import '../../../../core/providers/player_provider.dart';
@@ -11,6 +12,7 @@ import '../../../../core/providers/queued_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/content_router.dart';
+import '../../../../core/widgets/category_grid_tile.dart';
 import '../../../../shared/components/songs_options_bottomsheet.dart';
 import '../../../home/presentation/widgets/immersive_home_widgets.dart';
 import '../../data/search_screen_services.dart';
@@ -506,18 +508,32 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
 
     sections.add(_sectionTitle('browse_genres'.tr()));
     sections.add(
-      ImmersiveSearchChipRow(
-        labels: [
-          for (final category in immersiveSearchCategories) category.label,
-        ],
-        icons: [
-          for (final category in immersiveSearchCategories) category.icon,
-        ],
-        colors: [
-          for (final category in immersiveSearchCategories) category.color,
-        ],
-        onSelected: (index) =>
-            _useQuery(immersiveSearchCategories[index].query),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingLg),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 620 ? 4 : 2;
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: immersiveSearchCategories.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                mainAxisSpacing: AppDimens.spacingMd,
+                crossAxisSpacing: AppDimens.spacingMd,
+                mainAxisExtent: 96,
+              ),
+              itemBuilder: (context, index) {
+                final category = immersiveSearchCategories[index];
+                return CategoryGridTile(
+                  title: category.label,
+                  icon: category.icon,
+                  onTap: () => _useQuery(category.query),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
 
