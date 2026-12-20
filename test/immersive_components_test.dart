@@ -56,6 +56,7 @@ void main() {
     expect(tabBar.search?.label, 'Search');
     expect(tabBar.glassColor, Colors.transparent);
     expect(tabBar.indicatorColor, Colors.transparent);
+    expect(tabBar.transparent, isTrue);
 
     await tester.tap(find.text('Profile').first, warnIfMissed: false);
     expect(selected, 3);
@@ -463,6 +464,7 @@ void main() {
     final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
     expect(tabBar.glassColor, Colors.transparent);
     expect(tabBar.indicatorColor, Colors.transparent);
+    expect(tabBar.transparent, isTrue);
     final playerGlass = tester.widget<Glass>(find.byType(Glass));
     expect(playerGlass.style, GlassStyle.clear);
     expect(playerGlass.tint, isNull);

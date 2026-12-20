@@ -212,6 +212,7 @@ class ImmersiveTabBar extends StatelessWidget {
           unselectedColor: inactive,
           glassColor: Colors.transparent,
           indicatorColor: Colors.transparent,
+          transparent: true,
           brightness: Brightness.dark,
           adaptive: true,
           labelStyle: const TextStyle(

@@ -71,6 +71,7 @@ class GlassTabBar extends StatefulWidget {
     this.minimized = false,
     this.onExpand,
     this.reduceTransparency = false,
+    this.transparent = false,
     this.searchController,
     this.searchFocusNode,
     this.searchPlaceholder = 'Search',
@@ -220,6 +221,10 @@ class GlassTabBar extends StatefulWidget {
   /// as UIKit's); with Reduce Motion the selection slides without lifting
   /// into a lens, and nothing swells or flexes.
   final bool reduceTransparency;
+
+  /// Whether the bar's platter is visually transparent while its interactive
+  /// lens and tab content remain enabled.
+  final bool transparent;
 
   /// The height of the bottom accessory, and its gap above the bar.
   static const double accessoryHeight = 48;
@@ -594,6 +599,9 @@ class _GlassTabBarState extends State<GlassTabBar>
     // Whether the platter is collapsed into the minimized bar's circle.
     final bool collapsed = widget.minimized || _searchOpen;
     final GlassTabBarDebugOptions debug = GlassTabBarDebug.of(context);
+    final int optics = widget.transparent
+        ? debug.optics & ~(GlassTabBarOptics.platter | GlassTabBarOptics.shadow)
+        : debug.optics;
     Widget layer(GlassTabItem item, TabLayer layer) => debug.hideContent
         ? const SizedBox()
         : ExcludeSemantics(
@@ -617,7 +625,7 @@ class _GlassTabBarState extends State<GlassTabBar>
         debugView: debug.view,
         shareBackdrop: debug.shareBackdrop,
         inspector: debug.inspector,
-        optics: debug.optics,
+        optics: optics,
         lift: debug.lift,
         devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
         contentDark: _contentDark,
