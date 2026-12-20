@@ -12,8 +12,6 @@ import '../../../playlist_album_content/presentation/screens/playlist_album_cont
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
 import '../../../playlists/presentation/screens/playlists_screen.dart';
 import '../../../playlists/presentation/widgets/create_playlist_bottomsheet.dart';
-import '../../../podcasts/presentation/screens/podcasts_screen.dart';
-import '../../../profile/presentation/screens/profile_screen.dart';
 import '../widgets/immersive_library_widgets.dart';
 import 'package:music_app/core/widgets/glass_modal.dart'
     show showImmersiveModalBottomSheet;
@@ -38,7 +36,6 @@ class ImmersiveLibraryScreenState extends State<ImmersiveLibraryScreen> {
     'downloads'.tr(),
     'favorites'.tr(),
     'local_music'.tr(),
-    'podcasts'.tr(),
   ];
 
   @override
@@ -108,25 +105,6 @@ class ImmersiveLibraryScreenState extends State<ImmersiveLibraryScreen> {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ImmersiveLibraryHeaderAction(
-                    icon: Icons.person_rounded,
-                    label: 'profile'.tr(),
-                    onTap: _openProfile,
-                  ),
-                  const SizedBox(width: 8),
-                  ImmersiveLibraryHeaderAction(
-                    icon: Icons.podcasts_rounded,
-                    label: 'podcasts'.tr(),
-                    onTap: _openPodcasts,
-                  ),
-                ],
-              ),
-            ),
             ImmersiveLibraryChipRow(
               labels: _labels,
               selectedIndex: _selectedIndex,
@@ -188,7 +166,6 @@ class ImmersiveLibraryScreenState extends State<ImmersiveLibraryScreen> {
         sortBy: _sortBy,
         sortAscending: _sortAscending,
       ),
-      const PodcastsScreen(),
     ];
   }
 
@@ -268,15 +245,5 @@ class ImmersiveLibraryScreenState extends State<ImmersiveLibraryScreen> {
         context.read<SettingsProvider>().accentColor,
       ),
     );
-  }
-
-  void _openProfile() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-  }
-
-  void _openPodcasts() {
-    setState(() => _selectedIndex = 6);
   }
 }

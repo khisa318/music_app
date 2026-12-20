@@ -8,6 +8,8 @@ import 'package:music_app/core/providers/settings_provider.dart';
 import 'package:music_app/core/theme/app_theme.dart';
 import 'package:music_app/core/widgets/glass_modal.dart';
 import 'package:music_app/core/widgets/liquid_glass.dart';
+import 'package:music_app/features/onboarding/presentation/screens/intro_screen.dart';
+import 'package:music_app/features/search/presentation/widgets/immersive_search_widgets.dart';
 import 'package:provider/provider.dart';
 
 Widget _wrap(Widget child, {TargetPlatform platform = TargetPlatform.android}) {
@@ -35,6 +37,8 @@ void main() {
           onChanged: (value) => selected = value,
           homeLabel: 'Home',
           libraryLabel: 'Library',
+          podcastsLabel: 'Podcasts',
+          profileLabel: 'Profile',
           searchLabel: 'Search',
         ),
       ),
@@ -42,10 +46,63 @@ void main() {
 
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Library'), findsWidgets);
+    expect(find.text('Podcasts'), findsWidgets);
+    expect(find.text('Profile'), findsWidgets);
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
 
+    await tester.tap(find.text('Profile').first, warnIfMissed: false);
+    expect(selected, 3);
     await tester.tap(find.byIcon(Icons.search_rounded), warnIfMissed: false);
-    expect(selected, 2);
+    expect(selected, 4);
+  });
+
+  testWidgets('mobile onboarding uses a black Liquid Glass layout', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_wrap(const IntroScreen()));
+
+    expect(find.text('Your sound, in one place'), findsOneWidget);
+    expect(find.byType(ImmersiveLiquidGlass), findsOneWidget);
+    expect(
+      tester
+          .widgetList<Scaffold>(find.byType(Scaffold))
+          .any((scaffold) => scaffold.backgroundColor == Colors.black),
+      isTrue,
+    );
+  });
+
+  testWidgets('immersive search field uses Liquidum for its input and mode', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    final focusNode = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focusNode.dispose);
+
+    await tester.pumpWidget(
+      _wrap(
+        ImmersiveSearchField(
+          controller: controller,
+          focusNode: focusNode,
+          hint: 'Songs, artists, albums...',
+          onChanged: (_) {},
+          onSubmitted: (_) {},
+          onClear: () {},
+          onVoice: () {},
+          modeLabels: const ['YouTube Music', 'YouTube'],
+          selectedMode: 0,
+          onModeChanged: (_) {},
+        ),
+      ),
+    );
+
+    expect(find.text('Songs, artists, albums...'), findsOneWidget);
+    expect(find.byType(Glass), findsNWidgets(2));
   });
 
   testWidgets('mobile Material buttons use Liquidum glass surfaces', (
@@ -266,6 +323,8 @@ void main() {
                 onChanged: (value) => selected = value,
                 homeLabel: 'Home',
                 libraryLabel: 'Library',
+                podcastsLabel: 'Podcasts',
+                profileLabel: 'Profile',
                 searchLabel: 'Search',
                 miniPlayer: const Center(child: Text('Now playing')),
                 onExpandPlayer: () => expanded = true,

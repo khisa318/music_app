@@ -18,7 +18,9 @@ import '../../../ota/data/providers/ota_provider.dart';
 import '../../../ota/presentation/widgets/ota_dialog.dart';
 import '../../../ota/presentation/widgets/ota_install_dialog.dart';
 import '../../../player/presentation/screens/player_ui.dart';
+import '../../../podcasts/presentation/screens/podcasts_screen.dart';
 import '../../../podcasts/data/providers/podcast_provider.dart';
+import '../../../profile/presentation/screens/profile_screen.dart';
 import '../../../search/presentation/screens/immersive_search_screen.dart';
 import 'full_player_screen.dart';
 import 'package:music_app/core/widgets/glass_modal.dart'
@@ -35,9 +37,10 @@ class ImmersiveMobileMainScreen extends StatefulWidget {
 class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
   int _index = 0;
   final List<GlobalKey<NavigatorState>> _navKeys = List.generate(
-    3,
+    5,
     (_) => GlobalKey<NavigatorState>(),
   );
+  static const int _searchTabIndex = 4;
   final GlobalKey<ImmersiveSearchScreenState> _searchKey =
       GlobalKey<ImmersiveSearchScreenState>();
 
@@ -111,10 +114,12 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
   void _selectTab(int index) {
     if (index == _index) {
       _navKeys[index].currentState?.popUntil((route) => route.isFirst);
-      if (index == 2) _searchKey.currentState?.resetSearch();
+      if (index == _searchTabIndex) _searchKey.currentState?.resetSearch();
       return;
     }
-    if (_index == 2 && index != 2) _searchKey.currentState?.resetSearch();
+    if (_index == _searchTabIndex && index != _searchTabIndex) {
+      _searchKey.currentState?.resetSearch();
+    }
     setState(() => _index = index);
   }
 
@@ -191,7 +196,12 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
                 children: [
                   _tabNavigator(0, const ImmersiveHomeScreen()),
                   _tabNavigator(1, const ImmersiveLibraryScreen()),
-                  _tabNavigator(2, ImmersiveSearchScreen(key: _searchKey)),
+                  _tabNavigator(2, const PodcastsScreen()),
+                  _tabNavigator(3, const ProfileScreen()),
+                  _tabNavigator(
+                    _searchTabIndex,
+                    ImmersiveSearchScreen(key: _searchKey),
+                  ),
                 ],
               ),
             ),
@@ -200,6 +210,8 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
               onChanged: _selectTab,
               homeLabel: 'home'.tr(),
               libraryLabel: 'library'.tr(),
+              podcastsLabel: 'podcasts'.tr(),
+              profileLabel: 'profile'.tr(),
               searchLabel: 'search'.tr(),
               miniPlayer: hasPlayer && !isPodcastPlayerOpen
                   ? PlayerUI(

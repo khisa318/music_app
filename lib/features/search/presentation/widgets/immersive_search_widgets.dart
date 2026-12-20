@@ -1,9 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class ImmersiveSearchCategory {
@@ -140,6 +143,8 @@ class ImmersiveSearchChipRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = _accentOf(context);
+    final reduceEffects =
+        Provider.of<SettingsProvider?>(context)?.reduceEffectsEnabled ?? false;
 
     return SizedBox(
       height: 42,
@@ -158,46 +163,55 @@ class ImmersiveSearchChipRow extends StatelessWidget {
               ? colors![index]
               : accent;
 
-          return ImmersiveGlass(
-            borderRadius: BorderRadius.circular(21),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: GestureDetector(
-              onTap: () => onSelected(index),
-              child: Semantics(
-                button: true,
-                selected: selected,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: 16, color: selected ? accent : color),
-                      const SizedBox(width: 6),
-                    ],
-                    Text(
-                      labels[index],
-                      style: ImmersiveTokens.subhead.copyWith(
-                        color: selected ? accent : ImmersiveTokens.textPrimary,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
+          final content = GestureDetector(
+            onTap: () => onSelected(index),
+            child: Semantics(
+              button: true,
+              selected: selected,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: selected ? accent : color),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    labels[index],
+                    style: ImmersiveTokens.subhead.copyWith(
+                      color: selected ? accent : ImmersiveTokens.textPrimary,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  if (onRemoved != null) ...[
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: () => onRemoved!(index),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: ImmersiveTokens.textTertiary,
                       ),
                     ),
-                    if (onRemoved != null) ...[
-                      const SizedBox(width: 4),
-                      GestureDetector(
-                        onTap: () => onRemoved!(index),
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 16,
-                          color: ImmersiveTokens.textTertiary,
-                        ),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
             ),
           );
+
+          return selected
+              ? ImmersiveLiquidGlass(
+                  reduceEffects: reduceEffects,
+                  borderRadius: BorderRadius.circular(21),
+                  tint: accent.withValues(alpha: 0.18),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  interactive: true,
+                  child: content,
+                )
+              : ImmersiveGlass(
+                  borderRadius: BorderRadius.circular(21),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: content,
+                );
         },
       ),
     );
@@ -233,11 +247,16 @@ class ImmersiveSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = _accentOf(context);
+    final reduceEffects =
+        Provider.of<SettingsProvider?>(context)?.reduceEffectsEnabled ?? false;
 
     return Column(
       children: [
-        ImmersiveGlass(
+        ImmersiveLiquidGlass(
+          reduceEffects: reduceEffects,
           borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+          tint: Colors.white.withValues(alpha: 0.1),
+          interactive: true,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           child: SizedBox(
             height: 52,

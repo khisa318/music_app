@@ -1,11 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/providers/connectivity_provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_liquid_glass.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/providers/connectivity_provider.dart';
+import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/services/download_notification_service.dart';
 import '../../../../shared/components/app_snackbar.dart';
 import 'favorite_artist_onboarding_screen.dart';
@@ -27,22 +32,25 @@ class _IntroScreenState extends State<IntroScreen>
 
   final List<IntroPage> _pages = [
     const IntroPage(
-      title: 'Welcome to Musix',
-      subtitle: 'AI-Powered Music Companion',
+      title: 'Your sound, in one place',
+      subtitle: 'Music for every version of you.',
       svgAsset: 'assets/images/intro_ai_music.svg',
       iconColor: Color(0xFF6366F1),
+      icon: Icons.headphones_rounded,
     ),
     const IntroPage(
-      title: 'Discover & Explore',
-      subtitle: 'Find Your Perfect Sound',
+      title: 'Find your next favorite',
+      subtitle: 'Explore artists, albums, and playlists.',
       svgAsset: 'assets/images/intro_discover.svg',
       iconColor: Color(0xFF10B981),
+      icon: Icons.travel_explore_rounded,
     ),
     const IntroPage(
-      title: 'Download & Listen',
-      subtitle: 'Music Anywhere, Anytime',
+      title: 'Take it with you',
+      subtitle: 'Download music and keep listening offline.',
       svgAsset: 'assets/images/intro_download.svg',
       iconColor: Color(0xFFf59E0B),
+      icon: Icons.download_rounded,
     ),
   ];
 
@@ -77,40 +85,110 @@ class _IntroScreenState extends State<IntroScreen>
     IntroPage page,
     BoxConstraints constraints,
   ) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final h = constraints.maxHeight;
     final w = constraints.maxWidth;
-    final imageSize = (h * 0.38).clamp(100.0, w * 0.65);
-    final gap1 = (h * 0.04).clamp(8.0, 32.0);
-    final gap2 = (h * 0.015).clamp(4.0, 12.0);
+    final double cardSize = (h * 0.38)
+        .clamp(170.0, math.min(w * 0.82, 280.0))
+        .toDouble();
+    final reduceEffects = context
+        .watch<SettingsProvider>()
+        .reduceEffectsEnabled;
+    const List<double> waveform = [10, 18, 30, 20, 38, 24, 34, 16, 26, 12];
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        SizedBox(
-          width: imageSize,
-          height: imageSize,
-          child: SvgPicture.asset(page.svgAsset, fit: BoxFit.contain),
-        ),
-        SizedBox(height: gap1),
-        Text(
-          page.title,
-          style: AppTextStyles.display(
-            isDarkMode: isDarkMode,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        SizedBox(height: gap2),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingXl),
-          child: Text(
-            page.subtitle,
-            style: AppTextStyles.subtitle(
-              isDarkMode: isDarkMode,
-              color: page.iconColor,
+        ImmersiveLiquidGlass(
+          reduceEffects: reduceEffects,
+          borderRadius: BorderRadius.circular(36),
+          tint: Colors.white.withValues(alpha: 0.08),
+          child: SizedBox(
+            width: cardSize,
+            height: cardSize * 1.08,
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 20,
+                  left: 20,
+                  child: Text(
+                    '${(_currentPage + 1).toString().padLeft(2, '0')} / ${_pages.length.toString().padLeft(2, '0')}',
+                    style: ImmersiveTokens.caption.copyWith(
+                      color: ImmersiveTokens.textTertiary,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Container(
+                    width: cardSize * 0.58,
+                    height: cardSize * 0.58,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.04),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
+                    ),
+                    child: Icon(
+                      page.icon,
+                      size: cardSize * 0.28,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 28,
+                  right: 28,
+                  bottom: 24,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      for (var index = 0; index < waveform.length; index++)
+                        Container(
+                          width: 3,
+                          height:
+                              waveform[(index + _currentPage * 2) %
+                                  waveform.length],
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(
+                              alpha: index % 3 == 0 ? 0.9 : 0.48,
+                            ),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            textAlign: TextAlign.center,
+          ),
+        ),
+        SizedBox(height: (h * 0.07).clamp(24.0, 44.0)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Column(
+            children: [
+              Text(
+                page.title,
+                style: ImmersiveTokens.largeTitle.copyWith(
+                  fontSize: 34,
+                  height: 1.1,
+                  letterSpacing: -1.2,
+                  color: Colors.white,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                page.subtitle,
+                style: ImmersiveTokens.body.copyWith(
+                  color: ImmersiveTokens.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
       ],
@@ -380,7 +458,9 @@ class _IntroScreenState extends State<IntroScreen>
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: size.width < 600
+          ? Colors.black
+          : Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -390,38 +470,41 @@ class _IntroScreenState extends State<IntroScreen>
               return _buildDesktopLayout(context, size);
             }
 
-            final page = _pages[_currentPage];
-            final backgroundGradient = LinearGradient(
-              colors: [
-                page.iconColor.withValues(alpha: 0.18),
-                page.iconColor.withValues(alpha: 0.04),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            );
+            final horizontalPadding = (size.width * 0.06)
+                .clamp(18.0, 32.0)
+                .toDouble();
 
-            return AnimatedContainer(
-              width: double.infinity,
-              height: double.infinity,
-              duration: AppDimens.animSmooth,
-              curve: Curves.easeInOut,
-              decoration: BoxDecoration(gradient: backgroundGradient),
+            return ColoredBox(
+              color: Colors.black,
               child: Column(
                 children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: TextButton(
-                        onPressed: _startSetup,
-                        child: Text(
-                          'Skip',
-                          style: AppTextStyles.subtitle(
-                            isDarkMode: false,
-                            color: const Color(0xFF6B7280),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPadding,
+                      8,
+                      horizontalPadding,
+                      0,
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          'MUSIX',
+                          style: ImmersiveTokens.bodyStrong.copyWith(
+                            letterSpacing: 2,
+                            color: Colors.white,
                           ),
                         ),
-                      ),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: _startSetup,
+                          child: Text(
+                            'Skip',
+                            style: ImmersiveTokens.subhead.copyWith(
+                              color: ImmersiveTokens.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Expanded(
@@ -437,8 +520,8 @@ class _IntroScreenState extends State<IntroScreen>
                           position: _slideAnimation,
                           child: LayoutBuilder(
                             builder: (context, innerConstraints) => Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppDimens.paddingXl,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: horizontalPadding,
                               ),
                               child: _buildMobileContent(
                                 context,
@@ -452,36 +535,33 @@ class _IntroScreenState extends State<IntroScreen>
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: (size.width * 0.06).clamp(16.0, 48.0),
-                      vertical: (size.height * 0.03).clamp(12.0, 28.0),
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPadding,
+                      8,
+                      horizontalPadding,
+                      (size.height * 0.025).clamp(14.0, 24.0).toDouble(),
                     ),
                     child: Column(
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(_pages.length, (index) {
+                            final selected = _currentPage == index;
                             return AnimatedContainer(
                               duration: AppDimens.animDefault,
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: AppDimens.spacingXs,
-                              ),
-                              height: AppDimens.spacingSm,
-                              width: _currentPage == index
-                                  ? AppDimens.spacingXxl
-                                  : AppDimens.spacingSm,
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              width: selected ? 22 : 6,
+                              height: 6,
                               decoration: BoxDecoration(
-                                color: _currentPage == index
-                                    ? page.iconColor
-                                    : const Color(0xFFE5E7EB),
-                                borderRadius: BorderRadius.circular(
-                                  AppDimens.radiusXs,
-                                ),
+                                color: selected
+                                    ? Colors.white
+                                    : const Color(0xFF454545),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                             );
                           }),
                         ),
-                        const SizedBox(height: AppDimens.spacingXxl),
+                        const SizedBox(height: 18),
                         Row(
                           children: [
                             if (_currentPage > 0) ...[
@@ -489,55 +569,35 @@ class _IntroScreenState extends State<IntroScreen>
                                 child: OutlinedButton(
                                   onPressed: _previousPage,
                                   style: OutlinedButton.styleFrom(
-                                    side: BorderSide(
-                                      color: page.iconColor,
-                                      width: AppDimens.dividerHeight,
-                                    ),
-                                    minimumSize: Size(
-                                      double.infinity,
-                                      AppDimens.buttonSizeDefault,
+                                    foregroundColor: Colors.white,
+                                    minimumSize: const Size.fromHeight(54),
+                                    side: const BorderSide(
+                                      color: Color(0xFF444444),
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        AppDimens.radiusLg,
-                                      ),
+                                      borderRadius: BorderRadius.circular(18),
                                     ),
                                   ),
-                                  child: Text(
-                                    'Previous',
-                                    style: AppTextStyles.subtitle(
-                                      isDarkMode: false,
-                                      color: page.iconColor,
-                                    ),
-                                  ),
+                                  child: const Text('Back'),
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              const SizedBox(width: 12),
                             ],
                             Expanded(
-                              child: ElevatedButton(
+                              child: FilledButton(
                                 onPressed: _nextPage,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: page.iconColor,
-                                  minimumSize: Size(
-                                    double.infinity,
-                                    AppDimens.buttonSizeDefault,
-                                  ),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: Colors.black,
+                                  minimumSize: const Size.fromHeight(54),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      AppDimens.radiusLg,
-                                    ),
+                                    borderRadius: BorderRadius.circular(18),
                                   ),
-                                  elevation: AppDimens.elevationNone,
                                 ),
                                 child: Text(
                                   _currentPage == _pages.length - 1
-                                      ? 'Get Started'
-                                      : 'Next',
-                                  style: AppTextStyles.subtitle(
-                                    isDarkMode: false,
-                                    color: Colors.white,
-                                  ),
+                                      ? 'Get started'
+                                      : 'Continue',
                                 ),
                               ),
                             ),
@@ -561,11 +621,13 @@ class IntroPage {
   final String subtitle;
   final String svgAsset;
   final Color iconColor;
+  final IconData icon;
 
   const IntroPage({
     required this.title,
     required this.subtitle,
     required this.svgAsset,
     required this.iconColor,
+    required this.icon,
   });
 }

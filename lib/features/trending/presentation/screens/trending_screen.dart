@@ -246,60 +246,68 @@ class _TrendingScreenState extends State<TrendingScreen>
                                     AppDimens.radiusLg,
                                   ),
                                 ),
-                                child: ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: AppDimens.paddingLg,
-                                    vertical: AppDimens.paddingXs,
+                                child: Material(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    AppDimens.radiusLg,
                                   ),
-                                  leading: Container(
-                                    width: AppDimens.thumbnailMini,
-                                    height: AppDimens.thumbnailMini,
-                                    decoration: BoxDecoration(
-                                      color: isDarkMode
-                                          ? Colors.grey[800]
-                                          : Colors.grey[100],
-                                      borderRadius: BorderRadius.circular(
-                                        AppDimens.radiusMd,
-                                      ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: AppDimens.paddingLg,
+                                      vertical: AppDimens.paddingXs,
                                     ),
-                                    child: Center(
-                                      child: Text(
-                                        country.flag,
-                                        style: const TextStyle(
-                                          fontSize: AppTextStyles.fontSizeBody,
+                                    leading: Container(
+                                      width: AppDimens.thumbnailMini,
+                                      height: AppDimens.thumbnailMini,
+                                      decoration: BoxDecoration(
+                                        color: isDarkMode
+                                            ? Colors.grey[800]
+                                            : Colors.grey[100],
+                                        borderRadius: BorderRadius.circular(
+                                          AppDimens.radiusMd,
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          country.flag,
+                                          style: const TextStyle(
+                                            fontSize:
+                                                AppTextStyles.fontSizeBody,
+                                          ),
                                         ),
                                       ),
                                     ),
+                                    title: Text(
+                                      country.name,
+                                      style:
+                                          AppTextStyles.subtitle(
+                                            isDarkMode: isDarkMode,
+                                            color: isSelected
+                                                ? accentColor
+                                                : (isDarkMode
+                                                      ? Colors.white
+                                                      : Colors.black87),
+                                          ).copyWith(
+                                            fontWeight: isSelected
+                                                ? AppTextStyles.weightSemiBold
+                                                : AppTextStyles.weightMedium,
+                                          ),
+                                    ),
+                                    trailing: isSelected
+                                        ? Icon(
+                                            Icons.check_circle,
+                                            color: accentColor,
+                                            size: AppDimens.iconLg,
+                                          )
+                                        : null,
+                                    onTap: () {
+                                      trendingProvider.setSelectedCountry(
+                                        country,
+                                      );
+                                      Navigator.of(context).pop();
+                                    },
                                   ),
-                                  title: Text(
-                                    country.name,
-                                    style:
-                                        AppTextStyles.subtitle(
-                                          isDarkMode: isDarkMode,
-                                          color: isSelected
-                                              ? accentColor
-                                              : (isDarkMode
-                                                    ? Colors.white
-                                                    : Colors.black87),
-                                        ).copyWith(
-                                          fontWeight: isSelected
-                                              ? AppTextStyles.weightSemiBold
-                                              : AppTextStyles.weightMedium,
-                                        ),
-                                  ),
-                                  trailing: isSelected
-                                      ? Icon(
-                                          Icons.check_circle,
-                                          color: accentColor,
-                                          size: AppDimens.iconLg,
-                                        )
-                                      : null,
-                                  onTap: () {
-                                    trendingProvider.setSelectedCountry(
-                                      country,
-                                    );
-                                    Navigator.of(context).pop();
-                                  },
                                 ),
                               );
                             },

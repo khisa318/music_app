@@ -138,14 +138,18 @@ class ImmersiveTabBar extends StatelessWidget {
     required this.onChanged,
     required this.homeLabel,
     required this.libraryLabel,
+    required this.podcastsLabel,
+    required this.profileLabel,
     required this.searchLabel,
   });
 
-  /// 0 = Home, 1 = Library, 2 = Search.
+  /// 0 = Home, 1 = Library, 2 = Podcasts, 3 = Profile, 4 = Search.
   final int index;
   final ValueChanged<int> onChanged;
   final String homeLabel;
   final String libraryLabel;
+  final String podcastsLabel;
+  final String profileLabel;
   final String searchLabel;
 
   @override
@@ -173,6 +177,16 @@ class ImmersiveTabBar extends StatelessWidget {
               icon: const Icon(Icons.library_music_rounded),
               selectedIcon: const Icon(Icons.library_music_rounded),
               label: libraryLabel,
+            ),
+            GlassTabItem(
+              icon: const Icon(Icons.podcasts_rounded),
+              selectedIcon: const Icon(Icons.podcasts_rounded),
+              label: podcastsLabel,
+            ),
+            GlassTabItem(
+              icon: const Icon(Icons.person_rounded),
+              selectedIcon: const Icon(Icons.person_rounded),
+              label: profileLabel,
             ),
           ],
           search: GlassTabItem(
@@ -210,6 +224,8 @@ class ImmersiveBottomChrome extends StatelessWidget {
     required this.onChanged,
     required this.homeLabel,
     required this.libraryLabel,
+    required this.podcastsLabel,
+    required this.profileLabel,
     required this.searchLabel,
     this.miniPlayer,
     this.onExpandPlayer,
@@ -219,6 +235,8 @@ class ImmersiveBottomChrome extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final String homeLabel;
   final String libraryLabel;
+  final String podcastsLabel;
+  final String profileLabel;
   final String searchLabel;
   final Widget? miniPlayer;
   final VoidCallback? onExpandPlayer;
@@ -252,6 +270,8 @@ class ImmersiveBottomChrome extends StatelessWidget {
               onChanged: onChanged,
               homeLabel: homeLabel,
               libraryLabel: libraryLabel,
+              podcastsLabel: podcastsLabel,
+              profileLabel: profileLabel,
               searchLabel: searchLabel,
             ),
           ],
