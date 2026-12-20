@@ -113,14 +113,15 @@ class AppSnackBar {
                 _SnackBarActionButton(label: actionLabel, onPressed: onAction),
             ],
           ),
-          backgroundColor: bg,
+          backgroundColor: bg.withValues(alpha: 0.72),
           duration: effectiveDuration,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(AppDimens.paddingLg),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
           ),
-          elevation: AppDimens.elevationMedium,
+          elevation: 0,
         ),
       );
   }
