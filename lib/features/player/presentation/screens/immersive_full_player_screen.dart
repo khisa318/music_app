@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_palette.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/download_provider.dart';
 import '../../../../core/providers/favorite_song_provider.dart';
 import '../../../../core/providers/player_provider.dart';
@@ -26,6 +27,8 @@ import '../widgets/sleep_timer_bottomsheet.dart';
 import '../widgets/video_mode_dialog.dart';
 import '../widgets/volume_bottomsheet.dart';
 import '../widgets/youtube_video_player.dart';
+
+enum _PlayerPanel { none, lyrics, queue }
 
 class ImmersiveFullPlayerScreen extends StatefulWidget {
   const ImmersiveFullPlayerScreen({super.key, required this.onMinimize});
@@ -47,6 +50,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   double _dragVelocity = 0;
   bool _isVideoMode = false;
   bool _hasShownVideoDialog = false;
+  _PlayerPanel _panel = _PlayerPanel.none;
   final GlobalKey _artistKey = GlobalKey();
 
   @override
@@ -323,24 +327,39 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     QueueProvider queue,
     BoxConstraints constraints,
   ) {
+    final showPanel = _panel != _PlayerPanel.none;
     return Padding(
       key: const ValueKey('narrow-player'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
       child: Column(
         children: [
-          Expanded(
-            child: Center(
-              child: _buildArtwork(
-                context,
-                accent,
-                player,
-                constraints.maxWidth - 40,
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            child: showPanel
+                ? _buildMiniHeader(context, accent, player)
+                : SizedBox(
+                    key: const ValueKey('artwork-area'),
+                    height: (constraints.maxHeight * 0.42).clamp(220.0, 420.0),
+                    child: Center(
+                      child: _buildArtwork(
+                        context,
+                        accent,
+                        player,
+                        constraints.maxWidth - 40,
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 14),
+          if (!showPanel) _buildSongInfo(context, accent, player),
+          if (!showPanel) const SizedBox(height: 14),
+          if (showPanel)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _buildPanel(context, accent),
               ),
             ),
-          ),
-          const SizedBox(height: 18),
-          _buildSongInfo(context, accent, player),
-          const SizedBox(height: 14),
           PlayerControls.buildProgressBar(
             context: context,
             isDarkMode: true,
@@ -366,6 +385,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     QueueProvider queue,
     BoxConstraints constraints,
   ) {
+    final showPanel = _panel != _PlayerPanel.none;
     return Padding(
       key: const ValueKey('wide-player'),
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
@@ -385,27 +405,36 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
           const SizedBox(width: 28),
           Expanded(
             flex: 5,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (showPanel)
+                  _buildMiniHeader(context, accent, player)
+                else ...[
                   const SizedBox(height: 24),
                   _buildSongInfo(context, accent, player),
-                  const SizedBox(height: 18),
-                  PlayerControls.buildProgressBar(
-                    context: context,
-                    isDarkMode: true,
-                    accentColor: accent,
-                    playerService: _playerService,
-                  ),
-                  const SizedBox(height: 14),
-                  _buildTransport(accent, queue),
-                  const SizedBox(height: 14),
-                  _buildVolumeRow(context, accent),
-                  const SizedBox(height: 10),
-                  _buildActionRow(context, isDark, accent),
                 ],
-              ),
+                const SizedBox(height: 14),
+                if (showPanel)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _buildPanel(context, accent),
+                    ),
+                  ),
+                PlayerControls.buildProgressBar(
+                  context: context,
+                  isDarkMode: true,
+                  accentColor: accent,
+                  playerService: _playerService,
+                ),
+                const SizedBox(height: 14),
+                _buildTransport(accent, queue),
+                const SizedBox(height: 14),
+                _buildVolumeRow(context, accent),
+                const SizedBox(height: 10),
+                _buildActionRow(context, isDark, accent),
+              ],
             ),
           ),
         ],
@@ -687,11 +716,21 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
             'Sleep timer',
             _showSleepTimerBottomSheet,
           ),
-          _actionIcon(Icons.lyrics_outlined, 'Lyrics', _showLyricsBottomSheet),
+          _actionIcon(
+            _panel == _PlayerPanel.lyrics
+                ? Icons.lyrics_rounded
+                : Icons.lyrics_outlined,
+            'Lyrics',
+            _toggleLyricsPanel,
+            active: _panel == _PlayerPanel.lyrics,
+            accent: accent,
+          ),
           _actionIcon(
             Icons.queue_music_rounded,
             'Queue',
-            _showQueueBottomSheet,
+            _toggleQueuePanel,
+            active: _panel == _PlayerPanel.queue,
+            accent: accent,
           ),
           _actionIcon(Icons.devices_rounded, 'Volume', _showVolumeBottomSheet),
           Consumer<DownloadProvider>(
@@ -730,10 +769,106 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     );
   }
 
-  Widget _actionIcon(IconData icon, String tooltip, VoidCallback onPressed) {
+  Widget _buildMiniHeader(
+    BuildContext context,
+    Color accent,
+    PlayerProvider player,
+  ) {
+    final thumb = player.currentSong?.thumbnails.isNotEmpty == true
+        ? player.currentSong!.thumbnails.last.url
+        : (player.currentLocalSong?['thumbnail']?.toString() ?? '');
+    return Container(
+      key: const ValueKey('mini-header'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ImmersiveTokens.glassEdge),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: thumb.startsWith('http')
+                ? CachedNetworkImage(
+                    imageUrl: thumb,
+                    width: 60,
+                    height: 60,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, error, stackTrace) => _artPlaceholder(60),
+                  )
+                : _artPlaceholder(60),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  player.currentTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  player.currentArtist,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.68),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: () => setState(() => _panel = _PlayerPanel.none),
+            icon: const Icon(Icons.close_rounded, color: Colors.white70),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPanel(BuildContext context, Color accent) {
+    return ImmersiveGlass(
+      borderRadius: BorderRadius.circular(20),
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: _panel == _PlayerPanel.queue
+            ? const QueueBottomSheet()
+            : LyricsDisplay(
+                positionStream: _playerService.positionStream,
+                onClose: () => setState(() => _panel = _PlayerPanel.none),
+                onSeek: (p) => _playerService.seek(p),
+              ),
+      ),
+    );
+  }
+
+  Widget _actionIcon(
+    IconData icon,
+    String tooltip,
+    VoidCallback onPressed, {
+    bool active = false,
+    Color? accent,
+  }) {
     return IconButton(
       onPressed: onPressed,
-      icon: Icon(icon, color: Colors.white.withValues(alpha: 0.9)),
+      icon: Icon(
+        icon,
+        color: active
+            ? (accent ?? Colors.white)
+            : Colors.white.withValues(alpha: 0.9),
+      ),
       tooltip: tooltip,
     );
   }
@@ -847,34 +982,19 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     });
   }
 
-  void _showQueueBottomSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) => const SafeArea(child: QueueBottomSheet()),
+  void _toggleQueuePanel() {
+    setState(
+      () => _panel = _panel == _PlayerPanel.queue
+          ? _PlayerPanel.none
+          : _PlayerPanel.queue,
     );
   }
 
-  void _showLyricsBottomSheet() {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth > AppDimens.breakpointWideScreen;
-    final maxHeight = isDesktop
-        ? MediaQuery.of(context).size.height
-        : MediaQuery.of(context).size.height * AppDimens.sheetHeightFactor;
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      useRootNavigator: isDesktop,
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      builder: (context) => SafeArea(
-        child: LyricsDisplay(
-          positionStream: _playerService.positionStream,
-          onClose: () => Navigator.pop(context),
-          onSeek: (p) => _playerService.seek(p),
-        ),
-      ),
+  void _toggleLyricsPanel() {
+    setState(
+      () => _panel = _panel == _PlayerPanel.lyrics
+          ? _PlayerPanel.none
+          : _PlayerPanel.lyrics,
     );
   }
 
