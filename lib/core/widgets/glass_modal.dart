@@ -45,8 +45,9 @@ class GlassSheet extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: LiquidGlass(
         borderRadius: borderRadius,
-        tint: MainScreenColors.getSurfaceColor(isDark),
-        opacity: opacity,
+        tint: isDark ? Colors.white : Colors.white,
+        opacity: isDark ? 0.10 : 0.14,
+        blur: 20,
         padding: padding,
         margin: margin,
         child: child,
@@ -59,7 +60,7 @@ class GlassSheet extends StatelessWidget {
 /// colour can stay translucent instead of falling back to an opaque surface.
 Color glassDialogColor(BuildContext context) {
   final bool isDark = Theme.of(context).brightness == Brightness.dark;
-  return MainScreenColors.getSurfaceColor(isDark).withValues(alpha: 0.72);
+  return MainScreenColors.getSurfaceColor(isDark).withValues(alpha: 0.28);
 }
 
 /// Shows a dialog over a blurred page.
