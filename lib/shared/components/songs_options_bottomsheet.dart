@@ -166,7 +166,7 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
             height: AppDimens.dragHandleHeight,
             margin: EdgeInsets.only(bottom: AppDimens.spacingLg),
             decoration: BoxDecoration(
-              color: textColor.withValues(alpha: 0.3),
+              color: ImmersiveTokens.textTertiary,
               borderRadius: BorderRadius.circular(AppDimens.radiusXxs),
             ),
           ),
@@ -537,7 +537,7 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
               width: AppDimens.iconXl,
               height: AppDimens.iconXl,
               decoration: BoxDecoration(
-                color: Colors.red,
+                color: ImmersiveTokens.destructive,
                 borderRadius: BorderRadius.circular(AppDimens.radiusXs),
               ),
               child: const Icon(
@@ -558,9 +558,9 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
           ),
           SizedBox(width: AppDimens.spacingLg),
           IconButton(
-            icon: Icon(
+            icon: const Icon(
               Icons.play_circle_outline,
-              color: Colors.red[700],
+              color: ImmersiveTokens.destructive,
               size: AppDimens.iconXl,
             ),
             onPressed: () async {

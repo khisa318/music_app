@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/widgets/glass_modal.dart';
 
 class VideoModeDialog extends StatelessWidget {
@@ -64,28 +65,17 @@ class VideoModeDialog extends StatelessWidget {
               width: dialogWidth,
               padding: padding,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    MainScreenColors.getSurfaceColor(
-                      isDarkMode,
-                    ).withValues(alpha: 0.55),
-                    MainScreenColors.getSurfaceColor(
-                      isDarkMode,
-                    ).withValues(alpha: 0.45),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
+                color: glassDialogColor(context),
+                borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
                 border: Border.all(
-                  color: accentColor.withValues(alpha: 0.3),
+                  color: ImmersiveTokens.glassEdge,
                   width: AppDimens.borderWidthThin,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    blurRadius: AppDimens.elevationHigh,
-                    offset: const Offset(0, AppDimens.spacingSmMd),
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
                   ),
                 ],
               ),

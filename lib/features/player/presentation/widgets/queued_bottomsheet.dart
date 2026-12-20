@@ -476,9 +476,7 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                         ),
                       ),
                       Divider(
-                        color: MainScreenColors.getTextColor(
-                          isDarkMode,
-                        ).withValues(alpha: AppDimens.opacityLight),
+                        color: ImmersiveTokens.separator,
                       ),
                       Expanded(
                         child: ReorderableListView.builder(
@@ -497,7 +495,7 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                             return Dismissible(
                               key: ValueKey(song.videoId),
                               background: Container(
-                                color: Colors.red,
+                                color: ImmersiveTokens.destructive,
                                 alignment: Alignment.centerRight,
                                 padding: const EdgeInsets.only(
                                   right: AppDimens.spacingXl,

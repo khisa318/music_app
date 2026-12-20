@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/immersive/immersive_tokens.dart';
 
 /// The app's one "there is nothing here yet" panel.
 ///
@@ -109,7 +110,7 @@ class AppEmptyState extends StatelessWidget {
                     vertical: AppDimens.paddingMd,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDimens.radiusMdLg),
+                    borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
                   ),
                 ),
                 icon: Icon(actionIcon ?? Icons.add_rounded, size: AppDimens.iconMd),

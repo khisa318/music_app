@@ -8,6 +8,7 @@ import '../../core/constants/app_dimens.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/immersive/immersive_tokens.dart';
 import '../../core/providers/download_provider.dart' as dp;
 import '../../core/providers/settings_provider.dart';
 
@@ -309,7 +310,7 @@ class SongListTile extends StatelessWidget {
                     IconButton(
                       icon: Icon(
                         onDelete != null ? Icons.delete : Icons.more_vert,
-                        color: onDelete != null ? Colors.redAccent : textColor,
+                        color: onDelete != null ? ImmersiveTokens.destructive : textColor,
                         size: AppDimens.iconMd * uiScale,
                       ),
                       onPressed: onDelete ?? showOptionsBottomSheet,

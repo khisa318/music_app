@@ -185,9 +185,7 @@ class _AddToPlaylistBottomSheetState extends State<AddToPlaylistBottomSheet> {
                 height: AppDimens.dragHandleHeight,
                 margin: EdgeInsets.only(bottom: AppDimens.spacingXl),
                 decoration: BoxDecoration(
-                  color: Colors.grey.withValues(
-                    alpha: AppDimens.opacityOverlay,
-                  ),
+                  color: ImmersiveTokens.textTertiary,
                   borderRadius: BorderRadius.circular(AppDimens.radiusXxs),
                 ),
               ),

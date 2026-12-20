@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/errors/network_failure.dart';
+import '../../core/immersive/immersive_tokens.dart';
 
 enum AppSnackBarType { info, success, error, warning }
 
@@ -51,13 +52,13 @@ class AppSnackBar {
   static Color _bgColor(AppSnackBarType type, {Color? accentColor}) {
     switch (type) {
       case AppSnackBarType.success:
-        return accentColor ?? const Color(0xFF2E7D32); // deep green
+        return accentColor ?? const Color(0xFF2E7D32);
       case AppSnackBarType.error:
-        return const Color(0xFFC62828); // dark red
+        return ImmersiveTokens.destructive;
       case AppSnackBarType.warning:
-        return const Color(0xFFE65100); // deep orange
+        return const Color(0xFFE65100);
       case AppSnackBarType.info:
-        return accentColor ?? const Color(0xFF37474F); // blue-grey
+        return accentColor ?? ImmersiveTokens.raisedSurface;
     }
   }
 
@@ -113,13 +114,13 @@ class AppSnackBar {
                 _SnackBarActionButton(label: actionLabel, onPressed: onAction),
             ],
           ),
-          backgroundColor: bg.withValues(alpha: 0.72),
+          backgroundColor: bg.withValues(alpha: 0.86),
           duration: effectiveDuration,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(AppDimens.paddingLg),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+            borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+            side: const BorderSide(color: ImmersiveTokens.glassEdge),
           ),
           elevation: 0,
         ),

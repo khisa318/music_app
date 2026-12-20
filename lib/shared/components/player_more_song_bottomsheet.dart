@@ -14,6 +14,7 @@ import 'package:metadata_god/metadata_god.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../core/immersive/immersive_tokens.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/services/audio_url_service.dart';
 import 'app_snackbar.dart';
@@ -755,10 +756,10 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
   }
 
   Widget _vDivider() => Container(
-    height: 16,
     width: 1,
-    color: Colors.white.withValues(alpha: 0.18),
-    margin: const EdgeInsets.symmetric(horizontal: 4),
+    height: 36,
+    color: ImmersiveTokens.separator,
+    margin: const EdgeInsets.symmetric(horizontal: 2),
   );
 
   Widget _buildLocalMetadataSection(
@@ -946,7 +947,7 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
   }
 
   Widget _divider(Color tc) =>
-      Divider(color: tc.withValues(alpha: 0.07), height: 1, thickness: 1);
+      const Divider(color: ImmersiveTokens.separator, height: 1, thickness: 1);
 
   Widget _row(IconData icon, String label, String value, Color tc, Color sc) =>
       Padding(
@@ -1182,7 +1183,7 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
               btn(
                 icon: Icons.play_arrow_rounded,
                 label: 'YouTube',
-                color: Colors.red,
+                color: ImmersiveTokens.destructive,
                 enabled: youtubeLink != null,
                 onTap: () async {
                   if (youtubeLink == null) return;
@@ -1196,7 +1197,7 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
               btn(
                 icon: Icons.play_circle_outline_rounded,
                 label: 'Music',
-                color: Colors.redAccent,
+                color: ImmersiveTokens.destructive,
                 enabled: youtubeLink != null,
                 onTap: () async {
                   if (youtubeLink == null) return;

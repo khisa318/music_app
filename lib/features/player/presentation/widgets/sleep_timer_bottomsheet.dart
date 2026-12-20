@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/widgets/glass_modal.dart';
@@ -49,7 +50,7 @@ class _SleepTimerBottomSheetState extends State<SleepTimerBottomSheet> {
             height: AppDimens.dragHandleHeight,
             margin: const EdgeInsets.only(bottom: AppDimens.spacingLg),
             decoration: BoxDecoration(
-              color: Theme.of(context).dividerColor,
+              color: ImmersiveTokens.textTertiary,
               borderRadius: BorderRadius.circular(AppDimens.radiusXxs),
             ),
           ),
