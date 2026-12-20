@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/providers/settings_provider.dart';
+import '../../../../core/widgets/liquid_glass.dart';
 
 /// The single source of truth for the "card" look used across every settings
 /// surface, so sections can never drift apart again.
@@ -324,25 +325,24 @@ class _CircleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(
-        color: MainScreenColors.getTextColor(
-          isDarkMode,
-        ).withValues(alpha: isDarkMode ? 0.08 : 0.06),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: MainScreenColors.getTextColor(
-            isDarkMode,
-          ).withValues(alpha: isDarkMode ? 0.12 : 0.10),
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(21),
+      blur: 14,
+      tint: Colors.white,
+      opacity: isDarkMode ? 0.10 : 0.14,
+      child: SizedBox(
+        width: 42,
+        height: 42,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          tooltip: tooltip,
+          onPressed: onPressed,
+          icon: Icon(
+            icon,
+            size: 20 * iconScale,
+            color: MainScreenColors.getTextColor(isDarkMode),
+          ),
         ),
-      ),
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        tooltip: tooltip,
-        onPressed: onPressed,
-        icon: Icon(icon, size: 21 * iconScale),
       ),
     );
   }
