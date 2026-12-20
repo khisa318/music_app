@@ -207,12 +207,12 @@ Desktop/tablet:
 
 - [ ] Build `ImmersiveFullPlayerScreen` as a full-height glass sheet over black.
 - [ ] Add a `32px` dismiss strip/handle with drag-to-close and velocity-aware release.
-- [ ] Add artwork-palette mesh backdrop with slow drift; disable drift under reduce-motion.
+- [x] Add artwork-palette mesh backdrop with slow drift; disable drift under reduce-motion.
 - [ ] Large rounded cover (`8px` corners), subtle step-back on pause, optional full-screen cover sizing from existing settings.
 - [ ] Accent/tint animates from artwork over `600ms`.
-- [ ] Credits row with title, artist, like, and more actions.
-- [ ] Scrubber, transport, shuffle/repeat, volume, and bottom rows for lyrics/devices/queue.
-- [ ] Add cover swipe to change tracks only if it does not conflict with vertical dismiss/scroll.
+- [x] Credits row with title, artist, like, and more actions.
+- [x] Scrubber, transport, shuffle/repeat, volume, and bottom rows for lyrics/devices/queue.
+- [x] Add cover swipe to change tracks only if it does not conflict with vertical dismiss/scroll.
 - [ ] Lyrics/queue panels move the cover into a `60px` header over `420ms`; controls remain stable.
 - [ ] Word-by-word lyrics where timing exists; line-by-line fallback; large bold active line with swept highlighting.
 - [ ] Queue supports reorder/remove using existing provider state.
@@ -275,7 +275,7 @@ Do not commit unless the user explicitly asks.
 
 - Planning: complete
 - Implementation: in progress
-- Current phase: Phase 4 complete; next up is Phase 5 (full player, backdrop, lyrics, and queue)
+- Current phase: Phase 5 in progress (immersive full player shell landed; lyrics/queue polish and podcast parity next)
 - Blockers: no Android device/emulator for mobile baseline visual capture
 - Last verified: Phase 4 detail restyle verified locally; remote Revera reference pinned at `a440e9d`.
 - Baseline checks: `flutter analyze` clean (108.5s). `flutter test` reached `+236` tests and `(tearDownAll)` but did not exit within 10 minutes; treat this as a pre-existing baseline issue unless a code change introduces it.
