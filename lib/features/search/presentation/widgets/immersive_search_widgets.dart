@@ -109,7 +109,8 @@ class ImmersiveSearchChipRow extends StatelessWidget {
     this.icons,
     this.colors,
     this.onRemoved,
-  });
+    this.removeTooltip,
+  }) : assert(onRemoved == null || removeTooltip != null);
 
   final List<String> labels;
   final int selectedIndex;
@@ -117,6 +118,7 @@ class ImmersiveSearchChipRow extends StatelessWidget {
   final List<IconData>? icons;
   final List<Color>? colors;
   final ValueChanged<int>? onRemoved;
+  final String? removeTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -160,13 +162,18 @@ class ImmersiveSearchChipRow extends StatelessWidget {
                   ),
                   if (onRemoved != null) ...[
                     const SizedBox(width: 4),
-                    GestureDetector(
-                      onTap: () => onRemoved!(index),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        size: 16,
-                        color: ImmersiveTokens.textTertiary,
+                    IconButton(
+                      tooltip: removeTooltip,
+                      onPressed: () => onRemoved!(index),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 32,
+                        height: 32,
                       ),
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 16,
+                      color: ImmersiveTokens.textTertiary,
+                      icon: const Icon(Icons.close_rounded),
                     ),
                   ],
                 ],
@@ -188,6 +195,83 @@ class ImmersiveSearchChipRow extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class ImmersiveSearchEmptyState extends StatelessWidget {
+  const ImmersiveSearchEmptyState({
+    super.key,
+    required this.query,
+    required this.title,
+    required this.description,
+    required this.clearLabel,
+    required this.onClear,
+  });
+
+  final String query;
+  final String title;
+  final String description;
+  final String clearLabel;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = _accentOf(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        ImmersiveTokens.gutter,
+        32,
+        ImmersiveTokens.gutter,
+        16,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: ImmersiveTokens.raisedSurface.withValues(alpha: 0.82),
+          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+          border: Border.all(color: ImmersiveTokens.glassEdge),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off_rounded, color: accent, size: 30),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: ImmersiveTokens.title,
+            ),
+            if (query.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                query,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: ImmersiveTokens.caption.copyWith(
+                  color: ImmersiveTokens.textSecondary,
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              description,
+              textAlign: TextAlign.center,
+              style: ImmersiveTokens.subhead.copyWith(
+                color: ImmersiveTokens.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: onClear,
+              icon: const Icon(Icons.close_rounded, size: 18),
+              label: Text(clearLabel),
+            ),
+          ],
+        ),
       ),
     );
   }

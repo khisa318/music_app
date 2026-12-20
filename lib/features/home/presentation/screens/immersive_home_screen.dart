@@ -308,8 +308,21 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
   List<ImmersiveHomeCard> _quickAccessCards(
     List<PersonalizedSection> sections,
     List<Map<String, dynamic>> playlists,
+    List<SongInfo> recentPlayedSongs,
   ) {
     final cards = <ImmersiveHomeCard>[
+      if (recentPlayedSongs.isNotEmpty)
+        ImmersiveHomeCard(
+          title: 'continue_listening'.tr(),
+          imageUrl: _songArtwork(recentPlayedSongs.first),
+          onTap: () => unawaited(
+            _playSongList(
+              recentPlayedSongs,
+              'recently_played',
+              'recently_played'.tr(),
+            ),
+          ),
+        ),
       ImmersiveHomeCard(
         title: 'liked_songs'.tr(),
         imageUrl: '',
@@ -634,15 +647,16 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
     final recommendationSections = recommendations.sections
         .where((section) => section.type != SectionType.listenAgain)
         .toList();
-    final quickAccessCards = _quickAccessCards(
-      recommendationSections,
-      playlistLibrary.createdPlaylists,
-    );
     final recentPlayedSongs = player.lastPlayedSongs
         .map(SongInfo.fromHistoryMap)
         .whereType<SongInfo>()
         .take(8)
         .toList();
+    final quickAccessCards = _quickAccessCards(
+      recommendationSections,
+      playlistLibrary.createdPlaylists,
+      recentPlayedSongs,
+    );
     final recentMediaCards = _recentMediaCards(
       player.recentPlaylists,
       recentPlayedSongs,

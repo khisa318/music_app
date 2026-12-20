@@ -79,6 +79,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   bool _showVoiceOverlay = false;
   bool _showSuggestions = false;
   bool _isLoading = false;
+  bool _isLoadingSuggestions = false;
   bool _hasError = false;
   String _errorMessage = '';
 
@@ -94,6 +95,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   };
 
   Timer? _debounceTimer;
+  int _suggestionRequestId = 0;
 
   @override
   void initState() {
@@ -117,13 +119,16 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
 
   void _onTextChanged(String value) {
     _debounceTimer?.cancel();
-    _hasError = false;
+    final requestId = ++_suggestionRequestId;
 
     final query = value.trim();
     if (query.isEmpty) {
       if (mounted) {
         setState(() {
           _showSuggestions = false;
+          _isLoading = false;
+          _isLoadingSuggestions = false;
+          _hasError = false;
           _suggestions = [];
           _quickSongs = [];
           _results = const {
@@ -138,19 +143,36 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
       return;
     }
 
-    if (mounted) setState(() => _showSuggestions = true);
+    final mode = _mode;
+    setState(() {
+      _showSuggestions = true;
+      _isLoading = false;
+      _isLoadingSuggestions = true;
+      _hasError = false;
+      _suggestions = [];
+      _quickSongs = [];
+    });
 
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
-      final suggestions = await _services.fetchSearchSuggestions(query, _mode);
-      final quickSongs = _mode == SearchMode.youtubeMusic
-          ? await _services.fetchQuickSongs(query)
-          : <dynamic>[];
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      unawaited(_loadSuggestions(query, mode, requestId));
+    });
+  }
 
-      if (!mounted) return;
-      setState(() {
-        _suggestions = suggestions;
-        _quickSongs = quickSongs;
-      });
+  Future<void> _loadSuggestions(
+    String query,
+    SearchMode mode,
+    int requestId,
+  ) async {
+    final suggestions = await _services.fetchSearchSuggestions(query, mode);
+    final quickSongs = mode == SearchMode.youtubeMusic
+        ? await _services.fetchQuickSongs(query)
+        : <dynamic>[];
+
+    if (!mounted || requestId != _suggestionRequestId) return;
+    setState(() {
+      _suggestions = suggestions;
+      _quickSongs = quickSongs;
+      _isLoadingSuggestions = false;
     });
   }
 
@@ -159,13 +181,17 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
     if (query.isEmpty) return;
 
     _debounceTimer?.cancel();
+    _suggestionRequestId++;
 
     if (mounted) {
       setState(() {
         _isLoading = true;
+        _isLoadingSuggestions = false;
         _hasError = false;
         _errorMessage = '';
         _showSuggestions = false;
+        _suggestions = [];
+        _quickSongs = [];
       });
     }
 
@@ -198,8 +224,14 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
     final mode = index == 0 ? SearchMode.youtubeMusic : SearchMode.youtube;
     if (mode == _mode) return;
 
+    _debounceTimer?.cancel();
+    _suggestionRequestId++;
+    final query = _controller.text.trim();
+    final refreshSuggestions = _showSuggestions && query.isNotEmpty;
+
     setState(() {
       _mode = mode;
+      _isLoadingSuggestions = false;
       _suggestions = [];
       _quickSongs = [];
       _results = const {
@@ -212,12 +244,16 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
       _hasError = false;
     });
 
-    final query = _controller.text.trim();
-    if (query.isNotEmpty) unawaited(_performSearch(query));
+    if (refreshSuggestions) {
+      _onTextChanged(query);
+    } else if (query.isNotEmpty) {
+      unawaited(_performSearch(query));
+    }
   }
 
   void _clearSearch() {
     _debounceTimer?.cancel();
+    _suggestionRequestId++;
     _controller.clear();
     setState(() {
       _suggestions = [];
@@ -231,6 +267,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
       };
       _showSuggestions = false;
       _isLoading = false;
+      _isLoadingSuggestions = false;
       _hasError = false;
     });
   }
@@ -446,9 +483,12 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
     if (sections.isEmpty) {
       return ListView(
         children: [
-          ImmersiveHomeStateView(
-            type: ImmersiveHomeStateType.empty,
-            message: 'no_results'.tr(),
+          ImmersiveSearchEmptyState(
+            query: query,
+            title: 'no_results'.tr(),
+            description: 'try_another_search'.tr(),
+            clearLabel: 'clear_search'.tr(),
+            onClear: _clearSearch,
           ),
         ],
       );
@@ -484,6 +524,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
           icons: List<IconData>.filled(_history.length, Icons.history_rounded),
           onSelected: (index) => _useQuery(_history[index]),
           onRemoved: _removeHistoryAt,
+          removeTooltip: 'remove_recent_search'.tr(),
         ),
       );
     }
@@ -576,8 +617,12 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
     if (sections.isEmpty) {
       sections.add(
         ImmersiveHomeStateView(
-          type: ImmersiveHomeStateType.empty,
-          message: 'no_results'.tr(),
+          type: _isLoadingSuggestions
+              ? ImmersiveHomeStateType.loading
+              : ImmersiveHomeStateType.empty,
+          message: _isLoadingSuggestions
+              ? 'searching_suggestions'.tr()
+              : 'no_search_suggestions'.tr(),
         ),
       );
     }
@@ -763,6 +808,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   void dispose() {
     _voiceSearchService.dispose();
     _debounceTimer?.cancel();
+    _suggestionRequestId++;
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();

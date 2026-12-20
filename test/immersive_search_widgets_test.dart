@@ -49,6 +49,50 @@ void main() {
     expect(selected, 1);
   });
 
+  testWidgets('recent search chip exposes an accessible remove action', (
+    tester,
+  ) async {
+    var removed = -1;
+
+    await tester.pumpWidget(
+      _wrap(
+        ImmersiveSearchChipRow(
+          labels: const ['Recent'],
+          onSelected: (_) {},
+          onRemoved: (index) => removed = index,
+          removeTooltip: 'Remove recent search',
+        ),
+      ),
+    );
+
+    expect(find.byTooltip('Remove recent search'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove recent search'));
+    expect(removed, 0);
+  });
+
+  testWidgets('search empty state shows query and clears search', (
+    tester,
+  ) async {
+    var cleared = false;
+
+    await tester.pumpWidget(
+      _wrap(
+        ImmersiveSearchEmptyState(
+          query: 'unknown track',
+          title: 'No results found',
+          description: 'Try another search or browse genres.',
+          clearLabel: 'Clear search',
+          onClear: () => cleared = true,
+        ),
+      ),
+    );
+
+    expect(find.text('No results found'), findsOneWidget);
+    expect(find.text('unknown track'), findsOneWidget);
+    await tester.tap(find.text('Clear search'));
+    expect(cleared, isTrue);
+  });
+
   testWidgets('Immersive search field shows mode chips and actions', (
     tester,
   ) async {
