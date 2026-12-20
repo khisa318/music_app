@@ -429,7 +429,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
     Widget art;
     if (_isVideoMode && videoId != null && videoId.isNotEmpty) {
       art = ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(8),
         child: SizedBox(
           width: size,
           height: size,
@@ -444,7 +444,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
       );
     } else if (thumbnail.startsWith('http')) {
       art = ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(8),
         child: CachedNetworkImage(
           imageUrl: thumbnail,
           width: size,
@@ -464,26 +464,37 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
         if (v < -250) _handleNext();
         if (v > 250) _handlePrevious();
       },
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: accent.withValues(alpha: 0.28),
-              blurRadius: 50,
-              spreadRadius: 2,
-              offset: const Offset(0, 18),
+      child: StreamBuilder<PlayerState>(
+        stream: _playerService.playerStateStream,
+        builder: (context, snapshot) {
+          final playing = snapshot.data?.playing ?? _playerService.isPlaying;
+          return AnimatedScale(
+            scale: playing ? 1.0 : 0.96,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.28),
+                    blurRadius: 50,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 18),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    blurRadius: 30,
+                    offset: const Offset(0, 16),
+                  ),
+                ],
+              ),
+              child: art,
             ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 30,
-              offset: const Offset(0, 16),
-            ),
-          ],
-        ),
-        child: art,
+          );
+        },
       ),
     );
   }
@@ -493,7 +504,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(8),
         gradient: const LinearGradient(
           colors: [Color(0xFF2B2D3A), Color(0xFF15161D)],
           begin: Alignment.topLeft,
