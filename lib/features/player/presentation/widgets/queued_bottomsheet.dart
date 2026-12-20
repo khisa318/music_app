@@ -6,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
@@ -198,17 +199,16 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
     bool isDarkMode,
   ) {
     return BoxDecoration(
-      color: backgroundColor.withValues(alpha: 0.08),
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppDimens.radiusXxl),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          backgroundColor.withValues(alpha: 0.20),
+          ImmersiveTokens.raisedSurface.withValues(alpha: 0.96),
+        ],
       ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.white.withValues(alpha: AppDimens.opacityMedium),
-          blurRadius: 10,
-          spreadRadius: 1,
-        ),
-      ],
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      border: Border.all(color: ImmersiveTokens.glassEdge),
     );
   }
 
