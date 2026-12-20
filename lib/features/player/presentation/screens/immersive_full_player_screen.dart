@@ -44,6 +44,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   late QueueProvider _queueProvider;
   late PlayerService _playerService;
   double _dragOffset = 0;
+  double _dragVelocity = 0;
   bool _isVideoMode = false;
   bool _hasShownVideoDialog = false;
   final GlobalKey _artistKey = GlobalKey();
@@ -107,18 +108,24 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
               SafeArea(
                 child: GestureDetector(
                   onVerticalDragUpdate: (d) {
+                    _dragVelocity = d.primaryDelta ?? _dragVelocity;
                     setState(
                       () => _dragOffset = (_dragOffset + d.delta.dy).clamp(
                         0.0,
-                        240.0,
+                        260.0,
                       ),
                     );
                   },
-                  onVerticalDragEnd: (_) {
-                    if (_dragOffset > 90) {
+                  onVerticalDragEnd: (details) {
+                    final velocity = details.primaryVelocity ?? _dragVelocity;
+                    final shouldDismiss = _dragOffset > 120 || velocity > 900;
+                    if (shouldDismiss) {
                       widget.onMinimize();
                     }
-                    setState(() => _dragOffset = 0);
+                    setState(() {
+                      _dragOffset = 0;
+                      _dragVelocity = 0;
+                    });
                   },
                   child: Transform.translate(
                     offset: Offset(0, _dragOffset),
@@ -224,8 +231,9 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   Widget _buildDismissStrip() {
     return Center(
       child: Container(
-        width: 44,
+        width: 32,
         height: 5,
+        margin: const EdgeInsets.only(bottom: 6),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(99),
