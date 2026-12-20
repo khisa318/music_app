@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/immersive/immersive_components.dart';
 import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -73,10 +74,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                 ),
                 child: Row(
                   children: [
-                    _RoundIconButton(
-                      icon: Icons.arrow_back_rounded,
-                      onTap: () => Navigator.of(context).maybePop(),
-                    ),
+                    const ImmersiveBackButton(),
                     const Spacer(),
                     _SubscribeButton(
                       isSubscribed: provider.isSubscribed(show.id),
@@ -317,28 +315,6 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
               child: SizedBox(height: ImmersiveTokens.bottomChrome),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ImmersiveGlass(
-      borderRadius: BorderRadius.circular(30),
-      child: IconButton(
-        onPressed: onTap,
-        icon: Icon(
-          icon,
-          color: ImmersiveTokens.textPrimary,
-          size: AppDimens.iconMdLg,
         ),
       ),
     );

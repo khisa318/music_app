@@ -38,7 +38,7 @@ class ImmersiveGlass extends StatelessWidget {
     final reduced = _reduceEffectsEnabled(context);
 
     final base = fill ?? ImmersiveTokens.glassFillFor(brightness);
-    final alpha = opacity ?? (brightness == Brightness.dark ? 0.88 : 0.72);
+    final alpha = opacity ?? (brightness == Brightness.dark ? 0.34 : 0.22);
 
     final filter = reduced
         ? null

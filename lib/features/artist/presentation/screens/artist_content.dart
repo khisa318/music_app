@@ -11,7 +11,7 @@ import '../widgets/artist_song_list_tile.dart';
 import '../../../../shared/components/content_details_shimmer.dart';
 import '../widgets/artist_content_shimmer.dart';
 import '../../../../core/providers/favorite_artist_provider.dart';
-import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_components.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/models/song_model.dart';
@@ -1020,18 +1020,10 @@ class _ArtistContentState extends State<ArtistContent>
               appBar: AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
-                leading: Padding(
-                  padding: const EdgeInsets.all(AppDimens.paddingSm),
-                  child: ImmersiveGlass(
-                    borderRadius: BorderRadius.circular(30),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.arrow_back_rounded,
-                        color: ImmersiveTokens.textPrimary,
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
+                leadingWidth: 64,
+                leading: const Padding(
+                  padding: EdgeInsets.only(left: AppDimens.paddingSm),
+                  child: Center(child: ImmersiveBackButton()),
                 ),
               ),
               body: _buildContent(playerProvider, isDarkMode),

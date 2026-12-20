@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/liquid_glass.dart';
 import 'immersive_glass.dart';
 import 'immersive_mini_player.dart';
 import 'immersive_tokens.dart';
@@ -152,9 +153,12 @@ class ImmersiveTabBar extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: ImmersiveGlass(
-                    padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
+                  child: LiquidGlass(
                     borderRadius: BorderRadius.circular(30),
+                    blur: 18,
+                    tint: Colors.white,
+                    opacity: 0.12,
+                    padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
                     child: Row(
                       children: [
                         Expanded(
@@ -186,8 +190,11 @@ class ImmersiveTabBar extends StatelessWidget {
                 const SizedBox(width: 10),
                 SizedBox(
                   width: 56,
-                  child: ImmersiveGlass(
+                  child: LiquidGlass(
                     borderRadius: BorderRadius.circular(30),
+                    blur: 18,
+                    tint: Colors.white,
+                    opacity: 0.12,
                     child: IconButton(
                       iconSize: ImmersiveTokens.tabIconSize,
                       color: index == 2 ? accent : inactive,
@@ -313,12 +320,22 @@ class _Tab extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: ImmersiveTokens.tabIconSize,
-              color: selected ? accent : inactiveColor,
+            AnimatedContainer(
+              duration: ImmersiveTokens.fadeDuration,
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: selected ? accent.withValues(alpha: 0.22) : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+                border: selected ? Border.all(color: Colors.white.withValues(alpha: 0.22)) : null,
+              ),
+              child: Icon(
+                icon,
+                size: ImmersiveTokens.tabIconSize,
+                color: selected ? accent : inactiveColor,
+              ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -328,6 +345,30 @@ class _Tab extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+class ImmersiveBackButton extends StatelessWidget {
+  const ImmersiveBackButton({super.key, this.onPressed, this.color});
+
+  final VoidCallback? onPressed;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconColor = color ?? (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white);
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(22),
+      blur: 16,
+      tint: Colors.white,
+      opacity: 0.12,
+      child: IconButton(
+        icon: Icon(Icons.arrow_back_ios_new_rounded, color: iconColor, size: 20),
+        onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       ),
     );
   }
