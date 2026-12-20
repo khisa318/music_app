@@ -237,7 +237,7 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
             if (showBackButton) ...[
               _CircleAction(
                 isDarkMode: isDarkMode,
-                icon: Icons.arrow_back_rounded,
+                icon: Icons.arrow_back_ios_new_rounded,
                 iconScale: iconScale,
                 onPressed: () => Navigator.maybePop(context),
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
