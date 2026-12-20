@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:hive_ce/hive.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/settings_storage_service.dart';
 
 class ExportImportSettingsService {
@@ -197,7 +196,6 @@ class ExportImportSettingsService {
       'theme': 'Dark',
       'notifications': box.get('notifications'),
       'language': box.get('language'),
-      'accentColor': box.get('accentColor'),
       'streamingQuality': box.get('streamingQuality'),
       'downloadingQuality': box.get('downloadingQuality'),
       'wifiOnlyDownloads': box.get('wifiOnlyDownloads'),
@@ -205,7 +203,6 @@ class ExportImportSettingsService {
       'searchHistoryEnabled': box.get('searchHistoryEnabled'),
       'lyricsProvider': box.get('lyricsProvider'),
       'progressBarStyle': box.get('progressBarStyle'),
-      'backgroundAnimationType': box.get('animationType'),
       'selectedCountryPlaylistId': box.get('selectedCountryPlaylistId'),
     };
   }
@@ -381,12 +378,6 @@ class ExportImportSettingsService {
     if (data.containsKey('language')) {
       await box.put('language', data['language'] ?? 'English');
     }
-    if (data.containsKey('accentColor')) {
-      await box.put(
-        'accentColor',
-        data['accentColor'] ?? MainScreenColors.secondaryPink.toARGB32(),
-      );
-    }
     if (data.containsKey('streamingQuality')) {
       await box.put('streamingQuality', data['streamingQuality'] ?? 'High');
     }
@@ -413,12 +404,6 @@ class ExportImportSettingsService {
     }
     if (data.containsKey('progressBarStyle')) {
       await box.put('progressBarStyle', data['progressBarStyle'] ?? 'Default');
-    }
-    if (data.containsKey('backgroundAnimationType')) {
-      await box.put(
-        'animationType',
-        data['backgroundAnimationType'] ?? 'mixed',
-      );
     }
     if (data.containsKey('selectedCountryPlaylistId')) {
       await box.put(

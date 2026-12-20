@@ -4,9 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
-import '../constants/app_colors.dart';
 import '../constants/app_locales.dart';
-import '../immersive/immersive_palette.dart';
 import '../services/push_notification_service.dart';
 import '../services/settings_storage_service.dart';
 import '../../features/search/data/search_screen_services.dart';
@@ -19,15 +17,12 @@ class SettingsProvider with ChangeNotifier {
   static const String _themeKey = 'theme';
   static const String _notificationsKey = 'notifications';
   static const String _languageKey = 'language';
-  static const String _accentColorKey = 'accentColor';
-  static const String _artworkAccentEnabledKey = 'artworkAccentEnabled';
   static const String _lyricsProviderKey = 'lyricsProvider';
   static const String _geminiApiKey = 'geminiApiKey';
   static const String _openAiApiKey = 'openAiApiKey';
   static const String _aiProviderKey = 'aiProvider';
   static const String _progressBarStyleKey = 'progressBarStyle';
 
-  static const String _animationTypeKey = 'animationType';
   static const String _selectedCountryPlaylistIdKey =
       'selectedCountryPlaylistId';
   static const String _isGridViewKey = 'isGridView';
@@ -42,8 +37,6 @@ class SettingsProvider with ChangeNotifier {
   static const String _includedExtensionsKey = 'includedExtensions';
   static const String _excludedExtensionsKey = 'excludedExtensions';
 
-  static const String _adaptiveColorKey = 'adaptiveColor';
-  static const String _backupAccentColorKey = 'backupAccentColor';
   static const String _updateChannelKey = 'updateChannel';
   static const String _updateCheckEnabledKey = 'updateCheckEnabled';
 
@@ -72,18 +65,11 @@ class SettingsProvider with ChangeNotifier {
   bool _headsetControlsEnabled = true;
   bool _notificationsEnabled = true;
   String _language = 'English';
-  Color _accentColor =
-      MainScreenColors.secondaryPink; // default accent (first swatch)
-  Color? _artworkAccent;
-  bool _artworkAccentEnabled = false;
   String _progressBarStyle = 'Default';
 
-  String _animationType = 'Animation 1';
   bool _isGridView = true;
 
   String? _selectedCountryPlaylistId;
-  bool _adaptiveColorEnabled = false;
-  int? _backupAccentColorValue;
 
   bool _sleepTimerFadeEnabled = false;
   int _maxConcurrentDownloads = 3;
@@ -110,15 +96,7 @@ class SettingsProvider with ChangeNotifier {
   String get theme => 'Dark';
   bool get notificationsEnabled => _notificationsEnabled;
   String get language => _language;
-  Color get accentColor => _accentColor;
-  Color? get artworkAccent => _artworkAccent;
-  bool get artworkAccentEnabled => _artworkAccentEnabled;
-  Color get effectiveAccentColor => ImmersivePalette.resolve(
-    userAccent: _accentColor,
-    artworkAccent: _artworkAccent,
-    artworkAccentEnabled: _artworkAccentEnabled,
-    adaptiveColorEnabled: _adaptiveColorEnabled,
-  );
+  Color get accentColor => Colors.white;
   bool get isGridView => _isGridView;
 
   List<String> get includedFolders => _includedFolders;
@@ -126,8 +104,6 @@ class SettingsProvider with ChangeNotifier {
   int get minSongDuration => _minSongDuration;
   List<String> get includedExtensions => _includedExtensions;
   List<String> get excludedExtensions => _excludedExtensions;
-
-  bool get adaptiveColorEnabled => _adaptiveColorEnabled;
 
   String? get selectedCountryPlaylistId => _selectedCountryPlaylistId;
 
@@ -139,7 +115,6 @@ class SettingsProvider with ChangeNotifier {
   String get lyricsProvider => _lyricsProvider;
   String get progressBarStyle => _progressBarStyle;
 
-  String get animationType => _animationType;
   String? get geminiApiKeyValue => _geminiApiKeyValue;
   String? get openAiApiKeyValue => _openAiApiKeyValue;
   String get aiProvider => _aiProvider;
@@ -231,12 +206,6 @@ class SettingsProvider with ChangeNotifier {
   set progressBarStyle(String value) {
     _progressBarStyle = value;
     _saveToPrefs(_progressBarStyleKey, value);
-    notifyListeners();
-  }
-
-  set animationType(String value) {
-    _animationType = value;
-    _saveToPrefs(_animationTypeKey, value);
     notifyListeners();
   }
 
@@ -437,61 +406,6 @@ class SettingsProvider with ChangeNotifier {
     }
   }
 
-  set accentColor(Color value) {
-    _accentColor = value;
-    _artworkAccent = null;
-    _artworkAccentEnabled = false;
-    _saveToPrefs(_accentColorKey, value.toARGB32());
-    _saveToPrefs(_artworkAccentEnabledKey, false);
-    notifyListeners();
-  }
-
-  set artworkAccent(Color? value) {
-    if (_artworkAccent == value) return;
-    _artworkAccent = value;
-    notifyListeners();
-  }
-
-  set artworkAccentEnabled(bool value) {
-    if (_artworkAccentEnabled == value) return;
-    _artworkAccentEnabled = value;
-    if (!value) _artworkAccent = null;
-    _saveToPrefs(_artworkAccentEnabledKey, value);
-    notifyListeners();
-  }
-
-  Future<void> setAdaptiveColorEnabled(
-    bool value, {
-    Color? dynamicColor,
-  }) async {
-    _adaptiveColorEnabled = value;
-    final box = await SettingsStorageService.getBox();
-    await box.put(_adaptiveColorKey, value);
-
-    if (value) {
-      _artworkAccentEnabled = false;
-      _artworkAccent = null;
-      await box.put(_artworkAccentEnabledKey, false);
-      _backupAccentColorValue = _accentColor.toARGB32();
-      await box.put(_backupAccentColorKey, _backupAccentColorValue!);
-
-      if (dynamicColor != null) {
-        _accentColor = dynamicColor;
-        await box.put(_accentColorKey, _accentColor.toARGB32());
-      }
-    } else {
-      final backup = box.get(_backupAccentColorKey) as int?;
-      if (backup != null) {
-        _accentColor = Color(backup);
-        await box.put(_accentColorKey, _accentColor.toARGB32());
-        _backupAccentColorValue = null;
-        await box.delete(_backupAccentColorKey);
-      }
-    }
-
-    notifyListeners();
-  }
-
   Future<void> setSelectedCountryPlaylistId(String value) async {
     _selectedCountryPlaylistId = value;
     final box = await SettingsStorageService.getBox();
@@ -522,11 +436,6 @@ class SettingsProvider with ChangeNotifier {
         : savedLyricsProvider;
     _progressBarStyle = (box.get(_progressBarStyleKey) as String?) ?? 'Default';
 
-    final savedAnimationType =
-        (box.get(_animationTypeKey) as String?) ?? 'Default';
-    _animationType = savedAnimationType == 'static'
-        ? 'Default'
-        : savedAnimationType;
     _isGridView = (box.get(_isGridViewKey) as bool?) ?? true;
 
     _includedFolders = _decodeStringList(box.get(_includedFoldersKey));
@@ -537,19 +446,6 @@ class SettingsProvider with ChangeNotifier {
       fallback: ['.mp3', '.m4a', '.wav', '.flac', '.ogg'],
     );
     _excludedExtensions = _decodeStringList(box.get(_excludedExtensionsKey));
-
-    final accentColorValue = box.get(_accentColorKey) as int?;
-    if (accentColorValue != null) {
-      _accentColor = Color(accentColorValue);
-    } else {
-      _accentColor = MainScreenColors.secondaryPink;
-    }
-
-    _artworkAccentEnabled =
-        (box.get(_artworkAccentEnabledKey) as bool?) ?? false;
-    _artworkAccent = null;
-    _adaptiveColorEnabled = (box.get(_adaptiveColorKey) as bool?) ?? false;
-    _backupAccentColorValue = box.get(_backupAccentColorKey) as int?;
 
     _selectedCountryPlaylistId =
         box.get(_selectedCountryPlaylistIdKey) as String?;

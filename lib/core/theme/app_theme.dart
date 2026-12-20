@@ -41,21 +41,21 @@ extension MusiXThemeContext on BuildContext {
 class AppTheme {
   static ThemeData lightTheme(Color accentColor) => _build(
     ThemeData.light(),
-    accentColor,
+    Colors.white,
     surface: MainScreenColors.lightSurfaceColor,
     text: MainScreenColors.lightTextColor,
   );
 
   static ThemeData darkTheme(Color accentColor) => _build(
     ThemeData.dark(),
-    accentColor,
+    Colors.white,
     surface: MainScreenColors.darkSurfaceColor,
     text: MainScreenColors.darkTextColor,
   );
 
   static ThemeData immersiveDarkTheme(Color accentColor) => _buildImmersive(
     ThemeData.dark(),
-    accentColor,
+    Colors.white,
     brightness: Brightness.dark,
   );
 
@@ -169,10 +169,8 @@ class AppTheme {
         },
       ),
       primaryColor: accentColor,
-      // Transparent on purpose: the app-wide AnimatedAppBackground is painted
-      // behind the navigator, and every Scaffold reveals it by leaving its own
-      // background unset. A screen that wants a solid surface should set one
-      // explicitly rather than relying on the scaffold colour.
+      // Transparent scaffolds reveal the solid app backdrop beneath the
+      // navigator. Screens that need a raised surface set one explicitly.
       scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: AppBarTheme(
         backgroundColor: surface,

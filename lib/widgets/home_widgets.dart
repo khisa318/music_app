@@ -67,7 +67,7 @@ class FloatingNavDock extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFC042FF) : Colors.transparent,
+          color: isSelected ? Colors.white : Colors.transparent,
           shape: BoxShape.circle,
         ),
         child: Icon(
@@ -149,12 +149,12 @@ class _FilterPillsState extends State<FilterPills> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFFC042FF)
+                    ? Colors.white
                     : Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFFC042FF)
+                      ? Colors.white
                       : Colors.white.withValues(alpha: 0.12),
                 ),
               ),

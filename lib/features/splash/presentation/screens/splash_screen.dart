@@ -3,12 +3,6 @@ import '../../../onboarding/presentation/screens/intro_screen.dart';
 import '../../../main_screen/router/display_route.dart';
 import '../../../../core/services/settings_storage_service.dart';
 
-class MusiXColors {
-  static const Color primaryPurple = Color(0xFF7B2FF7);
-  static const Color secondaryBlue = Color(0xFF00C6FF);
-  static const Color backgroundColor = Color(0xFF000000);
-}
-
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -97,52 +91,30 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
+                    SizedBox(
                       width: _getResponsiveLogoSize(size),
                       height: _getResponsiveLogoSize(size),
-                      decoration: BoxDecoration(
-                        boxShadow: [
-                          BoxShadow(
-                            color: MusiXColors.primaryPurple.withValues(
-                              alpha: 0.45 * _opacityAnimation.value,
-                            ),
-                            blurRadius: 40,
-                            spreadRadius: 10,
-                          ),
-                          BoxShadow(
-                            color: MusiXColors.secondaryBlue.withValues(
-                              alpha: 0.35 * _opacityAnimation.value,
-                            ),
-                            blurRadius: 60,
-                            spreadRadius: 15,
-                          ),
-                        ],
-                      ),
-                      child: Image.asset(
-                        'assets/splash_logo.png',
-                        fit: BoxFit.contain,
+                      child: ColorFiltered(
+                        colorFilter: const ColorFilter.mode(
+                          Colors.white,
+                          BlendMode.srcIn,
+                        ),
+                        child: Image.asset(
+                          'assets/splash_logo.png',
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
 
                     const SizedBox(height: 28),
 
-                    ShaderMask(
-                      shaderCallback: (bounds) {
-                        return const LinearGradient(
-                          colors: [
-                            MusiXColors.primaryPurple,
-                            MusiXColors.secondaryBlue,
-                          ],
-                        ).createShader(bounds);
-                      },
-                      child: Text(
-                        "MusiX",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: _getResponsiveFontSize(size),
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2,
-                        ),
+                    Text(
+                      "MusiX",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: _getResponsiveFontSize(size),
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
                       ),
                     ),
 

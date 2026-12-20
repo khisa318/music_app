@@ -22,7 +22,6 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import 'core/constants/app_locales.dart';
 import 'core/constants/app_text_styles.dart';
 import 'core/immersive/immersive_app_backdrop.dart';
-import 'core/immersive/immersive_palette.dart';
 import 'core/providers/connectivity_provider.dart';
 import 'core/providers/download_provider.dart';
 import 'core/providers/favorite_artist_provider.dart';
@@ -41,7 +40,6 @@ import 'core/services/push_notification_service.dart';
 import 'core/services/related_song_service.dart';
 
 import 'core/theme/app_theme.dart';
-import 'core/widgets/animated_app_background.dart';
 
 import 'features/home/data/providers/home_screen_provider.dart';
 import 'features/home/data/providers/covers_and_remixes_provider.dart';
@@ -634,10 +632,6 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final settingsProvider = Provider.of<SettingsProvider>(context);
-    final playerService = Provider.of<PlayerProvider>(
-      context,
-      listen: false,
-    ).playerService;
 
     return MaterialApp(
       navigatorKey: settingsProvider.navigatorKey,
@@ -660,30 +654,11 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
         final width = MediaQuery.sizeOf(context).width;
         final isMobile =
             !kIsWeb && width < 600 && (Platform.isAndroid || Platform.isIOS);
-        final background = isMobile
-            ? ValueListenableBuilder<Color>(
-                valueListenable: playerService.backgroundColorNotifier,
-                builder: (context, artworkColor, _) {
-                  final tint = ImmersivePalette.resolve(
-                    userAccent: settingsProvider.accentColor,
-                    artworkAccent: artworkColor == Colors.black
-                        ? settingsProvider.artworkAccent
-                        : artworkColor,
-                    artworkAccentEnabled: settingsProvider.artworkAccentEnabled,
-                    adaptiveColorEnabled: settingsProvider.adaptiveColorEnabled,
-                  );
-                  return ImmersiveAppBackdrop(
-                    tint: tint,
-                    reduceEffects: settingsProvider.reduceEffectsEnabled,
-                  );
-                },
-              )
-            : const AnimatedAppBackground();
 
         Widget appContent = Stack(
           alignment: Alignment.topLeft,
           children: [
-            Positioned.fill(child: background),
+            const Positioned.fill(child: ImmersiveAppBackdrop()),
             ConnectivityListener(child: child ?? const SizedBox.shrink()),
           ],
         );

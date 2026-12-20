@@ -15,46 +15,33 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  group('AppTheme carries the accent', () {
-    test('the light theme takes its primary from the accent', () {
+  group('AppTheme uses monochrome controls', () {
+    test('the light theme ignores the selected accent', () {
       final theme = AppTheme.lightTheme(_pink);
 
-      expect(theme.primaryColor, _pink);
-      expect(theme.colorScheme.primary, _pink);
-      expect(_accentOf(theme), _pink);
+      expect(theme.primaryColor, Colors.white);
+      expect(theme.colorScheme.primary, Colors.white);
+      expect(_accentOf(theme), Colors.white);
     });
 
-    test('the dark theme takes its primary from the same accent', () {
+    test('the dark theme ignores the selected accent', () {
       final theme = AppTheme.darkTheme(_pink);
 
-      expect(theme.primaryColor, _pink);
-      expect(theme.colorScheme.primary, _pink);
-      expect(_accentOf(theme), _pink);
+      expect(theme.primaryColor, Colors.white);
+      expect(theme.colorScheme.primary, Colors.white);
+      expect(_accentOf(theme), Colors.white);
     });
 
-    test('picking another accent rebuilds the theme around it', () {
-      final before = AppTheme.lightTheme(_pink);
-      final after = AppTheme.lightTheme(_gold);
-
-      expect(before.colorScheme.primary, isNot(after.colorScheme.primary));
-      expect(after.colorScheme.primary, _gold);
-      expect(_accentOf(after), _gold);
-    });
-
-    test('the accent never falls back to the old hardcoded sky blue', () {
-      for (final accent in MainScreenColors.accentColors) {
-        expect(AppTheme.lightTheme(accent).colorScheme.primary, accent);
-        expect(AppTheme.darkTheme(accent).colorScheme.primary, accent);
-      }
+    test('the app background palette is pure black and white', () {
+      expect(MainScreenColors.darkBackgroundColor, Colors.black);
+      expect(MainScreenColors.darkTextColor, Colors.white);
     });
 
     test('the scaffold is transparent so the animated background shows', () {
       final light = AppTheme.lightTheme(_pink);
       final dark = AppTheme.darkTheme(_pink);
 
-      // The app-wide AnimatedAppBackground is painted behind the navigator, so
-      // a scaffold must not paint over it. Screens that want a solid surface
-      // set one explicitly.
+      // The app-wide black backdrop is painted behind transparent scaffolds.
       expect(light.scaffoldBackgroundColor, Colors.transparent);
       expect(dark.scaffoldBackgroundColor, Colors.transparent);
 
@@ -76,15 +63,22 @@ void main() {
   group('Immersive theme', () {
     const accent = Color(0xFFFF4F7B);
 
-    test('a fresh install starts on the Immersive rose accent', () {
-      expect(MainScreenColors.secondaryPink, accent);
-    });
+    test(
+      'immersive theme forces white controls regardless of saved accent',
+      () {
+        expect(MainScreenColors.secondaryPink, Colors.white);
+        final theme = AppTheme.immersiveDarkTheme(accent);
+
+        expect(theme.colorScheme.primary, Colors.white);
+        expect(theme.extension<MusiXAccent>()!.color, Colors.white);
+      },
+    );
 
     test('dark immersive theme uses black chrome and Inter type', () {
       final theme = AppTheme.immersiveDarkTheme(accent);
 
       expect(theme.scaffoldBackgroundColor, Colors.transparent);
-      expect(theme.colorScheme.primary, accent);
+      expect(theme.colorScheme.primary, Colors.white);
       expect(theme.colorScheme.surface, ImmersiveTokens.page);
       expect(theme.appBarTheme.backgroundColor, Colors.transparent);
       expect(theme.dialogTheme.backgroundColor, ImmersiveTokens.raisedSurface);
@@ -92,7 +86,7 @@ void main() {
         theme.textTheme.bodyLarge?.fontFamily,
         startsWith(ImmersiveTokens.fontFamily),
       );
-      expect(theme.extension<MusiXAccent>()!.color, accent);
+      expect(theme.extension<MusiXAccent>()!.color, Colors.white);
     });
 
     test('immersive theme remains dark with readable text contrast', () {
@@ -100,10 +94,7 @@ void main() {
 
       expect(theme.brightness, Brightness.dark);
       expect(theme.colorScheme.onSurface, ImmersiveTokens.textPrimary);
-      expect(
-        theme.textTheme.bodyMedium?.color,
-        ImmersiveTokens.textSecondary,
-      );
+      expect(theme.textTheme.bodyMedium?.color, ImmersiveTokens.textSecondary);
     });
   });
 
@@ -154,7 +145,7 @@ void main() {
         ),
       );
 
-      expect(resolved, _gold);
+      expect(resolved, Colors.white);
     });
 
     testWidgets('falls back to the app default when a theme has none', (
@@ -173,7 +164,7 @@ void main() {
         ),
       );
 
-      expect(resolved, MainScreenColors.secondaryPink);
+      expect(resolved, Colors.white);
     });
   });
 }

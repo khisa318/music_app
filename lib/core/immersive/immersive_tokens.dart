@@ -5,15 +5,15 @@ class ImmersiveTokens {
 
   static const Color page = Color(0xFF000000);
   static const Color raisedSurface = Color(0xFF1C1C1E);
-  static const Color glassFill = Color(0xE02C2C34);
-  static const Color glassTint = Color(0x6B1C1C22);
-  static const Color glassTintLarge = Color(0x991C1C22);
+  static const Color glassFill = Color(0xE02C2C2C);
+  static const Color glassTint = Color(0x6B1C1C1E);
+  static const Color glassTintLarge = Color(0x991C1C1E);
   static const Color glassEdge = Color(0x1FFFFFFF);
   static const Color separator = Color(0x1AFFFFFF);
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0x99FFFFFF);
   static const Color textTertiary = Color(0x61FFFFFF);
-  static const Color accent = Color(0xFFFF4F7B);
+  static const Color accent = Color(0xFFFFFFFF);
   static const Color destructive = Color(0xFFFF453A);
   static const Color lightPrimaryText = Color(0xFF121212);
   static const Color lightSecondaryText = Color(0xFF6E6E73);

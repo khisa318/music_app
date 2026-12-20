@@ -1,7 +1,5 @@
-import 'dart:ui';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:liquidum/liquidum.dart';
@@ -10,7 +8,6 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/immersive/immersive_glass.dart';
 import '../../../../core/immersive/immersive_liquid_glass.dart';
-import '../../../../core/immersive/immersive_palette.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/download_provider.dart';
 import '../../../../core/providers/favorite_song_provider.dart';
@@ -45,9 +42,7 @@ class ImmersiveFullPlayerScreen extends StatefulWidget {
       _ImmersiveFullPlayerScreenState();
 }
 
-class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _bgController;
+class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
   late PlayerProvider _playerProvider;
   late QueueProvider _queueProvider;
   late PlayerService _playerService;
@@ -61,211 +56,95 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen>
   @override
   void initState() {
     super.initState();
-    _bgController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 18),
-    )..repeat(reverse: true);
     _playerProvider = Provider.of<PlayerProvider>(context, listen: false);
     _queueProvider = Provider.of<QueueProvider>(context, listen: false);
     _playerService = _playerProvider.playerService;
-    _playerService.backgroundColorNotifier.addListener(_syncArtworkAccent);
-    _syncArtworkAccent();
-  }
-
-  void _syncArtworkAccent() {
-    if (!mounted) return;
-    final settings = Provider.of<SettingsProvider>(context, listen: false);
-    if (!settings.artworkAccentEnabled || settings.adaptiveColorEnabled) return;
-    settings.artworkAccent = _playerService.backgroundColorNotifier.value;
   }
 
   @override
   void dispose() {
-    _playerService.backgroundColorNotifier.removeListener(_syncArtworkAccent);
-    _bgController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsProvider>();
     final player = context.watch<PlayerProvider>();
     final queue = context.watch<QueueProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accentTarget = ImmersivePalette.resolve(
-      userAccent: settings.accentColor,
-      artworkAccent: settings.artworkAccent,
-      artworkAccentEnabled: settings.artworkAccentEnabled,
-      adaptiveColorEnabled: settings.adaptiveColorEnabled,
-    );
-    final reduceEffects = settings.reduceEffectsEnabled;
-    if (reduceEffects && _bgController.isAnimating) {
-      _bgController.stop();
-    } else if (!reduceEffects && !_bgController.isAnimating) {
-      _bgController.repeat(reverse: true);
-    }
+    const accent = Colors.white;
 
-    return TweenAnimationBuilder<Color?>(
-      tween: ColorTween(end: accentTarget),
-      duration: Duration(milliseconds: reduceEffects ? 0 : 600),
-      curve: Curves.easeOutCubic,
-      builder: (context, accentValue, _) {
-        final accent = accentValue ?? accentTarget;
-        return AnimatedBuilder(
-          animation: _bgController,
-          builder: (context, _) {
-            final t = reduceEffects ? 0.35 : _bgController.value;
-            return Scaffold(
-              backgroundColor: Colors.black,
-              body: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _buildBackdrop(accent, t, player),
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.18),
-                            Colors.black.withValues(alpha: 0.45),
-                            Colors.black.withValues(alpha: 0.82),
-                          ],
-                        ),
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Colors.black),
+          SafeArea(
+            child: GestureDetector(
+              onVerticalDragUpdate: (d) {
+                _dragVelocity = d.primaryDelta ?? _dragVelocity;
+                setState(
+                  () => _dragOffset = (_dragOffset + d.delta.dy).clamp(
+                    0.0,
+                    260.0,
+                  ),
+                );
+              },
+              onVerticalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? _dragVelocity;
+                final shouldDismiss = _dragOffset > 120 || velocity > 900;
+                if (shouldDismiss) {
+                  widget.onMinimize();
+                }
+                setState(() {
+                  _dragOffset = 0;
+                  _dragVelocity = 0;
+                });
+              },
+              child: Transform.translate(
+                offset: Offset(0, _dragOffset),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    _buildDismissStrip(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: _buildTopBar(context, isDark, accent, player),
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final wide = constraints.maxWidth > 900;
+                          final content = wide
+                              ? _buildWideContent(
+                                  context,
+                                  isDark,
+                                  accent,
+                                  player,
+                                  queue,
+                                  constraints,
+                                )
+                              : _buildNarrowContent(
+                                  context,
+                                  isDark,
+                                  accent,
+                                  player,
+                                  queue,
+                                  constraints,
+                                );
+                          return AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: content,
+                          );
+                        },
                       ),
                     ),
-                  ),
-                  SafeArea(
-                    child: GestureDetector(
-                      onVerticalDragUpdate: (d) {
-                        _dragVelocity = d.primaryDelta ?? _dragVelocity;
-                        setState(
-                          () => _dragOffset = (_dragOffset + d.delta.dy).clamp(
-                            0.0,
-                            260.0,
-                          ),
-                        );
-                      },
-                      onVerticalDragEnd: (details) {
-                        final velocity =
-                            details.primaryVelocity ?? _dragVelocity;
-                        final shouldDismiss =
-                            _dragOffset > 120 || velocity > 900;
-                        if (shouldDismiss) {
-                          widget.onMinimize();
-                        }
-                        setState(() {
-                          _dragOffset = 0;
-                          _dragVelocity = 0;
-                        });
-                      },
-                      child: Transform.translate(
-                        offset: Offset(0, _dragOffset),
-                        child: Column(
-                          children: [
-                            const SizedBox(height: 8),
-                            _buildDismissStrip(),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              child: _buildTopBar(
-                                context,
-                                isDark,
-                                accent,
-                                player,
-                              ),
-                            ),
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final wide = constraints.maxWidth > 900;
-                                  final content = wide
-                                      ? _buildWideContent(
-                                          context,
-                                          isDark,
-                                          accent,
-                                          player,
-                                          queue,
-                                          constraints,
-                                        )
-                                      : _buildNarrowContent(
-                                          context,
-                                          isDark,
-                                          accent,
-                                          player,
-                                          queue,
-                                          constraints,
-                                        );
-                                  return AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 220),
-                                    child: content,
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildBackdrop(Color accent, double t, PlayerProvider player) {
-    final thumb = player.currentSong?.thumbnails.isNotEmpty == true
-        ? player.currentSong!.thumbnails.last.url
-        : (player.currentLocalSong?['thumbnail']?.toString() ?? '');
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (thumb.isNotEmpty && thumb.startsWith('http'))
-          Opacity(
-            opacity: 0.28,
-            child: CachedNetworkImage(
-              imageUrl: thumb,
-              fit: BoxFit.cover,
-              errorWidget: (_, error, stackTrace) => const SizedBox.shrink(),
             ),
           ),
-        Container(color: Colors.black.withValues(alpha: 0.35)),
-        _blob(
-          Alignment(-0.8 + (t * 0.5), -0.7 + (t * 0.25)),
-          accent.withValues(alpha: 0.42),
-          320,
-        ),
-        _blob(
-          Alignment(0.9 - (t * 0.35), -0.2 + (t * 0.2)),
-          accent.withValues(alpha: 0.24),
-          260,
-        ),
-        _blob(
-          Alignment(-0.2 + (t * 0.2), 0.85 - (t * 0.3)),
-          const Color(0xFF6B4DFF).withValues(alpha: 0.18),
-          300,
-        ),
-        BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
-          child: const SizedBox.expand(),
-        ),
-      ],
-    );
-  }
-
-  Widget _blob(Alignment alignment, Color color, double size) {
-    return Align(
-      alignment: alignment,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+        ],
       ),
     );
   }

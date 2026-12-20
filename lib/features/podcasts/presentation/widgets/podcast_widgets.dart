@@ -56,19 +56,8 @@ class PodcastArtwork extends StatelessWidget {
   }
 
   Widget _fallback(BuildContext context) {
-    final accent = context.accentColor;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent.withValues(alpha: 0.55),
-            MainScreenColors.primaryPurple.withValues(alpha: 0.7),
-            MainScreenColors.backgroundColor,
-          ],
-        ),
-      ),
+      decoration: BoxDecoration(color: MainScreenColors.backgroundColor),
       child: Center(
         child: Icon(
           _podcastIconFallback,
@@ -755,14 +744,14 @@ class PodcastCategoryTile extends StatelessWidget {
   ];
 
   static const _colors = <List<Color>>[
-    [Color(0xFFFF7A00), Color(0xFFFF3D71)],
-    [Color(0xFF3D8BFF), Color(0xFF6B4EFF)],
-    [Color(0xFF13B98A), Color(0xFF0E8C7A)],
-    [Color(0xFF6C63FF), Color(0xFF3F51B5)],
-    [Color(0xFF00B4DB), Color(0xFF0083B0)],
-    [Color(0xFFFF63B8), Color(0xFFB863FF)],
-    [Color(0xFFFF6363), Color(0xFFB02E5C)],
-    [Color(0xFF5B5F97), Color(0xFF2B2D42)],
+    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
+    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
+    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
+    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
+    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
+    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
+    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
+    [Color(0xFF2C2C34), Color(0xFF1C1C1E)],
   ];
 
   @override

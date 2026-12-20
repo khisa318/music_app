@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'package:provider/provider.dart';
@@ -16,7 +15,6 @@ import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/services/player_service.dart';
-import '../../../../shared/animations/background_animation.dart';
 import '../../../equalizer/presentation/screens/equalizer_screen.dart';
 import '../widgets/lyrics_display.dart';
 import '../widgets/player_components.dart';
@@ -185,167 +183,78 @@ class PlayerUIState extends State<PlayerUI>
     return AnimatedBuilder(
       animation: _animationController,
       builder: (context, child) {
-        return ValueListenableBuilder<Color>(
-          valueListenable: _playerService.backgroundColorNotifier,
-          builder: (context, backgroundColor, child) {
-            if (widget.isEmbedded) {
-              return Opacity(
-                opacity: _miniPlayerOpacityAnimation.value,
-                child: GestureDetector(
-                  onVerticalDragUpdate: (details) {
-                    setState(() {
-                      _dragOffset += details.primaryDelta!;
-                      _dragOffset = _dragOffset.clamp(-25.0, 0.0);
-                    });
-                  },
-                  onVerticalDragEnd: (details) {
-                    if (_dragOffset < -20) {
-                      widget.onExpand();
-                    }
-                    setState(() {
-                      _dragOffset = 0.0;
-                    });
-                  },
-                  child: Transform.translate(
-                    offset: Offset(0, _dragOffset),
-                    child: _buildMiniPlayer(accentColor),
+        if (widget.isEmbedded) {
+          return Opacity(
+            opacity: _miniPlayerOpacityAnimation.value,
+            child: GestureDetector(
+              onVerticalDragUpdate: (details) {
+                setState(() {
+                  _dragOffset += details.primaryDelta!;
+                  _dragOffset = _dragOffset.clamp(-25.0, 0.0);
+                });
+              },
+              onVerticalDragEnd: (details) {
+                if (_dragOffset < -20) {
+                  widget.onExpand();
+                }
+                setState(() {
+                  _dragOffset = 0.0;
+                });
+              },
+              child: Transform.translate(
+                offset: Offset(0, _dragOffset),
+                child: _buildMiniPlayer(accentColor),
+              ),
+            ),
+          );
+        }
+
+        return Stack(
+          children: [
+            if (_fullPlayerOpacityAnimation.value > 0)
+              Positioned.fill(
+                child: Opacity(
+                  opacity: _fullPlayerOpacityAnimation.value,
+                  child: _buildFullPlayer(true, accentColor),
+                ),
+              ),
+            if (!widget.isBottomSheet)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Opacity(
+                  opacity: _miniPlayerOpacityAnimation.value,
+                  child: GestureDetector(
+                    onVerticalDragUpdate: (details) {
+                      setState(() {
+                        _dragOffset += details.primaryDelta!;
+                        _dragOffset = _dragOffset.clamp(-25.0, 0.0);
+                      });
+                    },
+                    onVerticalDragEnd: (details) {
+                      if (_dragOffset < -20) {
+                        widget.onExpand();
+                      }
+                      setState(() {
+                        _dragOffset = 0.0;
+                      });
+                    },
+                    child: Transform.translate(
+                      offset: Offset(0, _dragOffset),
+                      child: _buildMiniPlayer(accentColor),
+                    ),
                   ),
                 ),
-              );
-            }
-
-            return Stack(
-              children: [
-                if (_fullPlayerOpacityAnimation.value > 0)
-                  Positioned.fill(
-                    child: Opacity(
-                      opacity: _fullPlayerOpacityAnimation.value,
-                      child: _buildFullPlayer(
-                        true,
-                        accentColor,
-                        backgroundColor,
-                      ),
-                    ),
-                  ),
-                if (!widget.isBottomSheet)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: Opacity(
-                      opacity: _miniPlayerOpacityAnimation.value,
-                      child: GestureDetector(
-                        onVerticalDragUpdate: (details) {
-                          setState(() {
-                            _dragOffset += details.primaryDelta!;
-                            _dragOffset = _dragOffset.clamp(-25.0, 0.0);
-                          });
-                        },
-                        onVerticalDragEnd: (details) {
-                          if (_dragOffset < -20) {
-                            widget.onExpand();
-                          }
-                          setState(() {
-                            _dragOffset = 0.0;
-                          });
-                        },
-                        child: Transform.translate(
-                          offset: Offset(0, _dragOffset),
-                          child: _buildMiniPlayer(accentColor),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
+              ),
+          ],
         );
       },
     );
   }
 
-  Widget _buildFullPlayer(
-    bool isDarkMode,
-    Color accentColor,
-    Color backgroundColor,
-  ) {
-    final settingsProvider = Provider.of<SettingsProvider>(
-      context,
-      listen: true,
-    );
-    final isDefaultAnimation = settingsProvider.animationType == 'Default';
-
-    Widget buildAnimatedBackground(bool isAnimating) {
-      final effectiveBackgroundColor = backgroundColor.withValues(alpha: 0.6);
-
-      // The numbered animations are shared with the app-wide background, so
-      // they are built through the one helper rather than a second switch that
-      // has to be kept in step by hand.
-      final Widget? numbered = buildBackgroundAnimation(
-        animationType: settingsProvider.animationType,
-        backgroundColor: effectiveBackgroundColor,
-        accentColor: accentColor,
-        isAnimating: isAnimating,
-      );
-      if (numbered != null) {
-        return numbered;
-      }
-
-      switch (settingsProvider.animationType) {
-        case 'Default':
-          return Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  backgroundColor.withValues(alpha: 0.35),
-                  backgroundColor.withValues(alpha: 0.18),
-                  Colors.black.withValues(alpha: AppDimens.opacityHigh),
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          );
-        case 'static':
-          return Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.black.withValues(alpha: AppDimens.opacityHigh),
-                  effectiveBackgroundColor,
-                  effectiveBackgroundColor,
-                  accentColor.withValues(alpha: AppDimens.opacityMedium),
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          );
-        default:
-          return Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [effectiveBackgroundColor, Colors.black],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          );
-      }
-    }
-
-    Widget buildPlayerGlassOverlay() {
-      if (!isDefaultAnimation) {
-        return Container(color: Colors.white.withValues(alpha: 0.08));
-      }
-
-      return ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(color: Colors.white.withValues(alpha: 0.06)),
-        ),
-      );
-    }
+  Widget _buildFullPlayer(bool isDarkMode, Color accentColor) {
+    Widget buildAnimatedBackground() => const ColoredBox(color: Colors.black);
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isWideScreen = screenWidth > AppDimens.breakpointWideScreen;
@@ -354,12 +263,7 @@ class PlayerUIState extends State<PlayerUI>
     if (widget.isBottomSheet) {
       return Stack(
         children: [
-          Positioned.fill(
-            child: buildAnimatedBackground(
-              _fullPlayerOpacityAnimation.value > 0,
-            ),
-          ),
-          Positioned.fill(child: buildPlayerGlassOverlay()),
+          Positioned.fill(child: buildAnimatedBackground()),
           SafeArea(
             top: false,
             child: Column(
@@ -417,12 +321,7 @@ class PlayerUIState extends State<PlayerUI>
         },
         child: Stack(
           children: [
-            Positioned.fill(
-              child: buildAnimatedBackground(
-                _fullPlayerOpacityAnimation.value > 0,
-              ),
-            ),
-            Positioned.fill(child: buildPlayerGlassOverlay()),
+            Positioned.fill(child: buildAnimatedBackground()),
             SafeArea(
               top: false,
               child: Column(
