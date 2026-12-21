@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -10,13 +12,20 @@ import '../../../../core/providers/connectivity_provider.dart';
 part '../../../../generated/home_screen_provider.g.dart';
 
 class HomeScreenProvider with ChangeNotifier {
-  final YTMusic _ytMusic = GetIt.I<YTMusic>();
+  HomeScreenProvider({YTMusic? ytMusic})
+    : _ytMusicOverride = ytMusic {
+    _restoreCachedHomeSections();
+  }
+
+  final YTMusic? _ytMusicOverride;
+  YTMusic get _ytMusic => _ytMusicOverride ?? GetIt.I<YTMusic>();
   final _collectionEquality = const DeepCollectionEquality();
 
   bool isHomeSectionsLoading = true;
   String _error = '';
   bool _isOfflineMode = false;
   bool _isLoadingHomeSections = false;
+  bool _isRevalidatingHomeSections = false;
   bool _hasInitialized = false;
 
   List<dynamic> _homeSections = [];
@@ -25,12 +34,15 @@ class HomeScreenProvider with ChangeNotifier {
   // V3 stores tracks as SongContentItemDTO; V2 entries were unreadable because
   // the contents list was cast to List<ContentItemDTO> while holding
   // SongInfoDTO values.
+  static const String _cacheBoxName = 'home_sections_cache';
   static const String _cacheKey = 'homeSectionsV3';
   static const String _cacheTimestampKey = 'lastFetchTimeV3';
 
   String get error => _error;
   List<dynamic> get homeSections => _homeSections;
   bool get isOfflineMode => _isOfflineMode;
+  bool get _canUseNetwork =>
+      _connectivityProvider?.canPerformNetworkOperations() ?? false;
 
   /// The genuine YouTube Music "Listen again" shelf, surfaced as the Speed Dial.
   ///
@@ -111,6 +123,28 @@ class HomeScreenProvider with ChangeNotifier {
     }
   }
 
+  void _restoreCachedHomeSections() {
+    if (!Hive.isBoxOpen(_cacheBoxName)) return;
+    try {
+      _applyCachedSections(Hive.box<dynamic>(_cacheBoxName).get(_cacheKey));
+    } catch (e) {
+      debugPrint('Error restoring home sections from cache: $e');
+    }
+  }
+
+  void _applyCachedSections(dynamic cachedData) {
+    if (cachedData is! List) return;
+    final sections = cachedData
+        .whereType<HomeSectionDTO>()
+        .map((dto) => dto.toHomeSection())
+        .where((section) => section.contents.isNotEmpty)
+        .toList();
+    if (sections.isNotEmpty &&
+        !_collectionEquality.equals(_homeSections, sections)) {
+      _homeSections = sections;
+    }
+  }
+
   Future<void> initialize() async {
     try {
       await loadHomeSections();
@@ -127,19 +161,53 @@ class HomeScreenProvider with ChangeNotifier {
       return;
     }
     _isLoadingHomeSections = true;
-    isHomeSectionsLoading = true;
-    notifyListeners();
+    var shouldRevalidate = false;
 
     try {
       if (forceRefresh) {
+        isHomeSectionsLoading = _homeSections.isEmpty;
+        notifyListeners();
         await _fetchHomeSectionsFromAPI(notify: false);
       } else {
-        await _loadHomeSectionsFromCache(notify: false);
+        await loadSavedHomeSections();
+
+        if (_homeSections.isNotEmpty) {
+          isHomeSectionsLoading = false;
+          _isOfflineMode = !_canUseNetwork;
+          if (!_isOfflineMode) _error = '';
+          shouldRevalidate = true;
+          notifyListeners();
+        } else {
+          isHomeSectionsLoading = true;
+          notifyListeners();
+          if (_canUseNetwork) {
+            await _fetchHomeSectionsFromAPI(notify: false);
+          } else {
+            _isOfflineMode = true;
+            _error = 'no_cached_data'.tr();
+          }
+        }
       }
       _hasInitialized = true;
     } finally {
       _isLoadingHomeSections = false;
       isHomeSectionsLoading = false;
+      _hasInitialized = _homeSections.isNotEmpty;
+      notifyListeners();
+    }
+
+    if (shouldRevalidate) {
+      unawaited(_revalidateHomeSectionsInBackground());
+    }
+  }
+
+  Future<void> _revalidateHomeSectionsInBackground() async {
+    if (_isRevalidatingHomeSections || !_canUseNetwork) return;
+    _isRevalidatingHomeSections = true;
+    try {
+      await _fetchHomeSectionsFromAPI(notify: false);
+    } finally {
+      _isRevalidatingHomeSections = false;
       notifyListeners();
     }
   }
@@ -156,82 +224,35 @@ class HomeScreenProvider with ChangeNotifier {
           .toList();
       if (dtos.isEmpty) return;
 
-      final box = await Hive.openBox<dynamic>('home_sections_cache');
+      final box = await Hive.openBox<dynamic>(_cacheBoxName);
       await box.put(_cacheKey, dtos);
-      await box.put(_cacheTimestampKey, DateTime.now().millisecondsSinceEpoch);
+      await _touchHomeSectionsCacheTimestamp();
     } catch (e) {
       debugPrint('Error saving home sections: $e');
     }
   }
 
+  Future<void> _touchHomeSectionsCacheTimestamp() async {
+    try {
+      final box = await Hive.openBox<dynamic>(_cacheBoxName);
+      await box.put(_cacheTimestampKey, DateTime.now().millisecondsSinceEpoch);
+    } catch (e) {
+      debugPrint('Error updating home sections cache timestamp: $e');
+    }
+  }
+
   Future<void> loadSavedHomeSections() async {
     try {
-      final box = await Hive.openBox<dynamic>('home_sections_cache');
-      final cachedData = box.get(_cacheKey);
-      if (cachedData is List) {
-        final newSections = cachedData
-            .whereType<HomeSectionDTO>()
-            .map((dto) => dto.toHomeSection())
-            .where((section) => section.contents.isNotEmpty)
-            .toList();
-        if (newSections.isNotEmpty &&
-            !_collectionEquality.equals(_homeSections, newSections)) {
-          _homeSections = newSections;
-        }
-      }
+      final box = await Hive.openBox<dynamic>(_cacheBoxName);
+      _applyCachedSections(box.get(_cacheKey));
       debugPrint('Loaded home sections from cache');
     } catch (e) {
       debugPrint('Error loading home sections: $e');
     }
   }
 
-  Future<void> _loadHomeSectionsFromCache({bool notify = true}) async {
-    if (notify) {
-      isHomeSectionsLoading = true;
-      notifyListeners();
-    }
-    try {
-      await loadSavedHomeSections();
-
-      final box = await Hive.openBox<dynamic>('home_sections_cache');
-      final lastFetchTime = box.get(_cacheTimestampKey) as int?;
-      bool needsRefresh = false;
-
-      if (lastFetchTime != null) {
-        final lastFetch = DateTime.fromMillisecondsSinceEpoch(lastFetchTime);
-        if (DateTime.now().difference(lastFetch).inHours >= 4) {
-          needsRefresh = true;
-          debugPrint('Cache is older than 4 hours, fetching from API.');
-        }
-      } else if (_homeSections.isNotEmpty) {
-        needsRefresh = true;
-      }
-
-      if ((_homeSections.isEmpty || needsRefresh) &&
-          (_connectivityProvider?.canPerformNetworkOperations() ?? false)) {
-        await _fetchHomeSectionsFromAPI(notify: false);
-      } else if (_homeSections.isEmpty) {
-        _isOfflineMode = true;
-        _error = 'no_cached_data'.tr();
-        debugPrint('No cached data and no internet connection');
-      } else {
-        _isOfflineMode =
-            !(_connectivityProvider?.canPerformNetworkOperations() ?? false);
-      }
-    } catch (e) {
-      debugPrint('Error loading home sections from cache: $e');
-      _homeSections = [];
-      _isOfflineMode = true;
-    } finally {
-      if (notify) {
-        isHomeSectionsLoading = false;
-        notifyListeners();
-      }
-    }
-  }
-
   Future<void> _fetchHomeSectionsFromAPI({bool notify = true}) async {
-    if (!(_connectivityProvider?.canPerformNetworkOperations() ?? false)) {
+    if (!_canUseNetwork) {
       debugPrint('No internet connection - skipping API call');
       _isOfflineMode = true;
       return;
@@ -254,6 +275,8 @@ class HomeScreenProvider with ChangeNotifier {
       if (!_collectionEquality.equals(_homeSections, newSections)) {
         _homeSections = newSections;
         await saveHomeSections();
+      } else {
+        await _touchHomeSectionsCacheTimestamp();
       }
       _isOfflineMode = false;
       _error = '';

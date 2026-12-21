@@ -142,6 +142,7 @@ Future<void> main() async {
       ];
 
       await Hive.openBox<dynamic>('app_settings');
+      await Hive.openBox<dynamic>('home_sections_cache');
 
       await Future.wait([
         settingsProvider.loadSettings(),
