@@ -169,47 +169,55 @@ class ImmersiveTabBar extends StatelessWidget {
         constraints: const BoxConstraints(
           maxWidth: ImmersiveTokens.tabBarMaxWidth,
         ),
-        child: GlassTabBar(
-          items: [
-            GlassTabItem(
-              icon: const Icon(Icons.home_rounded),
-              selectedIcon: const Icon(Icons.home_rounded),
-              label: homeLabel,
+        child: ImmersiveLiquidGlass(
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+            child: GlassTabBar(
+              items: [
+                GlassTabItem(
+                  icon: const Icon(Icons.home_rounded),
+                  selectedIcon: const Icon(Icons.home_rounded),
+                  label: homeLabel,
+                ),
+                GlassTabItem(
+                  icon: const Icon(Icons.library_music_rounded),
+                  selectedIcon: const Icon(Icons.library_music_rounded),
+                  label: libraryLabel,
+                ),
+                GlassTabItem(
+                  icon: const Icon(Icons.podcasts_rounded),
+                  selectedIcon: const Icon(Icons.podcasts_rounded),
+                  label: podcastsLabel,
+                ),
+                GlassTabItem(
+                  icon: const Icon(Icons.person_rounded),
+                  selectedIcon: const Icon(Icons.person_rounded),
+                  label: profileLabel,
+                ),
+              ],
+              search: GlassTabItem(
+                icon: const Icon(Icons.search_rounded),
+                selectedIcon: const Icon(Icons.search_rounded),
+                label: searchLabel,
+              ),
+              selectedIndex: index,
+              onSelected: onChanged,
+              onReselected: onChanged,
+              selectedColor: accent,
+              unselectedColor: inactive,
+              glassColor: Colors.transparent,
+              indicatorColor: Colors.transparent,
+              transparent: true,
+              brightness: Brightness.dark,
+              adaptive: true,
+              labelStyle: const TextStyle(
+                fontFamily: ImmersiveTokens.fontFamily,
+                fontSize: ImmersiveTokens.tabLabelSize,
+              ),
+              padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
             ),
-            GlassTabItem(
-              icon: const Icon(Icons.library_music_rounded),
-              selectedIcon: const Icon(Icons.library_music_rounded),
-              label: libraryLabel,
-            ),
-            GlassTabItem(
-              icon: const Icon(Icons.podcasts_rounded),
-              selectedIcon: const Icon(Icons.podcasts_rounded),
-              label: podcastsLabel,
-            ),
-            GlassTabItem(
-              icon: const Icon(Icons.person_rounded),
-              selectedIcon: const Icon(Icons.person_rounded),
-              label: profileLabel,
-            ),
-          ],
-          search: GlassTabItem(
-            icon: const Icon(Icons.search_rounded),
-            selectedIcon: const Icon(Icons.search_rounded),
-            label: searchLabel,
           ),
-          selectedIndex: index,
-          onSelected: onChanged,
-          onReselected: onChanged,
-          selectedColor: accent,
-          unselectedColor: inactive,
-          transparent: false,
-          brightness: Brightness.dark,
-          adaptive: true,
-          labelStyle: const TextStyle(
-            fontFamily: ImmersiveTokens.fontFamily,
-            fontSize: ImmersiveTokens.tabLabelSize,
-          ),
-          padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
         ),
       ),
     );

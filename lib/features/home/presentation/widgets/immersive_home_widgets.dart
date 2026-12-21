@@ -412,45 +412,38 @@ class ImmersiveHomeStateView extends StatelessWidget {
         ImmersiveTokens.gutter,
         8,
       ),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: ImmersiveTokens.raisedSurface.withValues(alpha: 0.82),
-          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
-          border: Border.all(color: ImmersiveTokens.glassEdge),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (type == ImmersiveHomeStateType.loading)
-              SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2, color: accent),
-              )
-            else
-              Icon(
-                type == ImmersiveHomeStateType.error
-                    ? Icons.wifi_off_rounded
-                    : Icons.music_note_rounded,
-                color: accent,
-                size: 28,
-              ),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: ImmersiveTokens.subhead,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (type == ImmersiveHomeStateType.loading)
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2, color: accent),
+            )
+          else
+            Icon(
+              type == ImmersiveHomeStateType.error
+                  ? Icons.wifi_off_rounded
+                  : Icons.music_note_rounded,
+              color: accent,
+              size: 28,
             ),
-            if (onRetry != null) ...[
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: onRetry,
-                child: Text('Retry', style: TextStyle(color: accent)),
-              ),
-            ],
+          const SizedBox(height: 12),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: ImmersiveTokens.subhead,
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: onRetry,
+              child: Text('Retry', style: TextStyle(color: accent)),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

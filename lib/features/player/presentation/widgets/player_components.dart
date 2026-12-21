@@ -55,7 +55,7 @@ class PlayerComponents {
 
     if (videoId == null || videoId.isEmpty) {
       if (localSongId != null) {
-        return _LocalArtwork(localSongId: localSongId, fallback: fallback);
+        return LocalArtwork(localSongId: localSongId, fallback: fallback);
       }
       return fallback;
     }
@@ -141,7 +141,7 @@ class PlayerComponents {
           final localSongId = _localSongId(playerProvider);
           final Widget compactChild;
           if (localSongId != null && videoId == null) {
-            compactChild = _LocalArtwork(
+            compactChild = LocalArtwork(
               localSongId: localSongId,
               fallback: _miniFallback(miniSize),
             );
@@ -899,17 +899,21 @@ class PlayerComponents {
 /// Loads a local file's embedded artwork from MediaStore by its [localSongId]
 /// and renders it full-bleed, falling back to [fallback] while loading or when
 /// the file has no artwork.
-class _LocalArtwork extends StatefulWidget {
+class LocalArtwork extends StatefulWidget {
   final int localSongId;
   final Widget fallback;
 
-  const _LocalArtwork({required this.localSongId, required this.fallback});
+  const LocalArtwork({
+    super.key,
+    required this.localSongId,
+    required this.fallback,
+  });
 
   @override
-  State<_LocalArtwork> createState() => _LocalArtworkState();
+  State<LocalArtwork> createState() => LocalArtworkState();
 }
 
-class _LocalArtworkState extends State<_LocalArtwork> {
+class LocalArtworkState extends State<LocalArtwork> {
   Uint8List? _bytes;
   bool _isLoading = true;
 
@@ -920,7 +924,7 @@ class _LocalArtworkState extends State<_LocalArtwork> {
   }
 
   @override
-  void didUpdateWidget(_LocalArtwork oldWidget) {
+  void didUpdateWidget(LocalArtwork oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.localSongId != widget.localSongId) {
       _bytes = null;

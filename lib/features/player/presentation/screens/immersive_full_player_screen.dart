@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -18,6 +20,7 @@ import '../../../../shared/components/marquee_text.dart';
 import '../../../../shared/components/player_more_song_bottomsheet.dart';
 import '../../../equalizer/presentation/screens/equalizer_screen.dart';
 import '../widgets/lyrics_display.dart';
+import '../widgets/player_components.dart' show LocalArtwork;
 import '../widgets/player_controls.dart';
 import '../widgets/queued_bottomsheet.dart';
 import '../widgets/sleep_timer_bottomsheet.dart';
@@ -407,19 +410,49 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     final thumbnail = song?.thumbnails.isNotEmpty == true
         ? song!.thumbnails.last.url
         : (local?['thumbnail']?.toString() ?? '');
-    final Widget art = thumbnail.startsWith('http')
-        ? ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: CachedNetworkImage(
-              imageUrl: thumbnail,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              placeholder: (_, url) => _artPlaceholder(size),
-              errorWidget: (_, error, stackTrace) => _artPlaceholder(size),
-            ),
-          )
-        : _artPlaceholder(size);
+    final localId = int.tryParse(local?['id']?.toString() ?? '');
+    final Widget art;
+    if (thumbnail.isNotEmpty &&
+        !thumbnail.startsWith('http') &&
+        !thumbnail.startsWith('assets/')) {
+      String path = thumbnail;
+      if (path.startsWith('file://')) {
+        try {
+          path = Uri.parse(path).toFilePath();
+        } catch (_) {
+          path = path.replaceFirst('file://', '');
+        }
+      }
+      art = ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.file(
+          File(path),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, error, stackTrace) => _artPlaceholder(size),
+        ),
+      );
+    } else if (localId != null) {
+      art = LocalArtwork(
+        localSongId: localId,
+        fallback: _artPlaceholder(size),
+      );
+    } else if (thumbnail.startsWith('http')) {
+      art = ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: CachedNetworkImage(
+          imageUrl: thumbnail,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          placeholder: (_, url) => _artPlaceholder(size),
+          errorWidget: (_, error, stackTrace) => _artPlaceholder(size),
+        ),
+      );
+    } else {
+      art = _artPlaceholder(size);
+    }
 
     return GestureDetector(
       onHorizontalDragEnd: (details) {

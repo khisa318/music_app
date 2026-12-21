@@ -236,10 +236,13 @@ class _ImmersiveMobileMainScreenState extends State<ImmersiveMobileMainScreen> {
                 _tabNavigator(0, const ImmersiveHomeScreen()),
                 _tabNavigator(1, const ImmersiveLibraryScreen()),
                 _tabNavigator(2, const PodcastsScreen()),
-                _tabNavigator(3, const ProfileScreen()),
+                _tabNavigator(3, const ProfileScreen(embedded: true)),
                 _tabNavigator(
                   _searchTabIndex,
-                  ImmersiveSearchScreen(key: _searchKey),
+                  ImmersiveSearchScreen(
+                    key: _searchKey,
+                    isKeyboardOpen: isSearchKeyboardOpen,
+                  ),
                 ),
               ],
             ),

@@ -387,7 +387,7 @@ class _MobileMainScreenState extends State<MobileMainScreen> {
                           titleKey: 'profile',
                           isHome: false,
                           showAppBar: false,
-                          child: ProfileScreen(),
+                          child: ProfileScreen(embedded: true),
                         ),
                         item: ItemConfig(
                           icon: Icon(Icons.person_rounded, size: navIconSize),

@@ -63,7 +63,12 @@ class _ImmersiveVideoThumbnail {
 }
 
 class ImmersiveSearchScreen extends StatefulWidget {
-  const ImmersiveSearchScreen({super.key});
+  const ImmersiveSearchScreen({super.key, this.isKeyboardOpen = false});
+
+  /// Provided by the mobile shell, which reads the real keyboard inset before
+  /// its Scaffold consumes it. Reading it here would always see zero while the
+  /// keyboard is open and leave the hidden dock's clearance on screen.
+  final bool isKeyboardOpen;
 
   @override
   State<ImmersiveSearchScreen> createState() => ImmersiveSearchScreenState();
@@ -359,7 +364,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = context.read<SettingsProvider>().accentColor;
-    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final isKeyboardOpen = widget.isKeyboardOpen;
     final playingSongId = context.select<PlayerProvider, String?>(
       (provider) => provider.currentSong?.videoId,
     );

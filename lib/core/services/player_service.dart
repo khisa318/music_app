@@ -78,6 +78,19 @@ class PlayerService {
   /// the "restore previous song" cleanup only runs at the outermost level.
   int _playSongNesting = 0;
 
+  /// Incremented whenever playback moves to a freshly chosen song. Async
+  /// failure/retry chains capture the generation they started with and stop
+  /// once it changes, so a stale chain cannot skip past or overwrite a song
+  /// the user picked in the meantime.
+  int _playGeneration = 0;
+
+  int _beginPlaybackTransition() {
+    _playGeneration++;
+    _bufferingTimeoutTimer?.cancel();
+    _bufferingTimeoutTimer = null;
+    return _playGeneration;
+  }
+
   final StreamController<PlayerState> _playerStateController =
       StreamController<PlayerState>.broadcast();
 
@@ -310,6 +323,8 @@ class PlayerService {
   // ===========================================================================
 
   Future<void> _handleBufferingTimeout() async {
+    final generation = _playGeneration;
+
     if (_processingState != ProcessingState.buffering) {
       return;
     }
@@ -331,10 +346,16 @@ class PlayerService {
     try {
       await _openSong(currentSong, playWhenReady: false, forceRefresh: true);
 
+      if (generation != _playGeneration) return;
+
       await Future.delayed(const Duration(milliseconds: 300));
+
+      if (generation != _playGeneration) return;
 
       if (currentPos > Duration.zero) {
         await seek(currentPos);
+
+        if (generation != _playGeneration) return;
       }
 
       if (wasPlaying) {
@@ -692,7 +713,15 @@ class PlayerService {
     SongInfo song, {
     int maxRetries = _maxSongPlaybackAttempts,
     bool skipToNextOnFailure = true,
+    int? generation,
   }) async {
+    // A skip chain passes its own generation so it stays one logical
+    // transition; every fresh selection (including next/previous) gets a new
+    // generation and invalidates any chain still in flight.
+    final int activeGeneration = generation ?? _beginPlaybackTransition();
+
+    if (activeGeneration != _playGeneration) return false;
+
     final isTopLevelPlay = _playSongNesting == 0;
     _playSongNesting++;
 
@@ -714,10 +743,14 @@ class PlayerService {
       if (_isPlaying) {
         await _mediaKitAdapter.pause();
 
+        if (activeGeneration != _playGeneration) return false;
+
         _isPlaying = false;
 
         _emitState();
       }
+
+      if (activeGeneration != _playGeneration) return false;
 
       playerProvider.setCurrentSong(song);
 
@@ -726,6 +759,8 @@ class PlayerService {
       final attempts = maxRetries < 1 ? 1 : maxRetries;
 
       for (int attempt = 1; attempt <= attempts; attempt++) {
+        if (activeGeneration != _playGeneration) return false;
+
         try {
           debugPrint(
             '▶ Playing ${song.name} '
@@ -733,6 +768,8 @@ class PlayerService {
           );
 
           await _openSong(song, playWhenReady: true);
+
+          if (activeGeneration != _playGeneration) return false;
 
           if (!song.isPodcast) {
             _currentStatsSongId = song.videoId;
@@ -743,6 +780,8 @@ class PlayerService {
 
             _currentStatsSessionStartPosition =
                 (await getCurrentPosition()).inSeconds;
+
+            if (activeGeneration != _playGeneration) return false;
 
             statsProvider.recordPlayStart(
               _currentStatsSongId!,
@@ -772,6 +811,8 @@ class PlayerService {
           if (attempt < attempts) {
             await Future.delayed(const Duration(milliseconds: 300));
           }
+
+          if (activeGeneration != _playGeneration) return false;
         }
       }
 
@@ -786,10 +827,15 @@ class PlayerService {
 
       isExplicitlySettingSong = false;
 
+      if (activeGeneration != _playGeneration) return false;
+
       final movedToAnotherSong = await _handleUnavailableSong(
         song,
         skipToNext: skipToNextOnFailure,
+        generation: activeGeneration,
       );
+
+      if (activeGeneration != _playGeneration) return false;
 
       // The whole chain failed: no song in the queue could be opened. Only
       // the outermost call restores state, so intermediate retries in the
@@ -813,7 +859,10 @@ class PlayerService {
   Future<bool> _handleUnavailableSong(
     SongInfo song, {
     bool skipToNext = true,
+    required int generation,
   }) async {
+    if (generation != _playGeneration) return false;
+
     debugPrint('⚠ Current song is not available: ${song.name}');
 
     _processingState = ProcessingState.idle;
@@ -835,6 +884,8 @@ class PlayerService {
     } catch (e) {
       debugPrint('Failed to stop stale media after failure: $e');
     }
+
+    if (generation != _playGeneration) return false;
 
     _loadedSongId = null;
 
@@ -874,7 +925,10 @@ class PlayerService {
       nextSong,
       maxRetries: _maxSongPlaybackAttempts,
       skipToNextOnFailure: true,
+      generation: generation,
     );
+
+    if (generation != _playGeneration) return false;
 
     if (!success) {
       debugPrint('⚠ Next song also failed: ${nextSong.name}');
@@ -927,6 +981,8 @@ class PlayerService {
     List<Map<String, dynamic>> songQueue,
     int currentIndex,
   ) async {
+    final generation = _beginPlaybackTransition();
+
     isExplicitlySettingSong = true;
 
     _audioInterruptionActive = false;
@@ -935,7 +991,11 @@ class PlayerService {
 
     await _recordCurrentPlaybackEnd();
 
+    if (generation != _playGeneration) return;
+
     await stop();
+
+    if (generation != _playGeneration) return;
 
     await playerProvider.setCurrentLocalSongWithQueue(
       songData,
@@ -943,9 +1003,15 @@ class PlayerService {
       currentIndex,
     );
 
+    if (generation != _playGeneration) return;
+
     await _setAudioSessionActive(true);
 
+    if (generation != _playGeneration) return;
+
     await _mediaKitAdapter.openPath(filePath, play: true);
+
+    if (generation != _playGeneration) return;
 
     _loadedSongId = songData['id']?.toString();
 

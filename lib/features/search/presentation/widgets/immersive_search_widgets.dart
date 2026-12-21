@@ -227,51 +227,43 @@ class ImmersiveSearchEmptyState extends StatelessWidget {
         ImmersiveTokens.gutter,
         16,
       ),
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: ImmersiveTokens.raisedSurface.withValues(alpha: 0.82),
-          borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
-          border: Border.all(color: ImmersiveTokens.glassEdge),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.search_off_rounded, color: accent, size: 30),
-            const SizedBox(height: 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.search_off_rounded, color: accent, size: 30),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: ImmersiveTokens.title,
+          ),
+          if (query.isNotEmpty) ...[
+            const SizedBox(height: 6),
             Text(
-              title,
+              query,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: ImmersiveTokens.title,
-            ),
-            if (query.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                query,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: ImmersiveTokens.caption.copyWith(
-                  color: ImmersiveTokens.textSecondary,
-                ),
-              ),
-            ],
-            const SizedBox(height: 8),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: ImmersiveTokens.subhead.copyWith(
+              style: ImmersiveTokens.caption.copyWith(
                 color: ImmersiveTokens.textSecondary,
               ),
             ),
-            const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: onClear,
-              icon: const Icon(Icons.close_rounded, size: 18),
-              label: Text(clearLabel),
-            ),
           ],
-        ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: ImmersiveTokens.subhead.copyWith(
+              color: ImmersiveTokens.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: onClear,
+            icon: const Icon(Icons.close_rounded, size: 18),
+            label: Text(clearLabel),
+          ),
+        ],
       ),
     );
   }

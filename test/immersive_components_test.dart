@@ -54,9 +54,12 @@ void main() {
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
     final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
     expect(tabBar.search?.label, 'Search');
-    expect(tabBar.glassColor, isNull);
-    expect(tabBar.indicatorColor, isNull);
-    expect(tabBar.transparent, isFalse);
+    expect(tabBar.glassColor, Colors.transparent);
+    expect(tabBar.indicatorColor, Colors.transparent);
+    expect(tabBar.transparent, isTrue);
+    final barGlass = tester.widget<Glass>(find.byType(Glass));
+    expect(barGlass.style, GlassStyle.clear);
+    expect(barGlass.tint, isNull);
 
     await tester.tap(find.text('Profile').first, warnIfMissed: false);
     expect(selected, 3);
@@ -413,17 +416,35 @@ void main() {
     );
 
     expect(find.text('Now playing'), findsOneWidget);
-    final miniPlayerBounds = tester.getRect(find.byType(ImmersiveLiquidGlass));
+    final miniPlayerBounds = tester.getRect(
+      find.ancestor(
+        of: find.text('Now playing'),
+        matching: find.byType(ImmersiveLiquidGlass),
+      ),
+    );
     expect(miniPlayerBounds.left, 20);
     expect(miniPlayerBounds.width, 360);
     expect(find.byType(GlassTabBar), findsOneWidget);
     final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
-    expect(tabBar.glassColor, isNull);
-    expect(tabBar.indicatorColor, isNull);
-    expect(tabBar.transparent, isFalse);
-    final playerGlass = tester.widget<Glass>(find.byType(Glass));
+    expect(tabBar.glassColor, Colors.transparent);
+    expect(tabBar.indicatorColor, Colors.transparent);
+    expect(tabBar.transparent, isTrue);
+    final playerGlass = tester.widget<Glass>(
+      find.ancestor(
+        of: find.text('Now playing'),
+        matching: find.byType(Glass),
+      ),
+    );
     expect(playerGlass.style, GlassStyle.clear);
     expect(playerGlass.tint, isNull);
+    final barGlass = tester.widget<Glass>(
+      find.ancestor(
+        of: find.byType(GlassTabBar),
+        matching: find.byType(Glass),
+      ),
+    );
+    expect(barGlass.style, GlassStyle.clear);
+    expect(barGlass.tint, isNull);
     await tester.tap(
       find.ancestor(
         of: find.text('Now playing'),
