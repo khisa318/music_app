@@ -246,11 +246,15 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           children: [
             ImmersiveLiquidGlass(
               borderRadius: BorderRadius.circular(22),
-              padding: const EdgeInsets.all(17),
-              child: const Icon(
-                Icons.music_note_rounded,
-                color: Colors.white,
-                size: 42,
+              padding: const EdgeInsets.all(10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/app_icon.png',
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -307,9 +311,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ImmersiveTokens.coverSmallRadius,
                     ),
                     child: Image.asset(
-                      'assets/default_artwork.png',
+                      'assets/app_icon.png',
                       width: logoSize,
                       height: logoSize,
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),

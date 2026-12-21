@@ -56,6 +56,8 @@ class PlayerService {
   final ValueNotifier<Color> backgroundColorNotifier = ValueNotifier<Color>(
     Colors.black,
   );
+  final ValueNotifier<List<Color>> backgroundPaletteNotifier =
+      ValueNotifier<List<Color>>(ColorPaletteService.defaultPalette);
 
   final ValueNotifier<bool> isFetchingStreamUrlNotifier = ValueNotifier<bool>(
     false,
@@ -1944,9 +1946,12 @@ class PlayerService {
   // ===========================================================================
 
   Future<void> updateBackgroundColor(String? thumbnailUrl) async {
-    final color = await ColorPaletteService.generatePalette(thumbnailUrl ?? '');
+    final palette = await ColorPaletteService.generatePaletteColors(
+      thumbnailUrl ?? '',
+    );
 
-    backgroundColorNotifier.value = color;
+    backgroundColorNotifier.value = palette.first;
+    backgroundPaletteNotifier.value = palette;
   }
 
   // ===========================================================================

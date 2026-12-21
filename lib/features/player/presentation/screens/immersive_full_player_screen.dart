@@ -68,19 +68,48 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     final queue = context.watch<QueueProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return ValueListenableBuilder<Color>(
-      valueListenable: _playerService.backgroundColorNotifier,
-      builder: (context, artworkColor, child) {
+    return ValueListenableBuilder<List<Color>>(
+      valueListenable: _playerService.backgroundPaletteNotifier,
+      builder: (context, palette, child) {
+        final artworkColor = palette.isNotEmpty ? palette.first : Colors.black;
         final accent = ColorScheme.fromSeed(
           seedColor: artworkColor,
           brightness: Brightness.dark,
         ).primary;
+        final gradientColors = palette.length >= 3
+            ? palette
+            : [...palette, ...List.filled(3 - palette.length, Colors.black)];
         return Scaffold(
           backgroundColor: Colors.black,
           body: Stack(
             fit: StackFit.expand,
             children: [
-              const ColoredBox(color: Colors.black),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeInOut,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: gradientColors,
+                    stops: const [0.0, 0.52, 1.0],
+                  ),
+                ),
+              ),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeInOut,
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(-0.5, -0.7),
+                    radius: 1.1,
+                    colors: [
+                      artworkColor.withValues(alpha: 0.55),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
               SafeArea(
                 child: GestureDetector(
                   onVerticalDragUpdate: (d) {
