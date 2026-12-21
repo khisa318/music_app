@@ -74,7 +74,8 @@ class ImmersiveSearchScreen extends StatefulWidget {
   State<ImmersiveSearchScreen> createState() => ImmersiveSearchScreenState();
 }
 
-class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
+class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
+    with WidgetsBindingObserver {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   final SearchScreenServices _services = SearchScreenServices();
@@ -86,6 +87,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   bool _isLoading = false;
   bool _isLoadingSuggestions = false;
   bool _hasError = false;
+  bool _keyboardOpen = false;
   String _errorMessage = '';
 
   List<String> _history = [];
@@ -105,7 +107,25 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _keyboardOpen = _readKeyboardOpen();
     _loadHistory();
+  }
+
+  bool _readKeyboardOpen() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return false;
+    final view = views.first;
+    return view.viewInsets.bottom / view.devicePixelRatio > 0;
+  }
+
+  @override
+  void didChangeMetrics() {
+    final open = _readKeyboardOpen();
+    if (open != _keyboardOpen && mounted) {
+      setState(() => _keyboardOpen = open);
+    }
+    super.didChangeMetrics();
   }
 
   void resetSearch() {
@@ -364,7 +384,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = context.read<SettingsProvider>().accentColor;
-    final isKeyboardOpen = widget.isKeyboardOpen;
+    final isKeyboardOpen = widget.isKeyboardOpen || _keyboardOpen;
     final playingSongId = context.select<PlayerProvider, String?>(
       (provider) => provider.currentSong?.videoId,
     );
@@ -811,6 +831,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _voiceSearchService.dispose();
     _debounceTimer?.cancel();
     _suggestionRequestId++;
