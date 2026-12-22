@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:liquidum/liquidum.dart';
 
 import '../theme/app_theme.dart';
 import 'immersive_liquid_glass.dart';
@@ -164,60 +163,92 @@ class ImmersiveTabBar extends StatelessWidget {
         theme.textTheme.bodyLarge?.color ?? ImmersiveTokens.textPrimary;
     final inactive = primary.withValues(alpha: 0.58);
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: ImmersiveTokens.tabBarMaxWidth,
-        ),
-        child: ImmersiveLiquidGlass(
-          borderRadius: BorderRadius.circular(24),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
-            child: GlassTabBar(
-              items: [
-                GlassTabItem(
-                  icon: const Icon(Icons.home_rounded),
-                  selectedIcon: const Icon(Icons.home_rounded),
-                  label: homeLabel,
-                ),
-                GlassTabItem(
-                  icon: const Icon(Icons.library_music_rounded),
-                  selectedIcon: const Icon(Icons.library_music_rounded),
-                  label: libraryLabel,
-                ),
-                GlassTabItem(
-                  icon: const Icon(Icons.podcasts_rounded),
-                  selectedIcon: const Icon(Icons.podcasts_rounded),
-                  label: podcastsLabel,
-                ),
-                GlassTabItem(
-                  icon: const Icon(Icons.person_rounded),
-                  selectedIcon: const Icon(Icons.person_rounded),
-                  label: profileLabel,
-                ),
-              ],
-              search: GlassTabItem(
-                icon: const Icon(Icons.search_rounded),
-                selectedIcon: const Icon(Icons.search_rounded),
-                label: searchLabel,
+    Widget tab({
+      required int tabIndex,
+      required IconData icon,
+      required String label,
+    }) {
+      final selected = index == tabIndex;
+      final color = selected ? accent : inactive;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: label,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => onChanged(tabIndex),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: ImmersiveTokens.tabIconSize, color: color),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: ImmersiveTokens.fontFamily,
+                      fontSize: ImmersiveTokens.tabLabelSize,
+                      color: color,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
-              selectedIndex: index,
-              onSelected: onChanged,
-              onReselected: onChanged,
-              selectedColor: accent,
-              unselectedColor: inactive,
-              glassColor: Colors.transparent,
-              indicatorColor: Colors.transparent,
-              transparent: true,
-              brightness: Brightness.dark,
-              adaptive: true,
-              labelStyle: const TextStyle(
-                fontFamily: ImmersiveTokens.fontFamily,
-                fontSize: ImmersiveTokens.tabLabelSize,
-              ),
-              padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
             ),
           ),
+        ),
+      );
+    }
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: ImmersiveTokens.tabBarMaxWidth),
+        child: Row(
+          children: [
+            Expanded(
+              child: ImmersiveLiquidGlass(
+                borderRadius: BorderRadius.circular(28),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: Row(
+                    children: [
+                      tab(tabIndex: 0, icon: Icons.home_rounded, label: homeLabel),
+                      tab(tabIndex: 1, icon: Icons.library_music_rounded, label: libraryLabel),
+                      tab(tabIndex: 2, icon: Icons.podcasts_rounded, label: podcastsLabel),
+                      tab(tabIndex: 3, icon: Icons.person_rounded, label: profileLabel),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Semantics(
+              button: true,
+              selected: index == 4,
+              label: searchLabel,
+              child: ImmersiveLiquidGlass(
+                borderRadius: BorderRadius.circular(28),
+                interactive: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(28),
+                  onTap: () => onChanged(4),
+                  child: SizedBox(
+                    width: 60,
+                    height: 60,
+                    child: Icon(
+                      Icons.search_rounded,
+                      color: index == 4 ? accent : inactive,
+                      size: 24,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -264,7 +295,6 @@ class ImmersiveBottomChrome extends StatelessWidget {
           children: [
             if (miniPlayer != null && onExpandPlayer != null) ...[
               ImmersiveMiniPlayer(
-                onExpand: onExpandPlayer!,
                 child: SizedBox(
                   height: ImmersiveTokens.rowHeight,
                   child: miniPlayer,

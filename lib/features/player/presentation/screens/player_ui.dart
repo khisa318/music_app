@@ -812,14 +812,19 @@ class PlayerUIState extends State<PlayerUI>
     );
 
     if (!widget.provideGlass) {
-      return GestureDetector(onTap: widget.onExpand, child: glassContent);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onExpand,
+        child: glassContent,
+      );
     }
 
-    return GestureDetector(
-      onTap: widget.onExpand,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppDimens.maxModalWidth),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppDimens.maxModalWidth),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onExpand,
           child: LiquidGlass(
             borderRadius: miniPlayerBorderRadius,
             tint: MainScreenColors.getSurfaceColor(isDarkMode),
