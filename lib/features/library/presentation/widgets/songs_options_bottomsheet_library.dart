@@ -75,7 +75,7 @@ class _SongOptionsBottomSheetlibraryState
           url:
               widget.song['thumbnail'] ??
               widget.song['thumbnailUrl'] ??
-              'assets/default_artwork.png',
+              'assets/app_icon.png',
           width: AppDimens.thumbnailDefault.toInt(),
           height: AppDimens.thumbnailDefault.toInt(),
         ),
@@ -254,7 +254,7 @@ class _SongOptionsBottomSheetlibraryState
                     ),
                   ),
                   errorWidget: (context, url, error) => Image.asset(
-                    'assets/default_artwork.png',
+                    'assets/app_icon.png',
                     width: AppDimens.thumbnailLarge,
                     height: AppDimens.thumbnailLarge,
                     fit: BoxFit.cover,

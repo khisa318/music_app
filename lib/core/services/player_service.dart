@@ -1962,7 +1962,7 @@ class PlayerService {
     try {
       final dir = Directory.systemTemp;
 
-      return Uri.file('${dir.path}/default_artwork.png');
+      return Uri.file('${dir.path}/app_icon.png');
     } catch (_) {
       return Uri.parse(
         'https://dummyimage.com/600x400/ff0000/ffffff&text=Artwork',

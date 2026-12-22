@@ -228,7 +228,7 @@ class AboutSettingsScreen extends StatelessWidget {
                                       AppDimens.radiusXxxl,
                                     ),
                                     child: Image.asset(
-                                      'assets/default_artwork.png',
+                                      'assets/app_icon.png',
                                       width: logoSize,
                                       height: logoSize,
                                     ),

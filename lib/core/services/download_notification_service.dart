@@ -67,7 +67,7 @@ class DownloadNotificationService {
     const WindowsInitializationSettings windowsSettings =
         WindowsInitializationSettings(
           appName: 'MusiX',
-          iconPath: 'assets/default_artwork.png',
+          iconPath: 'assets/app_icon.png',
           appUserModelId: 'com.khisa318.musiX',
           guid: '27D44D0C-A542-5B90-BCDB-AC3126048BA2',
         );

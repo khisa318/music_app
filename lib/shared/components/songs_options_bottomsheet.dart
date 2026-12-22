@@ -10,7 +10,6 @@ import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimens.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/immersive/immersive_tokens.dart';
 import '../../core/widgets/glass_modal.dart';
 import '../../core/providers/favorite_song_provider.dart';
@@ -127,9 +126,11 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = MainScreenColors.getTextColor(widget.isDarkMode);
-    final secondaryColor = MainScreenColors.getSecondaryColor(
-      widget.isDarkMode,
+    final textColor = ImmersiveTokens.primaryTextFor(
+      widget.isDarkMode ? Brightness.dark : Brightness.light,
+    );
+    final secondaryColor = ImmersiveTokens.secondaryTextFor(
+      widget.isDarkMode ? Brightness.dark : Brightness.light,
     );
 
     return ConstrainedBox(
@@ -192,7 +193,7 @@ class _SongOptionsBottomSheetState extends State<SongOptionsBottomSheet> {
                     ),
                   ),
                   errorWidget: (context, url, error) => Image.asset(
-                    'assets/default_artwork.png',
+                    'assets/app_icon.png',
                     width: AppDimens.thumbnailLarge,
                     height: AppDimens.thumbnailLarge,
                     fit: BoxFit.cover,

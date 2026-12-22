@@ -587,7 +587,7 @@ class _Artwork extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = url.trim().isEmpty
         ? Image.asset(
-            'assets/default_artwork.png',
+            'assets/app_icon.png',
             width: size,
             height: size,
             fit: BoxFit.cover,
@@ -598,7 +598,7 @@ class _Artwork extends StatelessWidget {
             height: size,
             fit: BoxFit.cover,
             placeholder: (context, url) => Image.asset(
-              'assets/default_artwork.png',
+              'assets/app_icon.png',
               width: size,
               height: size,
               fit: BoxFit.cover,

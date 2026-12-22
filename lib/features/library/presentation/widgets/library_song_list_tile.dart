@@ -87,20 +87,20 @@ class LibrarySongListTile extends StatelessWidget {
       return ClipRRect(
         borderRadius: BorderRadius.circular(AppDimens.radiusSm * uiScale),
         child: CachedNetworkImage(
-          imageUrl: song['thumbnail'] ?? 'assets/default_artwork.png',
+          imageUrl: song['thumbnail'] ?? 'assets/app_icon.png',
           width: size,
           height: size,
           fit: BoxFit.cover,
           memCacheWidth: size.toInt(),
           memCacheHeight: size.toInt(),
           placeholder: (context, url) => Image.asset(
-            'assets/default_artwork.png',
+            'assets/app_icon.png',
             height: size,
             width: size,
             fit: BoxFit.cover,
           ),
           errorWidget: (context, url, error) => Image.asset(
-            'assets/default_artwork.png',
+            'assets/app_icon.png',
             width: size,
             height: size,
             fit: BoxFit.cover,
@@ -434,7 +434,7 @@ class _LocalArtworkWidgetState extends State<LocalArtworkWidget> {
           AppDimens.radiusSm * widget.uiScale,
         ),
         child: Image.asset(
-          'assets/default_artwork.png',
+          'assets/app_icon.png',
           width: size,
           height: size,
           fit: BoxFit.cover,
@@ -459,7 +459,7 @@ class _LocalArtworkWidgetState extends State<LocalArtworkWidget> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppDimens.radiusSm * widget.uiScale),
       child: Image.asset(
-        'assets/default_artwork.png',
+        'assets/app_icon.png',
         width: size,
         height: size,
         fit: BoxFit.cover,
@@ -514,7 +514,7 @@ class _AndroidArtworkWidgetState extends State<_AndroidArtworkWidget> {
     final fallback = ClipRRect(
       borderRadius: BorderRadius.circular(AppDimens.radiusSm * widget.uiScale),
       child: Image.asset(
-        'assets/default_artwork.png',
+        'assets/app_icon.png',
         width: widget.size,
         height: widget.size,
         fit: BoxFit.cover,

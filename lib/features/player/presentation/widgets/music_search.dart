@@ -303,7 +303,7 @@ class MusicSearch extends SearchDelegate<String> {
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return Image.asset(
-              'assets/default_artwork.png',
+              'assets/app_icon.png',
               width: 56,
               height: 56,
               fit: BoxFit.cover,
@@ -312,7 +312,7 @@ class MusicSearch extends SearchDelegate<String> {
         );
       } else {
         return Image.asset(
-          'assets/default_artwork.png',
+          'assets/app_icon.png',
           width: 56,
           height: 56,
           fit: BoxFit.cover,
@@ -325,13 +325,13 @@ class MusicSearch extends SearchDelegate<String> {
         height: 56,
         fit: BoxFit.cover,
         placeholder: (context, url) => Image.asset(
-          'assets/default_artwork.png',
+          'assets/app_icon.png',
           width: 56,
           height: 56,
           fit: BoxFit.cover,
         ),
         errorWidget: (context, url, error) => Image.asset(
-          'assets/default_artwork.png',
+          'assets/app_icon.png',
           width: 56,
           height: 56,
           fit: BoxFit.cover,

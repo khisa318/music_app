@@ -105,7 +105,7 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return Image.asset(
-              'assets/default_artwork.png',
+              'assets/app_icon.png',
               width: AppDimens.thumbnailDefault,
               height: AppDimens.thumbnailDefault,
               fit: BoxFit.cover,
@@ -114,7 +114,7 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
         );
       } else {
         return Image.asset(
-          'assets/default_artwork.png',
+          'assets/app_icon.png',
           width: AppDimens.thumbnailDefault,
           height: AppDimens.thumbnailDefault,
           fit: BoxFit.cover,
@@ -127,13 +127,13 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
         height: AppDimens.thumbnailDefault,
         fit: BoxFit.cover,
         placeholder: (context, url) => Image.asset(
-          'assets/default_artwork.png',
+          'assets/app_icon.png',
           width: AppDimens.thumbnailDefault,
           height: AppDimens.thumbnailDefault,
           fit: BoxFit.cover,
         ),
         errorWidget: (context, url, error) => Image.asset(
-          'assets/default_artwork.png',
+          'assets/app_icon.png',
           width: AppDimens.thumbnailDefault,
           height: AppDimens.thumbnailDefault,
           fit: BoxFit.cover,

@@ -819,7 +819,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
       height: AppDimens.thumbnailDefault,
       fit: BoxFit.cover,
       placeholder: (context, url) => Image.asset(
-        'assets/default_artwork.png',
+        'assets/app_icon.png',
         width: AppDimens.thumbnailDefault,
         height: AppDimens.thumbnailDefault,
         fit: BoxFit.cover,

@@ -40,7 +40,7 @@ class MusicListTile extends StatelessWidget {
       artists: artists,
       thumbnails: [
         Thumbnail(
-          url: song['thumbnail'] ?? 'assets/default_artwork.png',
+          url: song['thumbnail'] ?? 'assets/app_icon.png',
           width: 1280,
           height: 720,
         ),
@@ -67,7 +67,7 @@ class MusicListTile extends StatelessWidget {
       leading: ClipRRect(
         borderRadius: BorderRadius.circular(AppDimens.radiusXs),
         child: CachedNetworkImage(
-          imageUrl: song['thumbnail'] ?? 'assets/default_artwork.png',
+          imageUrl: song['thumbnail'] ?? 'assets/app_icon.png',
           height: AppDimens.thumbnailDefault,
           width: AppDimens.thumbnailDefault,
           fit: BoxFit.cover,

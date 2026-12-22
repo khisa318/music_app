@@ -252,7 +252,7 @@ class _SongOptionsBottomSheetArtistState
                     ),
                   ),
                   errorWidget: (context, url, error) => Image.asset(
-                    'assets/default_artwork.png',
+                    'assets/app_icon.png',
                     width: AppDimens.thumbnailLarge,
                     height: AppDimens.thumbnailLarge,
                     fit: BoxFit.cover,

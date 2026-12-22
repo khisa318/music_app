@@ -124,7 +124,7 @@ class ArtistSongListTile extends StatelessWidget {
                       memCacheHeight: (AppDimens.thumbnailDefault * uiScale * 2)
                           .toInt(),
                       placeholder: (context, url) => Image.asset(
-                        'assets/default_artwork.png',
+                        'assets/app_icon.png',
                         width: AppDimens.thumbnailDefault * uiScale,
                         height: AppDimens.thumbnailDefault * uiScale,
                         fit: BoxFit.cover,

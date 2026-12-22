@@ -355,9 +355,9 @@ class LibrarySongSearchDelegate extends SearchDelegate<String> {
     }
 
     try {
-      final byteData = await rootBundle.load('assets/default_artwork.png');
+      final byteData = await rootBundle.load('assets/app_icon.png');
       final tempDir = await getTemporaryDirectory();
-      final tempFile = File('${tempDir.path}/default_artwork.png');
+      final tempFile = File('${tempDir.path}/app_icon.png');
 
       await tempFile.writeAsBytes(byteData.buffer.asUint8List());
       return Uri.file(tempFile.path);

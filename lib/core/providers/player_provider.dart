@@ -493,7 +493,7 @@ class PlayerProvider extends ChangeNotifier {
       _currentLocalSong?['thumbnail'] ??
       (_currentSong?.thumbnails.isNotEmpty == true
           ? _currentSong!.thumbnails.last.url
-          : 'assets/default_artwork.png');
+          : 'assets/app_icon.png');
   Duration get currentDuration => Duration(
     seconds:
         _currentLocalSong?['duration'] ?? _currentSong?.duration.inSeconds ?? 0,

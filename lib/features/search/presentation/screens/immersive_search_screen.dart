@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -436,17 +436,18 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
                   ),
                 ),
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      bottom: isKeyboardOpen ? 0 : ImmersiveTokens.bottomChrome,
-                    ),
-                    child: RefreshIndicator(
-                      color: accent,
-                      onRefresh: () async {
-                        final query = _controller.text.trim();
-                        if (query.isNotEmpty) await _performSearch(query);
-                      },
-                      child: _buildBody(playingSongId),
+                  child: RefreshIndicator(
+                    color: accent,
+                    onRefresh: () async {
+                      final query = _controller.text.trim();
+                      if (query.isNotEmpty) await _performSearch(query);
+                    },
+                    child: _buildBody(
+                      playingSongId,
+                      bottomPadding: isKeyboardOpen
+                          ? MediaQuery.viewInsetsOf(context).bottom
+                          : ImmersiveTokens.bottomChrome +
+                                MediaQuery.paddingOf(context).bottom,
                     ),
                   ),
                 ),
@@ -465,9 +466,10 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
     );
   }
 
-  Widget _buildBody(String? playingSongId) {
+  Widget _buildBody(String? playingSongId, {double bottomPadding = 0}) {
     if (_isLoading) {
       return ListView(
+        padding: EdgeInsets.only(bottom: bottomPadding),
         children: [
           ImmersiveHomeStateView(
             type: ImmersiveHomeStateType.loading,
@@ -479,6 +481,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
 
     if (_hasError) {
       return ListView(
+        padding: EdgeInsets.only(bottom: bottomPadding),
         children: [
           ImmersiveHomeStateView(
             type: ImmersiveHomeStateType.error,
@@ -493,6 +496,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
     if (query.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.only(bottom: bottomPadding),
         children: _buildDiscoverySections(),
       );
     }
@@ -500,6 +504,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
     if (_showSuggestions) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.only(bottom: bottomPadding),
         children: _buildSuggestionSections(playingSongId),
       );
     }
@@ -507,6 +512,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
     final sections = _buildResultSections(playingSongId);
     if (sections.isEmpty) {
       return ListView(
+        padding: EdgeInsets.only(bottom: bottomPadding),
         children: [
           ImmersiveSearchEmptyState(
             query: query,
@@ -521,6 +527,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(bottom: bottomPadding),
       children: sections,
     );
   }

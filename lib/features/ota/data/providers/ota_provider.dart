@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -22,7 +22,7 @@ import '../services/update_checker.dart';
 /// state and sequences the steps.
 ///
 /// Public surface is unchanged from the previous implementation so every call
-/// site (`main.dart`, `mobile_screen.dart`, `settings_screen.dart`,
+/// site (`main.dart`, `immersive_mobile_screen.dart`, `settings_screen.dart`,
 /// `general_settings_section.dart`) compiles without modification.
 class OTAProvider extends ChangeNotifier {
   OTAProvider({

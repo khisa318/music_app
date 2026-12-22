@@ -319,7 +319,7 @@ class HomeScreenQueueService {
       final String thumbnail =
           (song['thumbnail'] ??
                   song['thumbnailUrl'] ??
-                  'assets/default_artwork.png')
+                  'assets/app_icon.png')
               .toString();
 
       final int durationSeconds = _safeInt(song['duration']);

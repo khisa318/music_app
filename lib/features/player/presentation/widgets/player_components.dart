@@ -76,7 +76,7 @@ class PlayerComponents {
   /// The shared fallback for the mini player: the bundled artwork at [size].
   static Widget _miniFallback(double size) {
     return Image.asset(
-      'assets/default_artwork.png',
+      'assets/app_icon.png',
       width: size,
       height: size,
       fit: BoxFit.cover,
@@ -87,7 +87,7 @@ class PlayerComponents {
   /// local file (bare path or `file://` URI), ending at the bundled artwork.
   static Widget _buildLocalOrAssetArtwork(String thumbnail, {double? size}) {
     final Widget asset = size == null
-        ? Image.asset('assets/default_artwork.png', fit: BoxFit.cover)
+        ? Image.asset('assets/app_icon.png', fit: BoxFit.cover)
         : _miniFallback(size);
 
     if (thumbnail.isEmpty || thumbnail.startsWith('assets/')) {
@@ -879,7 +879,7 @@ class PlayerComponents {
   }
 
   static Widget buildImagePlaceholder(BuildContext context, String url) {
-    return Image.asset('assets/default_artwork.png', fit: BoxFit.cover);
+    return Image.asset('assets/app_icon.png', fit: BoxFit.cover);
   }
 
   static Widget buildImageError(

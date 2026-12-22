@@ -8,7 +8,6 @@ import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimens.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/immersive/immersive_tokens.dart';
 import '../../core/providers/download_provider.dart' as dp;
 import '../../core/providers/settings_provider.dart';
@@ -67,7 +66,9 @@ class SongListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = MainScreenColors.getTextColor(isDarkMode);
+    final textColor = ImmersiveTokens.primaryTextFor(
+      isDarkMode ? Brightness.dark : Brightness.light,
+    );
     final settingsProvider = Provider.of<SettingsProvider>(
       context,
       listen: false,
@@ -166,7 +167,7 @@ class SongListTile extends StatelessWidget {
                       memCacheHeight: (AppDimens.songTileImage * 2 * uiScale)
                           .toInt(),
                       placeholder: (context, url) => Image.asset(
-                        'assets/default_artwork.png',
+                        'assets/app_icon.png',
                         width: AppDimens.songTileImage * uiScale,
                         height: AppDimens.songTileImage * uiScale,
                         fit: BoxFit.cover,
@@ -247,7 +248,9 @@ class SongListTile extends StatelessWidget {
                         ? accentColor
                         : Colors.grey,
                   ),
-                  checkColor: MainScreenColors.getTextColor(isDarkMode),
+                  checkColor: ImmersiveTokens.primaryTextFor(
+                    isDarkMode ? Brightness.dark : Brightness.light,
+                  ),
                 )
               : Row(
                   mainAxisSize: MainAxisSize.min,
