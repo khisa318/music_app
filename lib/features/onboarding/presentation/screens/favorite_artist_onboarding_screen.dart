@@ -173,7 +173,7 @@ class _FavoriteArtistOnboardingScreenState
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -267,7 +267,12 @@ class _FavoriteArtistOnboardingScreenState
                       ),
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        20,
+                        8,
+                        20,
+                        20,
+                      ),
                       itemCount: _results.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
@@ -348,7 +353,7 @@ class _FavoriteArtistOnboardingScreenState
                     ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 12),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(

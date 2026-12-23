@@ -40,7 +40,7 @@ class DownloadSettingsSheet extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppDimens.paddingLg,
               AppDimens.paddingMd,
               AppDimens.paddingLg,

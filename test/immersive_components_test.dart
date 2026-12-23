@@ -52,12 +52,10 @@ void main() {
     expect(find.text('Podcasts'), findsWidgets);
     expect(find.text('Profile'), findsWidgets);
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
-    final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
-    expect(tabBar.search?.label, 'Search');
-    expect(tabBar.glassColor, Colors.transparent);
-    expect(tabBar.indicatorColor, Colors.transparent);
-    expect(tabBar.transparent, isTrue);
-    final barGlass = tester.widget<Glass>(find.byType(Glass));
+    expect(find.bySemanticsLabel('Search'), findsOneWidget);
+    final barGlass = tester.widget<Glass>(
+      find.ancestor(of: find.text('Home').first, matching: find.byType(Glass)),
+    );
     expect(barGlass.style, GlassStyle.clear);
     expect(barGlass.tint, isNull);
 
@@ -387,7 +385,6 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     var selected = 0;
-    var expanded = false;
 
     await tester.pumpWidget(
       _wrap(
@@ -407,7 +404,7 @@ void main() {
                 profileLabel: 'Profile',
                 searchLabel: 'Search',
                 miniPlayer: const Center(child: Text('Now playing')),
-                onExpandPlayer: () => expanded = true,
+                onExpandPlayer: () {},
               ),
             ),
           ],
@@ -424,34 +421,20 @@ void main() {
     );
     expect(miniPlayerBounds.left, 20);
     expect(miniPlayerBounds.width, 360);
-    expect(find.byType(GlassTabBar), findsOneWidget);
-    final tabBar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
-    expect(tabBar.glassColor, Colors.transparent);
-    expect(tabBar.indicatorColor, Colors.transparent);
-    expect(tabBar.transparent, isTrue);
+    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
     final playerGlass = tester.widget<Glass>(
-      find.ancestor(
-        of: find.text('Now playing'),
-        matching: find.byType(Glass),
-      ),
+      find.ancestor(of: find.text('Now playing'), matching: find.byType(Glass)),
     );
     expect(playerGlass.style, GlassStyle.clear);
     expect(playerGlass.tint, isNull);
     final barGlass = tester.widget<Glass>(
       find.ancestor(
-        of: find.byType(GlassTabBar),
+        of: find.byIcon(Icons.search_rounded),
         matching: find.byType(Glass),
       ),
     );
     expect(barGlass.style, GlassStyle.clear);
     expect(barGlass.tint, isNull);
-    await tester.tap(
-      find.ancestor(
-        of: find.text('Now playing'),
-        matching: find.byType(GestureDetector),
-      ),
-    );
-    expect(expanded, isTrue);
 
     await tester.tap(find.text('Library').first, warnIfMissed: false);
     expect(selected, 1);

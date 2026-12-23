@@ -16,6 +16,7 @@ import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
 import '../../../../core/services/content_details_service.dart';
 import '../../../../core/services/local_songs_service.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 final ContentDetailsService _contentService = ContentDetailsService();
 
@@ -84,7 +85,7 @@ class LibrarySongSearchDelegate extends SearchDelegate<String> {
   @override
   Widget buildLeading(BuildContext context) {
     return IconButton(
-      icon: Icon(Icons.arrow_back_ios_new_rounded, color: accentColor),
+      icon: Icon(backArrowIcon(context), color: accentColor),
       onPressed: () {
         close(context, '');
       },

@@ -49,14 +49,14 @@ class OTADialog extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
       ),
       titlePadding: EdgeInsets.zero,
-      contentPadding: const EdgeInsets.fromLTRB(
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingXxl,
         0,
         AppDimens.paddingXxl,
         AppDimens.paddingXxl,
       ),
       title: Container(
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           AppDimens.paddingXxl,
           AppDimens.paddingLg,
           AppDimens.paddingMd,
@@ -64,16 +64,16 @@ class OTADialog extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
             colors: [
               accentColor.withValues(alpha: isDarkMode ? 0.22 : 0.14),
               accentColor.withValues(alpha: isDarkMode ? 0.08 : 0.04),
             ],
           ),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(AppDimens.radiusXxl),
-            topRight: Radius.circular(AppDimens.radiusXxl),
+          borderRadius: const BorderRadiusDirectional.only(
+            topStart: Radius.circular(AppDimens.radiusXxl),
+            topEnd: Radius.circular(AppDimens.radiusXxl),
           ),
         ),
         child: Row(

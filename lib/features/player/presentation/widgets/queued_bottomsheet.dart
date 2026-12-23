@@ -400,8 +400,8 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                                   child: Container(
                                     width: AppDimens.buttonSizeCompact,
                                     height: AppDimens.buttonSizeCompact,
-                                    margin: const EdgeInsets.only(
-                                      left: AppDimens.spacingS,
+                                    margin: const EdgeInsetsDirectional.only(
+                                      start: AppDimens.spacingS,
                                     ),
                                     decoration: BoxDecoration(
                                       color: accentColor.withValues(
@@ -447,9 +447,9 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                               key: ValueKey(song.videoId),
                               background: Container(
                                 color: ImmersiveTokens.destructive,
-                                alignment: Alignment.centerRight,
-                                padding: const EdgeInsets.only(
-                                  right: AppDimens.spacingXl,
+                                alignment: AlignmentDirectional.centerEnd,
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: AppDimens.spacingXl,
                                 ),
                                 child: const Icon(
                                   Icons.delete,

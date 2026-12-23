@@ -290,7 +290,7 @@ class _EqualizerScreenState extends State<EqualizerScreen>
           ),
           SizedBox(width: AppDimens.spacingSm),
           Padding(
-            padding: const EdgeInsets.only(right: 12.0),
+            padding: const EdgeInsetsDirectional.only(end: 12.0),
             child: SettingsToggle(
               value: _isEnabled,
               onChanged: _toggleEqualizer,
@@ -356,8 +356,8 @@ class _EqualizerScreenState extends State<EqualizerScreen>
                                   );
 
                                   return Padding(
-                                    padding: EdgeInsets.only(
-                                      right: AppDimens.spacingSm,
+                                    padding: EdgeInsetsDirectional.only(
+                                      end: AppDimens.spacingSm,
                                     ),
                                     child: Material(
                                       color: Colors.transparent,
@@ -621,9 +621,9 @@ class _EqualizerScreenState extends State<EqualizerScreen>
                       ),
 
                       Container(
-                        padding: EdgeInsets.only(
-                          left: AppDimens.paddingXxl,
-                          right: AppDimens.paddingXxl,
+                        padding: EdgeInsetsDirectional.only(
+                          start: AppDimens.paddingXxl,
+                          end: AppDimens.paddingXxl,
                           top: AppDimens.paddingXxl,
                           bottom: AppDimens.paddingLg,
                         ),

@@ -65,7 +65,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   AppDimens.paddingSm,
                   AppDimens.spacingSm,
                   AppDimens.paddingSm,
@@ -86,7 +86,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   ImmersiveTokens.gutter,
                   AppDimens.spacingLg,
                   ImmersiveTokens.gutter,
@@ -185,7 +185,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
             if (show.description.trim().isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
                     AppDimens.paddingLg,
                     AppDimens.spacingXl,
                     AppDimens.paddingLg,
@@ -253,7 +253,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
               ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   AppDimens.paddingLg,
                   AppDimens.spacingXl,
                   AppDimens.paddingLg,

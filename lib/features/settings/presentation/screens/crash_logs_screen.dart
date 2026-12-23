@@ -12,6 +12,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/widgets/glass_modal.dart';
 import '../../../../shared/components/app_snackbar.dart';
 import '../widgets/settings_surface.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class CrashLogsScreen extends StatefulWidget {
   const CrashLogsScreen({super.key});
@@ -106,7 +107,9 @@ class _CrashLogsScreenState extends State<CrashLogsScreen> {
             accentColor: themeData.accentColor,
             actions: [
               Padding(
-                padding: const EdgeInsets.only(right: AppDimens.paddingSm),
+                padding: const EdgeInsetsDirectional.only(
+                  end: AppDimens.paddingSm,
+                ),
                 child: IconButton(
                   icon: Icon(
                     Icons.delete_forever_rounded,
@@ -647,7 +650,7 @@ class _LogViewerScreenState extends State<LogViewerScreen> {
             elevation: 0,
             leading: IconButton(
               icon: Icon(
-                Icons.arrow_back,
+                simpleBackArrowIcon(context),
                 color: MainScreenColors.getTextColor(themeData.isDarkMode),
               ),
               onPressed: () => Navigator.pop(context),

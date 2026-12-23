@@ -8,6 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../shared/components/song_list_tile.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class SongSearchDelegate extends SearchDelegate {
   final List<dynamic> songs;
@@ -70,7 +71,7 @@ class SongSearchDelegate extends SearchDelegate {
   Widget buildLeading(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return IconButton(
-      icon: Icon(Icons.arrow_back_ios_new_rounded),
+      icon: Icon(backArrowIcon(context)),
       onPressed: () {
         close(context, null);
       },

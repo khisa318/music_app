@@ -21,7 +21,7 @@ class ImmersiveGlass extends StatelessWidget {
   });
 
   final Widget child;
-  final BorderRadius borderRadius;
+  final BorderRadiusGeometry borderRadius;
   final Color? fill;
   final double? opacity;
   final double blur;
@@ -48,8 +48,8 @@ class ImmersiveGlass extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: borderRadius,
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
           colors: [
             base.withValues(alpha: (alpha * 1.08).clamp(0, 1)),
             base.withValues(alpha: alpha),

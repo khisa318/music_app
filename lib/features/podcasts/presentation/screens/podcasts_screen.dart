@@ -1,4 +1,4 @@
-﻿import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -96,7 +96,7 @@ class _PodcastsScreenState extends State<PodcastsScreen> {
           padding: const EdgeInsets.only(top: AppDimens.spacingSm),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: const EdgeInsetsDirectional.fromSTEB(
                 AppDimens.paddingLg,
                 AppDimens.spacingSm,
                 AppDimens.paddingSm,
@@ -359,4 +359,3 @@ class _CategoryChip extends StatelessWidget {
     );
   }
 }
-

@@ -96,7 +96,7 @@ class PodcastSectionHeader extends StatelessWidget {
           Container(
             width: 3,
             height: 16,
-            margin: const EdgeInsets.only(right: AppDimens.spacingSm),
+            margin: const EdgeInsetsDirectional.only(end: AppDimens.spacingSm),
             decoration: BoxDecoration(
               color: context.accentColor,
               borderRadius: BorderRadius.circular(AppDimens.radiusPill),
@@ -264,9 +264,9 @@ class PodcastFeaturedCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
-                  left: AppDimens.paddingLg,
-                  right: AppDimens.paddingLg,
+                PositionedDirectional(
+                  start: AppDimens.paddingLg,
+                  end: AppDimens.paddingLg,
                   bottom: AppDimens.paddingLg,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -317,9 +317,9 @@ class PodcastFeaturedCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Positioned(
+                PositionedDirectional(
                   top: AppDimens.paddingMd,
-                  left: AppDimens.paddingMd,
+                  start: AppDimens.paddingMd,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppDimens.spacingSmMd,
@@ -857,7 +857,7 @@ class PodcastHomeSkeleton extends StatelessWidget {
       baseColor: base,
       highlightColor: highlight,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           AppDimens.paddingLg,
           AppDimens.spacingXl,
           AppDimens.paddingLg,

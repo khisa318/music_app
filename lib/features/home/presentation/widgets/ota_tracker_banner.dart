@@ -49,7 +49,7 @@ class OtaTrackerBanner extends StatelessWidget {
         final int percent = (value * 100).round();
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppDimens.paddingLg,
             AppDimens.spacingSm,
             AppDimens.paddingLg,
@@ -64,8 +64,8 @@ class OtaTrackerBanner extends StatelessWidget {
                 padding: const EdgeInsets.all(AppDimens.paddingMd),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
                     colors: [
                       accentColor.withValues(alpha: isDarkMode ? 0.16 : 0.09),
                       accentColor.withValues(alpha: isDarkMode ? 0.06 : 0.03),
@@ -113,13 +113,12 @@ class OtaTrackerBanner extends StatelessWidget {
                               : (status == OTAStatus.error
                                     ? ''
                                     : 'v${info.latestVersion}'),
-                          style: AppTextStyles.caption(
-                            isDarkMode: isDarkMode,
-                          ).copyWith(
-                            color: textColor.withValues(
-                              alpha: AppDimens.opacityMuted,
-                            ),
-                          ),
+                          style: AppTextStyles.caption(isDarkMode: isDarkMode)
+                              .copyWith(
+                                color: textColor.withValues(
+                                  alpha: AppDimens.opacityMuted,
+                                ),
+                              ),
                         ),
                       ],
                     ),
@@ -138,7 +137,9 @@ class OtaTrackerBanner extends StatelessWidget {
                     if (showProgress) ...[
                       const SizedBox(height: AppDimens.spacingSm),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(AppDimens.radiusXxs),
+                        borderRadius: BorderRadius.circular(
+                          AppDimens.radiusXxs,
+                        ),
                         child: LinearProgressIndicator(
                           value: value,
                           minHeight: 6,
@@ -253,7 +254,9 @@ class OtaTrackerBanner extends StatelessWidget {
       children: actions
           .map(
             (action) => Padding(
-              padding: const EdgeInsets.only(left: AppDimens.spacingSm),
+              padding: const EdgeInsetsDirectional.only(
+                start: AppDimens.spacingSm,
+              ),
               child: action,
             ),
           )

@@ -3,6 +3,7 @@
 
     <application
         android:label="MusiX"
+        android:supportsRtl="true"
         android:name="${applicationName}"
         android:requestLegacyExternalStorage="true"
         android:icon="@mipmap/ic_launcher"

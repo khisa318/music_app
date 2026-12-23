@@ -7,6 +7,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class MusicSearch extends SearchDelegate<String> {
   final Color accentColor;
@@ -66,7 +67,7 @@ class MusicSearch extends SearchDelegate<String> {
     return IconButton(
       tooltip: 'Back',
       icon: Icon(
-        Icons.arrow_back_ios_new_rounded,
+        backArrowIcon(context),
         color: MainScreenColors.getTextColor(
           Theme.of(context).brightness == Brightness.dark,
         ),
@@ -213,7 +214,7 @@ class MusicSearch extends SearchDelegate<String> {
           children: [
             if (isPlaying)
               Padding(
-                padding: EdgeInsets.only(right: AppDimens.paddingSm),
+                padding: EdgeInsetsDirectional.only(end: AppDimens.paddingSm),
                 child: Icon(Icons.equalizer, color: accentColor),
               ),
             IconButton(

@@ -46,7 +46,7 @@ class PersonalizedSections extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppDimens.paddingLg,
             AppDimens.paddingLg,
             AppDimens.paddingLg,
@@ -86,7 +86,7 @@ class _PersonalizedSectionBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppDimens.paddingLg,
             AppDimens.paddingMd,
             AppDimens.paddingLg,
@@ -102,7 +102,7 @@ class _PersonalizedSectionBlock extends StatelessWidget {
         ),
         if (section.subtitle.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppDimens.paddingLg,
               0,
               AppDimens.paddingLg,

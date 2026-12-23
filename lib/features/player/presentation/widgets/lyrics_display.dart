@@ -18,6 +18,7 @@ import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/utils/rtl_utils.dart';
 import '../../../../core/widgets/glass_modal.dart';
 
 /// A single word (or syllable) inside a lyric line. Word timings are only
@@ -617,7 +618,10 @@ class _LyricsDisplayState extends State<LyricsDisplay>
         return Opacity(
           opacity: v,
           child: Transform.translate(
-            offset: Offset(18 * (1 - v), 24 * (1 - v)),
+            offset: Offset(
+              (isRtl(context) ? -18 : 18) * (1 - v),
+              24 * (1 - v),
+            ),
             child: Transform.scale(
               scale: 0.972 + 0.028 * v,
               child: ImageFiltered(
@@ -750,10 +754,10 @@ class _LyricsDisplayState extends State<LyricsDisplay>
                       ),
                       child: Stack(
                         children: [
-                          AnimatedPositioned(
+                          AnimatedPositionedDirectional(
                             duration: AppDimens.animDefault,
                             curve: Curves.easeOutCubic,
-                            left: highlightLeft,
+                            start: highlightLeft,
                             top: AppDimens.spacingXs,
                             width: highlightWidth,
                             child: Container(
@@ -943,7 +947,7 @@ class _LyricsDisplayState extends State<LyricsDisplay>
                     Container(
                       child: _showPlainLyrics
                           ? SingleChildScrollView(
-                              padding: EdgeInsets.fromLTRB(
+                              padding: EdgeInsetsDirectional.fromSTEB(
                                 AppDimens.paddingXxl,
                                 AppDimens.paddingLg,
                                 AppDimens.paddingXxl,
@@ -1038,9 +1042,9 @@ class _LyricsDisplayState extends State<LyricsDisplay>
           ],
         ),
         if (widget.showMiniPlayer && hasPlayer)
-          Positioned(
-            left: AppDimens.spacingMd,
-            right: AppDimens.spacingMd,
+          PositionedDirectional(
+            start: AppDimens.spacingMd,
+            end: AppDimens.spacingMd,
             bottom: AppDimens.spacingMd,
             child: SizedBox(
               height: AppDimens.miniPlayerHeight * navIconScale,
@@ -1272,8 +1276,8 @@ class _KaraokeWord extends StatelessWidget {
       fill = ShaderMask(
         blendMode: BlendMode.srcIn,
         shaderCallback: (rect) => LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
           colors: [Colors.white, Colors.white, dim, dim],
           stops: [0.0, p, math.min(1.0, p + 0.2), 1.0],
         ).createShader(rect),
@@ -1424,7 +1428,7 @@ class _LyricsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 10, 2),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 10, 2),
       child: Row(
         children: [
           Expanded(

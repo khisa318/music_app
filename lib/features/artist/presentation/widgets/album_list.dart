@@ -37,7 +37,9 @@ class AlbumListScreen extends StatelessWidget {
                 title: Text(title, style: ImmersiveTokens.title),
                 leadingWidth: 64,
                 leading: const Padding(
-                  padding: EdgeInsets.only(left: AppDimens.paddingSm),
+                  padding: EdgeInsetsDirectional.only(
+                    start: AppDimens.paddingSm,
+                  ),
                   child: Center(child: ImmersiveBackButton()),
                 ),
               ),
@@ -58,9 +60,9 @@ class AlbumListScreen extends StatelessWidget {
                       final childAspectRatio = width >= 1000 ? 0.8 : 0.75;
 
                       return GridView.builder(
-                        padding: EdgeInsets.only(
-                          left: AppDimens.paddingLg,
-                          right: AppDimens.paddingLg,
+                        padding: EdgeInsetsDirectional.only(
+                          start: AppDimens.paddingLg,
+                          end: AppDimens.paddingLg,
                           top: AppDimens.paddingLg,
                           bottom: hasPlayer
                               ? (AppDimens.miniPlayerHeightWide +

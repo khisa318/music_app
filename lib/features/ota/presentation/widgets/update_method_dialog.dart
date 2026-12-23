@@ -8,6 +8,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/models/ota_model.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/widgets/glass_modal.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 /// What the user chose after tapping "Update now".
 enum UpdateChoice {
@@ -53,13 +54,13 @@ class UpdateMethodDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimens.radiusXxl),
       ),
-      titlePadding: const EdgeInsets.fromLTRB(
+      titlePadding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingXxl,
         AppDimens.paddingXxl,
         AppDimens.paddingXxl,
         0,
       ),
-      contentPadding: const EdgeInsets.fromLTRB(
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingXxl,
         AppDimens.paddingXl,
         AppDimens.paddingXxl,
@@ -194,7 +195,7 @@ class _ChoiceTile extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                forwardChevronIcon(context),
                 color: accentColor,
                 size: AppDimens.iconMd,
               ),

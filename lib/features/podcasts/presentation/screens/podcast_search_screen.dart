@@ -75,12 +75,12 @@ class _PodcastSearchScreenState extends State<PodcastSearchScreen> {
         titleSpacing: 0,
         leadingWidth: 64,
         leading: const Padding(
-          padding: EdgeInsets.only(left: AppDimens.paddingSm),
+          padding: EdgeInsetsDirectional.only(start: AppDimens.paddingSm),
           child: Center(child: ImmersiveBackButton()),
         ),
         title: Container(
           height: 42,
-          margin: const EdgeInsets.only(right: AppDimens.paddingLg),
+          margin: const EdgeInsetsDirectional.only(end: AppDimens.paddingLg),
           decoration: BoxDecoration(
             color: MainScreenColors.getSurfaceColor(
               isDark,
@@ -255,7 +255,7 @@ class _SearchLanding extends StatelessWidget {
     final muted = MainScreenColors.getTextColor(isDark).withValues(alpha: 0.55);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingLg,
         AppDimens.spacingXl,
         AppDimens.paddingLg,

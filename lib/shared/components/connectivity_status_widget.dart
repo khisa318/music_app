@@ -26,10 +26,10 @@ class ConnectivityStatusWidget extends StatelessWidget {
           children: [
             child,
             if (!connectivity.isConnected && showPersistentIndicator)
-              Positioned(
+              PositionedDirectional(
                 top: 0,
-                left: 0,
-                right: 0,
+                start: 0,
+                end: 0,
                 child: _buildOfflineIndicator(context),
               ),
           ],
@@ -49,11 +49,17 @@ class ConnectivityStatusWidget extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: Colors.orange.shade800.withValues(alpha: 0.55),
-            border: Border(bottom: BorderSide(color: ImmersiveTokens.glassEdge)),
+            border: Border(
+              bottom: BorderSide(color: ImmersiveTokens.glassEdge),
+            ),
           ),
           child: Row(
             children: [
-              const Icon(Icons.wifi_off, color: Colors.white, size: AppDimens.iconXs),
+              const Icon(
+                Icons.wifi_off,
+                color: Colors.white,
+                size: AppDimens.iconXs,
+              ),
               const SizedBox(width: AppDimens.spacingSm),
               Expanded(
                 child: Text(

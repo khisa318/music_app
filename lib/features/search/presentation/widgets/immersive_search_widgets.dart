@@ -221,7 +221,7 @@ class ImmersiveSearchEmptyState extends StatelessWidget {
     final accent = _accentOf(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         ImmersiveTokens.gutter,
         32,
         ImmersiveTokens.gutter,

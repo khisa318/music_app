@@ -15,6 +15,7 @@ import '../../../../core/widgets/glass_modal.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../shared/components/app_snackbar.dart';
 import '../../data/providers/library_provider.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class MetadataEditorScreen extends StatefulWidget {
   final Map<String, dynamic> song;
@@ -278,7 +279,7 @@ class _MetadataEditorScreenState extends State<MetadataEditorScreen> {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: textColor),
+          icon: Icon(simpleBackArrowIcon(context), color: textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(

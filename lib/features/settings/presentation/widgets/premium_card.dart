@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 /// The card language of the About page, lifted out of that screen.
 ///
@@ -29,8 +30,8 @@ class PremiumGradientCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: ImmersiveTokens.glassFill,
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
           colors: [
             accentColor.withValues(alpha: 0.10),
             accentColor.withValues(alpha: 0.02),
@@ -83,8 +84,8 @@ class PremiumActionCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: ImmersiveTokens.glassFill,
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
             colors: [
               accentColor.withValues(alpha: 0.07),
               accentColor.withValues(alpha: 0.02),
@@ -127,16 +128,15 @@ class PremiumActionCard extends StatelessWidget {
                   SizedBox(height: AppDimens.spacingXs),
                   Text(
                     subtitle,
-                    style: AppTextStyles.caption(isDarkMode: isDarkMode)
-                        .copyWith(
-                          color: ImmersiveTokens.textSecondary,
-                        ),
+                    style: AppTextStyles.caption(
+                      isDarkMode: isDarkMode,
+                    ).copyWith(color: ImmersiveTokens.textSecondary),
                   ),
                 ],
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios,
+              forwardChevronIcon(context),
               color: accentColor,
               size: AppDimens.iconSm,
             ),
@@ -177,8 +177,8 @@ class PremiumSocialButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: ImmersiveTokens.glassFill,
             gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
               colors: [
                 accentColor.withValues(alpha: 0.15),
                 accentColor.withValues(alpha: 0.04),

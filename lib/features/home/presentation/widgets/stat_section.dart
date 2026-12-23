@@ -79,7 +79,7 @@ class StatsSection extends StatelessWidget {
                     value,
                     style: subStatValueStyle,
                     maxLines: 1,
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

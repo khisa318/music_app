@@ -9,6 +9,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/widgets/glass_modal.dart';
 import '../../../../shared/components/app_snackbar.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class LocalFolderManagementScreen extends StatefulWidget {
   const LocalFolderManagementScreen({super.key});
@@ -135,7 +136,7 @@ class _LocalFolderManagementScreenState
           ),
           leading: IconButton(
             icon: Icon(
-              Icons.arrow_back,
+              simpleBackArrowIcon(context),
               color: MainScreenColors.getTextColor(isDarkMode),
             ),
             onPressed: () => Navigator.pop(context),
@@ -323,7 +324,7 @@ class _LocalFolderManagementScreenState
     required Color accentColor,
   }) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         AppDimens.spacingXs,
         AppDimens.spacingXxl,
         AppDimens.spacingXs,
@@ -358,7 +359,7 @@ class _LocalFolderManagementScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               AppDimens.paddingLg,
               AppDimens.paddingLg,
               AppDimens.paddingSm,
@@ -380,7 +381,7 @@ class _LocalFolderManagementScreenState
           ),
           folders.isEmpty
               ? Padding(
-                  padding: EdgeInsets.fromLTRB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     AppDimens.paddingLg,
                     0,
                     AppDimens.paddingLg,
@@ -442,7 +443,7 @@ class _LocalFolderManagementScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               AppDimens.paddingLg,
               AppDimens.paddingLg,
               AppDimens.paddingSm,
@@ -464,7 +465,7 @@ class _LocalFolderManagementScreenState
           ),
           extensions.isEmpty
               ? Padding(
-                  padding: EdgeInsets.fromLTRB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     AppDimens.paddingLg,
                     0,
                     AppDimens.paddingLg,
@@ -480,7 +481,7 @@ class _LocalFolderManagementScreenState
                   ),
                 )
               : Padding(
-                  padding: EdgeInsets.fromLTRB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     AppDimens.paddingLg,
                     0,
                     AppDimens.paddingLg,

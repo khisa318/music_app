@@ -21,7 +21,7 @@ class ImmersiveLiquidGlass extends StatelessWidget {
 
   final Widget child;
   final GlassStyle style;
-  final BorderRadius borderRadius;
+  final BorderRadiusGeometry borderRadius;
   final Color? tint;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
@@ -34,6 +34,7 @@ class ImmersiveLiquidGlass extends StatelessWidget {
         !kIsWeb &&
         (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
 
+    final resolvedRadius = borderRadius.resolve(Directionality.of(context));
     final content = !isMobile
         ? ImmersiveGlass(
             borderRadius: borderRadius,
@@ -42,7 +43,7 @@ class ImmersiveLiquidGlass extends StatelessWidget {
           )
         : Glass(
             style: style,
-            radius: borderRadius.topLeft.x,
+            radius: resolvedRadius.topLeft.x,
             tint: tint,
             brightness: Brightness.dark,
             interactive: interactive,

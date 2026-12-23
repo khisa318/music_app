@@ -43,8 +43,8 @@ Widget _buildModernButton({
             accentColor.withValues(alpha: 0.16),
             accentColor.withValues(alpha: 0.32),
           ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
         ),
         borderRadius: BorderRadius.circular(AppDimens.radiusLg),
         boxShadow: [
@@ -186,8 +186,8 @@ class _ExportImportSettingsScreenState
               isDarkMode,
             ).withValues(alpha: 0.08),
           ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
         ),
         borderRadius: BorderRadius.circular(AppDimens.radiusXl),
         boxShadow: [
@@ -263,8 +263,8 @@ class _ExportImportSettingsScreenState
               accentColor.withValues(alpha: 0.16),
               accentColor.withValues(alpha: 0.32),
             ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
           ),
           borderRadius: BorderRadius.circular(AppDimens.radiusLg),
           boxShadow: [
@@ -425,7 +425,7 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppDimens.paddingLg,
               AppDimens.paddingLg,
               AppDimens.paddingLg,
@@ -657,7 +657,7 @@ class _DynamicImportBottomSheetState extends State<_DynamicImportBottomSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppDimens.paddingLg,
               AppDimens.paddingLg,
               AppDimens.paddingLg,

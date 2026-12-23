@@ -251,7 +251,7 @@ class _ArtistAvatarWithPlayButtonState
               ),
             ),
             Align(
-              alignment: Alignment.bottomRight,
+              alignment: AlignmentDirectional.bottomEnd,
               child: Padding(
                 padding: const EdgeInsets.all(AppDimens.spacingXs),
                 child: Container(

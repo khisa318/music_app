@@ -15,7 +15,7 @@ class FloatingNavDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 24, right: 24, bottom: 24),
+      padding: const EdgeInsetsDirectional.only(start: 24, end: 24, bottom: 24),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
@@ -145,7 +145,7 @@ class _FilterPillsState extends State<FilterPills> {
             onTap: () => setState(() => _selectedIndex = index),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsets.only(right: 10),
+              margin: const EdgeInsetsDirectional.only(end: 10),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               decoration: BoxDecoration(
                 color: isSelected
@@ -212,7 +212,7 @@ class ForYouCarousel extends StatelessWidget {
           final item = _items[index];
           return Container(
             width: 140,
-            margin: const EdgeInsets.only(right: 16),
+            margin: const EdgeInsetsDirectional.only(end: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

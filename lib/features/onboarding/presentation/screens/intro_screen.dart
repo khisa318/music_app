@@ -102,9 +102,9 @@ class _IntroScreenState extends State<IntroScreen>
             height: cardSize * 1.08,
             child: Stack(
               children: [
-                Positioned(
+                PositionedDirectional(
                   top: 20,
-                  left: 20,
+                  start: 20,
                   child: Text(
                     '${(_currentPage + 1).toString().padLeft(2, '0')} / ${_pages.length.toString().padLeft(2, '0')}',
                     style: ImmersiveTokens.caption.copyWith(
@@ -131,9 +131,9 @@ class _IntroScreenState extends State<IntroScreen>
                     ),
                   ),
                 ),
-                Positioned(
-                  left: 28,
-                  right: 28,
+                PositionedDirectional(
+                  start: 28,
+                  end: 28,
                   bottom: 24,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -206,8 +206,8 @@ class _IntroScreenState extends State<IntroScreen>
                   page.iconColor.withValues(alpha: 0.30),
                   page.iconColor.withValues(alpha: 0.08),
                 ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
               ),
             ),
             child: PageView.builder(
@@ -247,7 +247,7 @@ class _IntroScreenState extends State<IntroScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Align(
-                  alignment: Alignment.topRight,
+                  alignment: AlignmentDirectional.topEnd,
                   child: TextButton(
                     onPressed: _startSetup,
                     child: Text(
@@ -308,7 +308,9 @@ class _IntroScreenState extends State<IntroScreen>
                   children: List.generate(_pages.length, (index) {
                     return AnimatedContainer(
                       duration: AppDimens.animDefault,
-                      margin: const EdgeInsets.only(right: AppDimens.spacingXs),
+                      margin: const EdgeInsetsDirectional.only(
+                        end: AppDimens.spacingXs,
+                      ),
                       height: AppDimens.spacingSm,
                       width: _currentPage == index
                           ? AppDimens.spacingXxl
@@ -474,7 +476,7 @@ class _IntroScreenState extends State<IntroScreen>
               child: Column(
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
+                    padding: EdgeInsetsDirectional.fromSTEB(
                       horizontalPadding,
                       8,
                       horizontalPadding,
@@ -530,7 +532,7 @@ class _IntroScreenState extends State<IntroScreen>
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
+                    padding: EdgeInsetsDirectional.fromSTEB(
                       horizontalPadding,
                       8,
                       horizontalPadding,

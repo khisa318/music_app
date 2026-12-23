@@ -169,9 +169,9 @@ class _AddToPlaylistBottomSheetState extends State<AddToPlaylistBottomSheet> {
       child: SizedBox(
         height: screenHeight * 0.5,
         child: GlassSheet(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(AppDimens.radiusXxxl),
-            topRight: Radius.circular(AppDimens.radiusXxxl),
+          borderRadius: BorderRadiusDirectional.only(
+            topStart: Radius.circular(AppDimens.radiusXxxl),
+            topEnd: Radius.circular(AppDimens.radiusXxxl),
           ),
           padding: EdgeInsets.symmetric(
             horizontal: AppDimens.paddingXl,

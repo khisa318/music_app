@@ -41,7 +41,9 @@ class ArtistContentShimmer {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Shimmer.fromColors(
-                baseColor: isDarkMode ? const Color(0xFF141414) : Colors.grey[300]!,
+                baseColor: isDarkMode
+                    ? const Color(0xFF141414)
+                    : Colors.grey[300]!,
                 highlightColor: isDarkMode
                     ? const Color(0xFF242424)
                     : Colors.grey[100]!,
@@ -49,33 +51,45 @@ class ArtistContentShimmer {
                   width: imageSize,
                   height: imageSize,
                   decoration: BoxDecoration(
-                    color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
-                    borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+                    color: isDarkMode
+                        ? const Color(0xFF1E1E1E)
+                        : const Color(0xFFE5E5E5),
+                    borderRadius: BorderRadius.circular(
+                      ImmersiveTokens.cardRadius,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: AppDimens.spacingXl),
               Shimmer.fromColors(
-                baseColor: isDarkMode ? const Color(0xFF141414) : Colors.grey[300]!,
+                baseColor: isDarkMode
+                    ? const Color(0xFF141414)
+                    : Colors.grey[300]!,
                 highlightColor: isDarkMode
                     ? const Color(0xFF242424)
                     : Colors.grey[100]!,
                 child: Container(
                   height: 28,
                   width: screenWidth * 0.3,
-                  color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
+                  color: isDarkMode
+                      ? const Color(0xFF1E1E1E)
+                      : const Color(0xFFE5E5E5),
                 ),
               ),
               const SizedBox(height: AppDimens.spacingS),
               Shimmer.fromColors(
-                baseColor: isDarkMode ? const Color(0xFF141414) : Colors.grey[300]!,
+                baseColor: isDarkMode
+                    ? const Color(0xFF141414)
+                    : Colors.grey[300]!,
                 highlightColor: isDarkMode
                     ? const Color(0xFF242424)
                     : Colors.grey[100]!,
                 child: Container(
                   height: 16,
                   width: screenWidth * 0.22,
-                  color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
+                  color: isDarkMode
+                      ? const Color(0xFF1E1E1E)
+                      : const Color(0xFFE5E5E5),
                 ),
               ),
               const SizedBox(height: AppDimens.spacingXl),
@@ -93,8 +107,12 @@ class ArtistContentShimmer {
                       height: 48,
                       width: 200,
                       decoration: BoxDecoration(
-                        color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
-                        borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),
+                        color: isDarkMode
+                            ? const Color(0xFF1E1E1E)
+                            : const Color(0xFFE5E5E5),
+                        borderRadius: BorderRadius.circular(
+                          ImmersiveTokens.buttonRadius,
+                        ),
                       ),
                     ),
                   ),
@@ -102,7 +120,7 @@ class ArtistContentShimmer {
                   ...List.generate(
                     2,
                     (_) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsetsDirectional.only(end: 8),
                       child: Shimmer.fromColors(
                         baseColor: isDarkMode
                             ? const Color(0xFF141414)
@@ -117,7 +135,9 @@ class ArtistContentShimmer {
                             color: isDarkMode
                                 ? const Color(0xFF1E1E1E)
                                 : const Color(0xFFE5E5E5),
-                            borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+                            borderRadius: BorderRadius.circular(
+                              ImmersiveTokens.cardRadius,
+                            ),
                           ),
                         ),
                       ),

@@ -299,7 +299,7 @@ class _FavoriteArtistsScreenState extends State<FavoriteArtistsScreen>
                 direction: DismissDirection.endToStart,
                 background: Container(
                   color: Colors.red,
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   padding: EdgeInsets.symmetric(
                     horizontal: AppDimens.paddingXl,
                   ),

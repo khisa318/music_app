@@ -50,12 +50,16 @@ class SongListScreen extends StatelessWidget {
                 title: Text(title, style: ImmersiveTokens.title),
                 leadingWidth: 64,
                 leading: const Padding(
-                  padding: EdgeInsets.only(left: AppDimens.paddingSm),
+                  padding: EdgeInsetsDirectional.only(
+                    start: AppDimens.paddingSm,
+                  ),
                   child: Center(child: ImmersiveBackButton()),
                 ),
                 actions: [
                   Padding(
-                    padding: const EdgeInsets.only(right: AppDimens.spacingSm),
+                    padding: const EdgeInsetsDirectional.only(
+                      end: AppDimens.spacingSm,
+                    ),
                     child: ImmersiveGlass(
                       borderRadius: BorderRadius.circular(30),
                       child: IconButton(
@@ -78,9 +82,9 @@ class SongListScreen extends StatelessWidget {
               body: Stack(
                 children: [
                   ListView.builder(
-                    padding: EdgeInsets.only(
-                      left: AppDimens.paddingLg,
-                      right: AppDimens.paddingLg,
+                    padding: EdgeInsetsDirectional.only(
+                      start: AppDimens.paddingLg,
+                      end: AppDimens.paddingLg,
                       top: AppDimens.paddingLg,
                       bottom: hasPlayer
                           ? (AppDimens.miniPlayerHeightWide +

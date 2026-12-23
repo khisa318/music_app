@@ -219,9 +219,9 @@ class PlayerUIState extends State<PlayerUI>
                 ),
               ),
             if (!widget.isBottomSheet)
-              Positioned(
-                left: 0,
-                right: 0,
+              PositionedDirectional(
+                start: 0,
+                end: 0,
                 bottom: 0,
                 child: Opacity(
                   opacity: _miniPlayerOpacityAnimation.value,
@@ -1008,8 +1008,8 @@ class PlayerUIState extends State<PlayerUI>
     final btnSize = isCompact
         ? AppDimens.buttonSizeCompact
         : AppDimens.buttonSizeLg;
-    final margin = EdgeInsets.only(
-      right: isCompact ? AppDimens.spacingS : AppDimens.spacingSm,
+    final margin = EdgeInsetsDirectional.only(
+      end: isCompact ? AppDimens.spacingS : AppDimens.spacingSm,
     );
     final iconSize = isCompact ? AppDimens.iconSm : AppDimens.iconLg;
 

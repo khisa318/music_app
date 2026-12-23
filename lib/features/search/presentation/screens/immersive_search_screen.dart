@@ -399,14 +399,14 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
             Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
                     ImmersiveTokens.gutter,
                     12,
                     ImmersiveTokens.gutter,
                     10,
                   ),
                   child: Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(
                       'search'.tr(),
                       style: ImmersiveTokens.largeTitle,
@@ -761,7 +761,7 @@ class ImmersiveSearchScreenState extends State<ImmersiveSearchScreen>
 
   Widget _sectionTitle(String title, {Widget? action}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         ImmersiveTokens.gutter,
         18,
         ImmersiveTokens.gutter,

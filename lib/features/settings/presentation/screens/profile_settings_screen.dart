@@ -29,6 +29,7 @@ import '../widgets/settings_surface.dart'
     show SettingsAppBar, SettingsChevron, isSettingsImmersiveMobile;
 import 'about_screen.dart';
 import 'export_import_settings.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({super.key, this.embedded = false});
@@ -89,8 +90,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         final maxContentWidth = isDesktop
             ? AppDimens.maxContentWidth
             : double.infinity;
-        final logoSize = isDesktop ? 120.0 : isTablet ? 110.0 : 100.0;
-        final expandedHeight = isDesktop ? 330.0 : isTablet ? 310.0 : 320.0;
+        final logoSize = isDesktop
+            ? 120.0
+            : isTablet
+            ? 110.0
+            : 100.0;
+        final expandedHeight = isDesktop
+            ? 330.0
+            : isTablet
+            ? 310.0
+            : 320.0;
 
         return Scaffold(
           backgroundColor: mobile ? Colors.black : Colors.transparent,
@@ -119,8 +128,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               final showMiniPlayer = mobile && !widget.embedded && hasPlayer;
               final miniPlayerClearance = showMiniPlayer
                   ? AppDimens.miniPlayerHeight * navIconScale +
-                      AppDimens.spacing4Xl +
-                      AppDimens.spacingLg
+                        AppDimens.spacing4Xl +
+                        AppDimens.spacingLg
                   : 0.0;
               final bottomPadding = widget.embedded
                   ? AppDimens.bottomDockClearance
@@ -149,15 +158,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                 maxWidth: maxContentWidth,
                               ),
                               child: Padding(
-                                padding: EdgeInsets.fromLTRB(
+                                padding: EdgeInsetsDirectional.fromSTEB(
                                   horizontalPadding,
                                   0,
                                   horizontalPadding,
                                   bottomPadding,
                                 ),
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     _buildSectionLabel('app_settings'.tr()),
                                     _buildGlassAction(
@@ -180,9 +188,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                       ),
                                       accentColor: accentColor,
                                     ),
-                                    const SizedBox(
-                                      height: AppDimens.spacingMd,
-                                    ),
+                                    const SizedBox(height: AppDimens.spacingMd),
                                     _buildSettingsGroups(
                                       isDarkMode: isDarkMode,
                                       accentColor: accentColor,
@@ -211,9 +217,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     ),
                   ),
                   if (showMiniPlayer)
-                    Positioned(
-                      left: AppDimens.spacingLg,
-                      right: AppDimens.spacingLg,
+                    PositionedDirectional(
+                      start: AppDimens.spacingLg,
+                      end: AppDimens.spacingLg,
                       bottom: AppDimens.spacing4Xl,
                       child: SizedBox(
                         height: AppDimens.miniPlayerHeight * navIconScale,
@@ -235,13 +241,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     );
   }
 
-  SliverToBoxAdapter _buildMobileHeader(
-    bool isDarkMode,
-    Color accentColor,
-  ) {
+  SliverToBoxAdapter _buildMobileHeader(bool isDarkMode, Color accentColor) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 32, 20, 28),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 32, 20, 28),
         child: Column(
           children: [
             ImmersiveLiquidGlass(
@@ -362,11 +365,13 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ),
           child: Text(
             'v$version${buildNumber.isNotEmpty ? ' (${'build'.tr()} $buildNumber)' : ''}',
-            style: (compact
-                    ? ImmersiveTokens.caption
-                    : AppTextStyles.body2()
-                        .copyWith(color: ImmersiveTokens.textPrimary))
-                .copyWith(color: accentColor),
+            style:
+                (compact
+                        ? ImmersiveTokens.caption
+                        : AppTextStyles.body2().copyWith(
+                            color: ImmersiveTokens.textPrimary,
+                          ))
+                    .copyWith(color: accentColor),
           ),
         );
       },
@@ -375,7 +380,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   Widget _buildSectionLabel(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 24, 2, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(2, 24, 2, 10),
       child: Text(
         title,
         style: ImmersiveTokens.subhead.copyWith(
@@ -428,8 +433,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right_rounded,
+                Icon(
+                  forwardChevronIcon(context),
                   color: ImmersiveTokens.textSecondary,
                 ),
               ],
@@ -468,9 +473,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 icon: Icons.code_rounded,
                 label: 'GitHub',
                 iconColor: const Color(0xFFF0F6FC),
-                onTap: () => _launchUrl(
-                  'https://github.com/khisa318/music_app',
-                ),
+                onTap: () =>
+                    _launchUrl('https://github.com/khisa318/music_app'),
               ),
               _buildLink(
                 icon: Icons.language_rounded,
@@ -530,14 +534,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           spacing: spacing,
           runSpacing: AppDimens.spacingSm,
           children: [
-            SizedBox(
-              width: columnWidth,
-              child: const GeneralSettingsSection(),
-            ),
-            SizedBox(
-              width: columnWidth,
-              child: const AudioSettingsSection(),
-            ),
+            SizedBox(width: columnWidth, child: const GeneralSettingsSection()),
+            SizedBox(width: columnWidth, child: const AudioSettingsSection()),
             SizedBox(
               width: columnWidth,
               child: _buildAppUpdatesGroup(isDarkMode, accentColor),
@@ -709,9 +707,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       )
                     : BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [accentColor, accentColor.withValues(alpha: 0.7)],
+                          begin: AlignmentDirectional.topStart,
+                          end: AlignmentDirectional.bottomEnd,
+                          colors: [
+                            accentColor,
+                            accentColor.withValues(alpha: 0.7),
+                          ],
                         ),
                         borderRadius: BorderRadius.circular(
                           ImmersiveTokens.buttonRadius,

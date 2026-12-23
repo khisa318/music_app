@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/models/ota_model.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 /// `1.1.0  ->  1.2.0`, with the release date and download size underneath.
 ///
@@ -45,7 +46,7 @@ class UpdateVersionRow extends StatelessWidget {
                 horizontal: AppDimens.spacingSm,
               ),
               child: Icon(
-                Icons.arrow_forward_rounded,
+                forwardArrowIcon(context),
                 size: AppDimens.iconMd,
                 color: accentColor,
               ),
@@ -138,9 +139,9 @@ class UpdateNoteList extends StatelessWidget {
                 Container(
                   width: AppDimens.spacingS,
                   height: AppDimens.spacingS,
-                  margin: const EdgeInsets.only(
+                  margin: const EdgeInsetsDirectional.only(
                     top: AppDimens.spacingSm,
-                    right: AppDimens.spacingMd,
+                    end: AppDimens.spacingMd,
                   ),
                   decoration: BoxDecoration(
                     color: accentFor(context),

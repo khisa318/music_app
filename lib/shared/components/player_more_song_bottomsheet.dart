@@ -23,6 +23,7 @@ import '../../core/providers/player_provider.dart';
 import '../../core/utils/content_router.dart';
 import '../../core/widgets/glass_modal.dart';
 import 'add_to_playlist_bottomsheet.dart';
+import '../../core/utils/rtl_utils.dart';
 
 class _LocalSongMeta {
   final String? title;
@@ -395,9 +396,9 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
               maxHeight: size.height * AppDimens.sheetHeightFactor,
             ),
             child: GlassSheet(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(AppDimens.radiusFull),
-                topRight: Radius.circular(AppDimens.radiusFull),
+              borderRadius: const BorderRadiusDirectional.only(
+                topStart: Radius.circular(AppDimens.radiusFull),
+                topEnd: Radius.circular(AppDimens.radiusFull),
               ),
               child: Column(
                 children: [
@@ -407,7 +408,7 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
                     fit: FlexFit.loose,
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
                         AppDimens.paddingXl,
                         AppDimens.spacingLg,
                         AppDimens.paddingXl,
@@ -520,7 +521,7 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
 
   Widget _buildTopBar(Color textColor) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -673,7 +674,7 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
                   if (hasId) ...[
                     const SizedBox(width: 4),
                     Icon(
-                      Icons.chevron_right,
+                      forwardChevronIcon(context),
                       size: 14,
                       color: accentColor.withValues(alpha: 0.7),
                     ),
@@ -1167,7 +1168,7 @@ class _PlayerMoreSongBottomSheetState extends State<PlayerMoreSongBottomSheet>
           top: BorderSide(color: textColor.withValues(alpha: 0.06)),
         ),
       ),
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingXl,
         AppDimens.spacingMd,
         AppDimens.paddingXl,

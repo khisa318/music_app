@@ -256,9 +256,9 @@ class _StatsScreenState extends State<StatsScreen>
                       ),
 
                 if (!isDesktopLayout && hasPlayer)
-                  Positioned(
-                    left: AppDimens.spacingLg,
-                    right: AppDimens.spacingLg,
+                  PositionedDirectional(
+                    start: AppDimens.spacingLg,
+                    end: AppDimens.spacingLg,
                     bottom: AppDimens.spacing4Xl,
                     child: SizedBox(
                       height: AppDimens.miniPlayerHeight * navIconScale,

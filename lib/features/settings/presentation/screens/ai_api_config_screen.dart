@@ -324,7 +324,7 @@ class _AiApiConfigScreenState extends State<AiApiConfigScreen> {
             ),
           ),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
               onPressed: () => _launchURL(url),
               child: Text(

@@ -23,6 +23,7 @@ import '../widgets/create_playlist_bottomsheet.dart';
 
 import '../../../../shared/components/app_empty_state.dart';
 import '../../../../shared/components/app_snackbar.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 /// One row in the merged, dense playlist list.
 class _PlaylistDenseItem {
@@ -329,7 +330,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     final textColor = MainScreenColors.getTextColor(isDarkMode);
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      margin: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -376,7 +377,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     SettingsProvider settingsProvider,
   ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -433,7 +434,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 14),
             child: Row(
               children: [
                 Container(
@@ -570,7 +571,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
         }
 
         return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 120),
           physics: const AlwaysScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
@@ -634,9 +635,9 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                           showGradient: true,
                         ),
 
-                        Positioned(
+                        PositionedDirectional(
                           top: 10,
-                          left: 10,
+                          start: 10,
                           child: _buildMoreButton(
                             isDarkMode: isDarkMode,
                             onRename: () => _renamePlaylist(playlist),
@@ -645,15 +646,15 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                           ),
                         ),
 
-                        Positioned(
+                        PositionedDirectional(
                           top: 10,
-                          right: 10,
+                          end: 10,
                           child: _buildSongCountBadge(songCount),
                         ),
 
                         if (songCount > 0)
-                          Positioned(
-                            right: 10,
+                          PositionedDirectional(
+                            end: 10,
                             bottom: 10,
                             child: _buildPlayButton(
                               accentColor,
@@ -665,7 +666,12 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                   ),
 
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(13, 12, 13, 14),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      13,
+                      12,
+                      13,
+                      14,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -782,7 +788,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     Color accentColor,
   ) {
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 120),
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: playlists.length,
       itemBuilder: (context, index) {
@@ -825,7 +831,12 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
 
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              14,
+                              12,
+                              6,
+                              12,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -1117,7 +1128,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
 
   Widget _buildSavedFilter(bool isDarkMode, Color accentColor) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 8),
       child: Row(
         children: [
           Expanded(
@@ -1264,7 +1275,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
         }
 
         return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
           physics: const AlwaysScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
@@ -1324,8 +1335,8 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                       showGradient: true,
                     ),
 
-                    Positioned(
-                      left: 10,
+                    PositionedDirectional(
+                      start: 10,
                       top: 10,
                       child: _buildTypeBadge(isAlbum ? 'Album' : 'Playlist'),
                     ),
@@ -1334,7 +1345,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
               ),
 
               Padding(
-                padding: const EdgeInsets.fromLTRB(13, 12, 13, 14),
+                padding: const EdgeInsetsDirectional.fromSTEB(13, 12, 13, 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1402,7 +1413,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     Color accentColor,
   ) {
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: contents.length,
       itemBuilder: (context, index) {
@@ -1478,7 +1489,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                     ),
 
                     Icon(
-                      Icons.chevron_right_rounded,
+                      forwardChevronIcon(context),
                       color: MainScreenColors.getTextColor(
                         isDarkMode,
                       ).withValues(alpha: 0.45),

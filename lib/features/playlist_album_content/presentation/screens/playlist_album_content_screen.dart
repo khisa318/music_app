@@ -835,7 +835,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppDimens.paddingLg,
             AppDimens.spacingXl,
             AppDimens.paddingLg,
@@ -961,7 +961,9 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                 elevation: 0,
                 leadingWidth: 64,
                 leading: const Padding(
-                  padding: EdgeInsets.only(left: AppDimens.paddingSm),
+                  padding: EdgeInsetsDirectional.only(
+                    start: AppDimens.paddingSm,
+                  ),
                   child: Center(child: ImmersiveBackButton()),
                 ),
                 actions: [

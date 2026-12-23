@@ -31,9 +31,9 @@ class _PodcastCategoryScreenState extends State<PodcastCategoryScreen> {
   }
 
   void _openShow(PodcastShow show) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => PodcastDetailScreen(show: show)),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => PodcastDetailScreen(show: show)));
   }
 
   @override
@@ -75,7 +75,7 @@ class _PodcastCategoryScreenState extends State<PodcastCategoryScreen> {
               onRefresh: () =>
                   provider.loadCategory(widget.category, force: true),
               child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   AppDimens.paddingLg,
                   AppDimens.spacingMd,
                   AppDimens.paddingLg,
@@ -139,11 +139,7 @@ class _CategorySkeleton extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppDimens.spacingSm),
-            Container(
-              height: 13,
-              width: double.infinity,
-              color: base,
-            ),
+            Container(height: 13, width: double.infinity, color: base),
             const SizedBox(height: AppDimens.spacingXs),
             Container(height: 10, width: 100, color: base),
           ],

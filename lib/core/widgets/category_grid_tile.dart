@@ -26,8 +26,8 @@ class CategoryGridTile extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
               colors: [
                 colors.first.withValues(alpha: 0.9),
                 colors.last.withValues(alpha: 0.9),
@@ -37,8 +37,8 @@ class CategoryGridTile extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              Positioned(
-                right: -8,
+              PositionedDirectional(
+                end: -8,
                 bottom: -10,
                 child: Icon(
                   icon,

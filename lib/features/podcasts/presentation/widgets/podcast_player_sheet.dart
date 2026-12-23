@@ -65,13 +65,13 @@ class PodcastPlayerSheet extends StatelessWidget {
         return SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 10, 10),
             child: ImmersiveGlass(
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(28),
                 bottom: Radius.circular(24),
               ),
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

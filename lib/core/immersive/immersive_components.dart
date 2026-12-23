@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'immersive_liquid_glass.dart';
 import 'immersive_mini_player.dart';
 import 'immersive_tokens.dart';
+import '../utils/rtl_utils.dart';
 
 class ImmersiveTopBar extends StatelessWidget {
   const ImmersiveTopBar({
@@ -66,7 +67,7 @@ class ImmersiveTopBar extends StatelessWidget {
           child: AnimatedSize(
             duration: ImmersiveTokens.mediumDuration,
             curve: Curves.easeOutCubic,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -100,7 +101,7 @@ class ImmersiveTopBar extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         ImmersiveTokens.gutter,
         16,
         ImmersiveTokens.gutter,
@@ -206,20 +207,41 @@ class ImmersiveTabBar extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: ImmersiveTokens.tabBarMaxWidth),
+        constraints: const BoxConstraints(
+          maxWidth: ImmersiveTokens.tabBarMaxWidth,
+        ),
         child: Row(
           children: [
             Expanded(
               child: ImmersiveLiquidGlass(
                 borderRadius: BorderRadius.circular(28),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   child: Row(
                     children: [
-                      tab(tabIndex: 0, icon: Icons.home_rounded, label: homeLabel),
-                      tab(tabIndex: 1, icon: Icons.library_music_rounded, label: libraryLabel),
-                      tab(tabIndex: 2, icon: Icons.podcasts_rounded, label: podcastsLabel),
-                      tab(tabIndex: 3, icon: Icons.person_rounded, label: profileLabel),
+                      tab(
+                        tabIndex: 0,
+                        icon: Icons.home_rounded,
+                        label: homeLabel,
+                      ),
+                      tab(
+                        tabIndex: 1,
+                        icon: Icons.library_music_rounded,
+                        label: libraryLabel,
+                      ),
+                      tab(
+                        tabIndex: 2,
+                        icon: Icons.podcasts_rounded,
+                        label: podcastsLabel,
+                      ),
+                      tab(
+                        tabIndex: 3,
+                        icon: Icons.person_rounded,
+                        label: profileLabel,
+                      ),
                     ],
                   ),
                 ),
@@ -284,7 +306,7 @@ class ImmersiveBottomChrome extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           ImmersiveTokens.gutter,
           0,
           ImmersiveTokens.gutter,
@@ -353,11 +375,7 @@ class ImmersiveBackButton extends StatelessWidget {
               label: MaterialLocalizations.of(context).backButtonTooltip,
               child: Tooltip(
                 message: MaterialLocalizations.of(context).backButtonTooltip,
-                child: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: iconColor,
-                  size: 20,
-                ),
+                child: Icon(backArrowIcon(context), color: iconColor, size: 20),
               ),
             ),
           ),

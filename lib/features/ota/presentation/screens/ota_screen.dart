@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -10,6 +10,7 @@ import '../../../../core/models/ota_model.dart';
 import '../../data/providers/ota_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class OTAScreen extends StatefulWidget {
   const OTAScreen({super.key});
@@ -42,10 +43,7 @@ class _OTAScreenState extends State<OTAScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Provider.of<OTAProvider>(
-        context,
-        listen: false,
-      ).loadReleaseHistory();
+      Provider.of<OTAProvider>(context, listen: false).loadReleaseHistory();
     });
   }
 
@@ -76,7 +74,7 @@ class _OTAScreenState extends State<OTAScreen>
           ),
           leading: IconButton(
             icon: Icon(
-              Icons.arrow_back,
+              simpleBackArrowIcon(context),
               color: MainScreenColors.getTextColor(isDarkMode),
             ),
             onPressed: () => Navigator.pop(context),
@@ -203,8 +201,7 @@ class _OTAScreenState extends State<OTAScreen>
       action: _PrimaryButton(
         label: 'ota_check_now'.tr(),
         icon: Icons.refresh_rounded,
-        onPressed: () =>
-            otaProvider.checkForUpdates(showNoUpdateMessage: true),
+        onPressed: () => otaProvider.checkForUpdates(showNoUpdateMessage: true),
       ),
     );
   }
@@ -227,7 +224,7 @@ class _OTAScreenState extends State<OTAScreen>
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingXl,
         AppDimens.paddingLg,
         AppDimens.paddingXl,
@@ -236,7 +233,12 @@ class _OTAScreenState extends State<OTAScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildReleaseHero(selected, isLatestSelected, isDarkMode, accentColor),
+          _buildReleaseHero(
+            selected,
+            isLatestSelected,
+            isDarkMode,
+            accentColor,
+          ),
           const SizedBox(height: AppDimens.spacingXxl),
           _buildChangelog(selected, isDarkMode, accentColor),
           if (history.length > 1) ...[
@@ -284,12 +286,9 @@ class _OTAScreenState extends State<OTAScreen>
                 height: AppDimens.buttonSizeLg,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      accentColor,
-                      accentColor.withValues(alpha: 0.7),
-                    ],
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: [accentColor, accentColor.withValues(alpha: 0.7)],
                   ),
                   borderRadius: BorderRadius.circular(AppDimens.radiusLg),
                 ),
@@ -324,15 +323,9 @@ class _OTAScreenState extends State<OTAScreen>
                 ),
               ),
               if (isLatestSelected && !info.isPrerelease)
-                _PillBadge(
-                  label: 'ota_latest_label'.tr(),
-                  color: accentColor,
-                ),
+                _PillBadge(label: 'ota_latest_label'.tr(), color: accentColor),
               if (info.isPrerelease)
-                _PillBadge(
-                  label: 'ota_prerelease'.tr(),
-                  color: accentColor,
-                ),
+                _PillBadge(label: 'ota_prerelease'.tr(), color: accentColor),
             ],
           ),
           if (isLatestSelected) ...[
@@ -350,19 +343,18 @@ class _OTAScreenState extends State<OTAScreen>
                     horizontal: AppDimens.spacingSm,
                   ),
                   child: Icon(
-                    Icons.arrow_forward_rounded,
+                    forwardArrowIcon(context),
                     size: AppDimens.iconSm,
                     color: accentColor,
                   ),
                 ),
                 Text(
                   info.latestVersion,
-                  style: AppTextStyles.subtitle(
-                    isDarkMode: isDarkMode,
-                  ).copyWith(
-                    color: accentColor,
-                    fontWeight: AppTextStyles.weightBold,
-                  ),
+                  style: AppTextStyles.subtitle(isDarkMode: isDarkMode)
+                      .copyWith(
+                        color: accentColor,
+                        fontWeight: AppTextStyles.weightBold,
+                      ),
                 ),
               ],
             ),
@@ -460,25 +452,18 @@ class _OTAScreenState extends State<OTAScreen>
     );
   }
 
-  Widget _buildChangeLogItem(
-    String item,
-    bool isDarkMode,
-    Color accentColor,
-  ) {
+  Widget _buildChangeLogItem(String item, bool isDarkMode, Color accentColor) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           width: AppDimens.spacingS,
           height: AppDimens.spacingS,
-          margin: const EdgeInsets.only(
+          margin: const EdgeInsetsDirectional.only(
             top: AppDimens.spacingSm,
-            right: AppDimens.spacingMd,
+            end: AppDimens.spacingMd,
           ),
-          decoration: BoxDecoration(
-            color: accentColor,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: accentColor, shape: BoxShape.circle),
         ),
         Expanded(
           child: Text(
@@ -530,14 +515,15 @@ class _OTAScreenState extends State<OTAScreen>
                 selected: isSelected,
                 label: Text(
                   'v${info.latestVersion}',
-                  style: AppTextStyles.caption(
-                    isDarkMode: isDarkMode,
-                    color: isSelected ? Colors.white : null,
-                  ).copyWith(
-                    fontWeight: isSelected
-                        ? AppTextStyles.weightSemiBold
-                        : AppTextStyles.weightRegular,
-                  ),
+                  style:
+                      AppTextStyles.caption(
+                        isDarkMode: isDarkMode,
+                        color: isSelected ? Colors.white : null,
+                      ).copyWith(
+                        fontWeight: isSelected
+                            ? AppTextStyles.weightSemiBold
+                            : AppTextStyles.weightRegular,
+                      ),
                 ),
                 selectedColor: accentColor,
                 checkmarkColor: Colors.white,
@@ -636,7 +622,10 @@ class _OTAScreenState extends State<OTAScreen>
           height: AppDimens.buttonHeightMedium,
           child: TextButton.icon(
             onPressed: () => setState(() => _selectedReleaseIndex = 0),
-            icon: const Icon(Icons.arrow_upward_rounded, size: AppDimens.iconSm),
+            icon: const Icon(
+              Icons.arrow_upward_rounded,
+              size: AppDimens.iconSm,
+            ),
             label: Text(
               'ota_back_to_latest'.tr(),
               style: AppTextStyles.bodyMd(
@@ -715,13 +704,12 @@ class _OTAScreenState extends State<OTAScreen>
                     if (progress != null)
                       Text(
                         '${progress.formattedDownloaded} / ${progress.formattedTotal}',
-                        style: AppTextStyles.bodyMd(
-                          isDarkMode: isDarkMode,
-                        ).copyWith(
-                          color: MainScreenColors.getTextColor(
-                            isDarkMode,
-                          ).withValues(alpha: AppDimens.opacityMuted),
-                        ),
+                        style: AppTextStyles.bodyMd(isDarkMode: isDarkMode)
+                            .copyWith(
+                              color: MainScreenColors.getTextColor(
+                                isDarkMode,
+                              ).withValues(alpha: AppDimens.opacityMuted),
+                            ),
                       ),
                     if (progress != null &&
                         progress.downloadSpeed != '0 KB/s') ...[
@@ -730,9 +718,7 @@ class _OTAScreenState extends State<OTAScreen>
                         '${progress.downloadSpeed} • ${progress.eta}',
                         style: AppTextStyles.caption(
                           isDarkMode: isDarkMode,
-                        ).copyWith(
-                          color: accentColor.withValues(alpha: 0.8),
-                        ),
+                        ).copyWith(color: accentColor.withValues(alpha: 0.8)),
                       ),
                     ],
                   ],
@@ -930,7 +916,7 @@ class _OTAScreenState extends State<OTAScreen>
                 _buildPermissionStep(
                   '2',
                   'Tap "Install unknown apps" (Samsung: "Install unknown apps" '
-                  'under Special access)',
+                      'under Special access)',
                   isDarkMode,
                   accentColor,
                 ),
@@ -1022,7 +1008,7 @@ class _OTAScreenState extends State<OTAScreen>
         isDarkMode: isDarkMode,
         accentColor: accentColor,
         icon: Icons.check_circle_rounded,
-          title: 'ota_up_to_date'.tr(),
+        title: 'ota_up_to_date'.tr(),
         message: 'ota_up_to_date_message'.tr(),
       );
     }
@@ -1030,7 +1016,7 @@ class _OTAScreenState extends State<OTAScreen>
     final index = _selectedReleaseIndex.clamp(0, history.length - 1);
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingXl,
         AppDimens.paddingLg,
         AppDimens.paddingXl,
@@ -1069,13 +1055,12 @@ class _OTAScreenState extends State<OTAScreen>
                       const SizedBox(height: AppDimens.spacingXxs),
                       Text(
                         'ota_up_to_date_message'.tr(),
-                        style: AppTextStyles.caption(
-                          isDarkMode: isDarkMode,
-                        ).copyWith(
-                          color: MainScreenColors.getTextColor(
-                            isDarkMode,
-                          ).withValues(alpha: AppDimens.opacityMuted),
-                        ),
+                        style: AppTextStyles.caption(isDarkMode: isDarkMode)
+                            .copyWith(
+                              color: MainScreenColors.getTextColor(
+                                isDarkMode,
+                              ).withValues(alpha: AppDimens.opacityMuted),
+                            ),
                       ),
                     ],
                   ),
@@ -1118,8 +1103,8 @@ class _ThemedSurface extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
           colors: [
             accentColor.withValues(alpha: isDarkMode ? 0.10 : 0.06),
             accentColor.withValues(alpha: isDarkMode ? 0.03 : 0.02),
@@ -1192,10 +1177,9 @@ class _PillBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTextStyles.caption(isDarkMode: true).copyWith(
-          color: color,
-          fontWeight: AppTextStyles.weightSemiBold,
-        ),
+        style: AppTextStyles.caption(
+          isDarkMode: true,
+        ).copyWith(color: color, fontWeight: AppTextStyles.weightSemiBold),
       ),
     );
   }
@@ -1293,11 +1277,7 @@ class _DestructiveButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: AppDimens.iconMd),
-      label: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       style: OutlinedButton.styleFrom(
         foregroundColor: color,
         textStyle: AppTextStyles.subtitle(isDarkMode: true),
@@ -1362,11 +1342,7 @@ class _CenteredMessage extends StatelessWidget {
                       color: color.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      icon,
-                      color: color,
-                      size: AppDimens.iconStatus,
-                    ),
+                    child: Icon(icon, color: color, size: AppDimens.iconStatus),
                   ),
                 const SizedBox(height: AppDimens.spacingXxxl),
                 Text(

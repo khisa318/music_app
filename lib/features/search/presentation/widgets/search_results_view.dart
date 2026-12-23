@@ -68,9 +68,9 @@ class SearchResultsView extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: ListView.builder(
-          padding: EdgeInsets.only(
-            left: isDesktop ? AppDimens.paddingXxl : 0,
-            right: isDesktop ? AppDimens.paddingXxl : 0,
+          padding: EdgeInsetsDirectional.only(
+            start: isDesktop ? AppDimens.paddingXxl : 0,
+            end: isDesktop ? AppDimens.paddingXxl : 0,
             top: AppDimens.spacingSm,
             bottom: AppDimens.bottomDockClearance,
           ),
@@ -138,9 +138,9 @@ class SearchResultsView extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: ListView.builder(
-          padding: EdgeInsets.only(
-            left: isDesktop ? AppDimens.paddingXxl : 0,
-            right: isDesktop ? AppDimens.paddingXxl : 0,
+          padding: EdgeInsetsDirectional.only(
+            start: isDesktop ? AppDimens.paddingXxl : 0,
+            end: isDesktop ? AppDimens.paddingXxl : 0,
             top: AppDimens.spacingSm,
             bottom: AppDimens.bottomDockClearance,
           ),
@@ -240,7 +240,7 @@ class SearchResultsView extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: GridView.builder(
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             isDesktop ? AppDimens.paddingXxl : AppDimens.paddingLg,
             isDesktop ? AppDimens.paddingXxl : AppDimens.paddingLg,
             isDesktop ? AppDimens.paddingXxl : AppDimens.paddingLg,

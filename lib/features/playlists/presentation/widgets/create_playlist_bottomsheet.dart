@@ -312,9 +312,9 @@ class _CreatePlaylistBottomSheetState extends State<CreatePlaylistBottomSheet>
       child: SizedBox(
         height: screenHeight * 0.6,
         child: GlassSheet(
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(24),
-            topRight: Radius.circular(24),
+          borderRadius: const BorderRadiusDirectional.only(
+            topStart: Radius.circular(24),
+            topEnd: Radius.circular(24),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(

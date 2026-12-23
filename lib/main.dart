@@ -639,6 +639,7 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
 
       navigatorObservers: const [],
 
+      locale: context.locale,
       localizationsDelegates: context.localizationDelegates,
 
       supportedLocales: context.supportedLocales,
@@ -657,7 +658,7 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
             !kIsWeb && width < 600 && (Platform.isAndroid || Platform.isIOS);
 
         Widget appContent = Stack(
-          alignment: Alignment.topLeft,
+          alignment: AlignmentDirectional.topStart,
           children: [
             const Positioned.fill(child: ImmersiveAppBackdrop()),
             ConnectivityListener(child: child ?? const SizedBox.shrink()),

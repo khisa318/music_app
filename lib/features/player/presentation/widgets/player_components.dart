@@ -205,7 +205,9 @@ class PlayerComponents {
                   Padding(
                     padding: EdgeInsets.only(bottom: AppDimens.spacingSm),
                     child: MediaQuery(
-                      data: mq.copyWith(textScaler: TextScaler.linear(enforcedScale)),
+                      data: mq.copyWith(
+                        textScaler: TextScaler.linear(enforcedScale),
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -340,7 +342,9 @@ class PlayerComponents {
         ),
       );
       final mq = MediaQuery.of(context);
-      final enforcedScale = mq.textScaler.scale(1.0) > 1.0 ? 1.0 : mq.textScaler.scale(1.0);
+      final enforcedScale = mq.textScaler.scale(1.0) > 1.0
+          ? 1.0
+          : mq.textScaler.scale(1.0);
       final scaledContent = MediaQuery(
         data: mq.copyWith(textScaler: TextScaler.linear(enforcedScale)),
         child: content,
@@ -356,15 +360,10 @@ class PlayerComponents {
     final isCompact = screenWidth < AppDimens.breakpointSmallMobile;
     final uiScale = isCompact ? 0.75 : compactScale;
 
-    final titleFontSize =
-        (screenWidth * (isTablet ? 0.04 : 0.06) * uiScale)
-            .clamp(
-              AppTextStyles.fontSizeBody2,
-              AppTextStyles.fontSizeHeadingLg,
-            );
-    final artistFontSize =
-        (screenWidth * (isTablet ? 0.03 : 0.04) * uiScale)
-            .clamp(AppTextStyles.fontSizeXs, AppTextStyles.fontSizeTitle);
+    final titleFontSize = (screenWidth * (isTablet ? 0.04 : 0.06) * uiScale)
+        .clamp(AppTextStyles.fontSizeBody2, AppTextStyles.fontSizeHeadingLg);
+    final artistFontSize = (screenWidth * (isTablet ? 0.03 : 0.04) * uiScale)
+        .clamp(AppTextStyles.fontSizeXs, AppTextStyles.fontSizeTitle);
     final spacingBetween = AppDimens.spacingXxs * (isCompact ? 0.5 : 0.7);
 
     final mq0 = MediaQuery.of(context);
@@ -420,8 +419,10 @@ class PlayerComponents {
                   isLiked != null &&
                   toggleLike != null)
                 Padding(
-                  padding: EdgeInsets.only(
-                    left: isCompact ? AppDimens.spacingSm : AppDimens.paddingSm,
+                  padding: EdgeInsetsDirectional.only(
+                    start: isCompact
+                        ? AppDimens.spacingSm
+                        : AppDimens.paddingSm,
                   ),
                   child: PlayerControls.buildFavoriteButton(
                     isMini: true,
@@ -433,8 +434,10 @@ class PlayerComponents {
                 ),
               if (!isMini)
                 Padding(
-                  padding: EdgeInsets.only(
-                    left: isCompact ? AppDimens.spacingSm : AppDimens.paddingSm,
+                  padding: EdgeInsetsDirectional.only(
+                    start: isCompact
+                        ? AppDimens.spacingSm
+                        : AppDimens.paddingSm,
                   ),
                   child: IconButton(
                     icon: Icon(
@@ -487,7 +490,7 @@ class PlayerComponents {
       toolbarHeight: toolbarHeight,
       leadingWidth: leadingWidth,
       leading: Padding(
-        padding: EdgeInsets.only(left: leadingPadding),
+        padding: EdgeInsetsDirectional.only(start: leadingPadding),
         child: InkWell(
           onTap: onMinimize,
           borderRadius: BorderRadius.circular(AppDimens.radiusXxl),

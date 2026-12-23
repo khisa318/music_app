@@ -29,7 +29,7 @@ class GlassSheet extends StatelessWidget {
 
   final Widget child;
 
-  final BorderRadius borderRadius;
+  final BorderRadiusGeometry borderRadius;
 
   /// Alpha of the surface tint over the blurred backdrop.
   final double opacity;

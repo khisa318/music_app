@@ -248,10 +248,10 @@ class _AudioOutputModalState extends State<AudioOutputModal>
                     Expanded(
                       child: ListView.separated(
                         controller: scrollController,
-                        padding: const EdgeInsets.only(
+                        padding: const EdgeInsetsDirectional.only(
                           bottom: 20,
-                          left: 8,
-                          right: 8,
+                          start: 8,
+                          end: 8,
                           top: 6,
                         ),
                         itemCount: _devices.length,

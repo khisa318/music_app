@@ -157,7 +157,7 @@ class ImmersiveHomeCardGrid extends StatelessWidget {
       children: [
         if (title.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               ImmersiveTokens.gutter,
               16,
               ImmersiveTokens.gutter,
@@ -220,7 +220,9 @@ class ImmersiveHomeCardGrid extends StatelessWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Padding(
-                                padding: const EdgeInsets.only(right: 6),
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 6,
+                                ),
                                 child: Text(
                                   card.title,
                                   maxLines: 2,
@@ -346,7 +348,7 @@ class ImmersiveHomeShelf extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             ImmersiveTokens.gutter,
             20,
             ImmersiveTokens.gutter,
@@ -374,7 +376,7 @@ class ImmersiveHomeShelf extends StatelessWidget {
             ),
             itemCount: cards.length,
             itemBuilder: (context, index) => Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsetsDirectional.only(end: 12),
               child: _ShelfCard(
                 card: cards[index],
                 circularArtwork: circularArtwork,
@@ -406,7 +408,7 @@ class ImmersiveHomeStateView extends StatelessWidget {
     final accent = _accentOf(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         ImmersiveTokens.gutter,
         24,
         ImmersiveTokens.gutter,

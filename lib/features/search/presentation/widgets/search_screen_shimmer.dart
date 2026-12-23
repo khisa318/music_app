@@ -22,20 +22,28 @@ class SearchShimmer {
               width: AppDimens.shimmerListTile,
               height: AppDimens.shimmerListTile,
               decoration: BoxDecoration(
-                color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
-                borderRadius: BorderRadius.circular(ImmersiveTokens.coverSmallRadius),
+                color: isDarkMode
+                    ? const Color(0xFF1E1E1E)
+                    : const Color(0xFFE5E5E5),
+                borderRadius: BorderRadius.circular(
+                  ImmersiveTokens.coverSmallRadius,
+                ),
               ),
             ),
             title: Container(
               height: AppTextStyles.fontSizeBody,
               width: double.infinity,
-              color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
+              color: isDarkMode
+                  ? const Color(0xFF1E1E1E)
+                  : const Color(0xFFE5E5E5),
             ),
             subtitle: Container(
               height: AppTextStyles.fontSizeBody2,
               width: AppDimens.shimmerCardImage,
               margin: const EdgeInsets.only(top: AppDimens.spacingSm),
-              color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
+              color: isDarkMode
+                  ? const Color(0xFF1E1E1E)
+                  : const Color(0xFFE5E5E5),
             ),
           );
         },
@@ -57,7 +65,9 @@ class SearchShimmer {
               Container(
                 height: AppTextStyles.fontSizeHeadingLg,
                 width: AppDimens.shimmerSection,
-                color: isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFE5E5E5),
+                color: isDarkMode
+                    ? const Color(0xFF1E1E1E)
+                    : const Color(0xFFE5E5E5),
                 margin: const EdgeInsets.symmetric(
                   vertical: AppDimens.spacingSm,
                 ),
@@ -70,7 +80,9 @@ class SearchShimmer {
                   itemBuilder: (context, idx) {
                     return Container(
                       width: AppDimens.shimmerGridItem,
-                      margin: const EdgeInsets.only(right: AppDimens.spacingLg),
+                      margin: const EdgeInsetsDirectional.only(
+                        end: AppDimens.spacingLg,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

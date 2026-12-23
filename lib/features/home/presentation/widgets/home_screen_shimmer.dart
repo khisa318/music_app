@@ -43,7 +43,9 @@ class ShimmerLoading {
                   width: cardSize,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(ImmersiveTokens.coverSmallRadius),
+                    borderRadius: BorderRadius.circular(
+                      ImmersiveTokens.coverSmallRadius,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppDimens.spacingSm),
@@ -70,7 +72,7 @@ class ShimmerLoading {
       return Expanded(
         child: Container(
           height: cardHeight,
-          margin: const EdgeInsets.only(right: AppDimens.spacingLg),
+          margin: const EdgeInsetsDirectional.only(end: AppDimens.spacingLg),
           padding: const EdgeInsets.all(AppDimens.paddingMd),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.04),
@@ -115,7 +117,9 @@ class ShimmerLoading {
                     height: cardHeight,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+                      borderRadius: BorderRadius.circular(
+                        ImmersiveTokens.cardRadius,
+                      ),
                     ),
                     padding: const EdgeInsets.all(AppDimens.paddingLg),
                     child: Column(
@@ -153,7 +157,9 @@ class ShimmerLoading {
                   height: cardHeight,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(ImmersiveTokens.cardRadius),
+                    borderRadius: BorderRadius.circular(
+                      ImmersiveTokens.cardRadius,
+                    ),
                   ),
                   padding: const EdgeInsets.all(AppDimens.paddingLg),
                   child: Column(
@@ -222,7 +228,9 @@ class ShimmerLoading {
               height: width,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(ImmersiveTokens.coverSmallRadius),
+                borderRadius: BorderRadius.circular(
+                  ImmersiveTokens.coverSmallRadius,
+                ),
               ),
             ),
             const SizedBox(height: AppDimens.spacingSm),

@@ -109,9 +109,9 @@ class LanguageSelectionScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Padding(
-                            padding: EdgeInsets.only(
-                              left: AppDimens.paddingSm,
-                              right: AppDimens.paddingMd,
+                            padding: EdgeInsetsDirectional.only(
+                              start: AppDimens.paddingSm,
+                              end: AppDimens.paddingMd,
                             ),
                             child: Text(
                               lang['flag']!,
@@ -132,8 +132,8 @@ class LanguageSelectionScreen extends StatelessWidget {
                           ),
                           if (selected)
                             Padding(
-                              padding: EdgeInsets.only(
-                                right: AppDimens.spacingXs,
+                              padding: EdgeInsetsDirectional.only(
+                                end: AppDimens.spacingXs,
                               ),
                               child: Icon(
                                 Icons.check_circle,

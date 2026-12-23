@@ -69,9 +69,9 @@ class _LibraryFilterChipsState extends State<LibraryFilterChips> {
     final textColor = MainScreenColors.getTextColor(widget.isDarkMode);
 
     return Padding(
-      padding: const EdgeInsets.only(
-        left: AppDimens.paddingLg,
-        right: AppDimens.paddingLg,
+      padding: const EdgeInsetsDirectional.only(
+        start: AppDimens.paddingLg,
+        end: AppDimens.paddingLg,
         top: AppDimens.spacingXs,
         bottom: AppDimens.spacingMd,
       ),

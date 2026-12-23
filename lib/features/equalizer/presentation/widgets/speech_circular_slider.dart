@@ -84,8 +84,8 @@ class _SpeechCircularSliderState extends State<SpeechCircularSlider> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppDimens.radiusXl),
                 gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
                   colors: [
                     speedColor.withValues(alpha: 0.1),
                     speedColor.withValues(alpha: 0.05),

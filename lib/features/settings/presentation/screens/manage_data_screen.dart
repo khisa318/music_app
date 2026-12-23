@@ -532,7 +532,7 @@ class _ManageDataScreenState extends State<ManageDataScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
                         AppDimens.spacingXs,
                         AppDimens.spacingXxl,
                         AppDimens.spacingXs,

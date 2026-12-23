@@ -7,6 +7,7 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/widgets/liquid_glass.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 bool isSettingsImmersiveMobile(BuildContext context) {
   final platform = Theme.of(context).platform;
@@ -60,8 +61,8 @@ class SettingsSurface extends StatelessWidget {
         color: color ?? (mobile ? Colors.black : ImmersiveTokens.glassFill),
         gradient: tinted
             ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
                 colors: [
                   accentColor.withValues(alpha: 0.08),
                   accentColor.withValues(alpha: 0.02),
@@ -145,7 +146,7 @@ class SettingsChevron extends StatelessWidget {
   Widget build(BuildContext context) {
     final mobile = isSettingsImmersiveMobile(context);
     return Icon(
-      Icons.chevron_right_rounded,
+      forwardChevronIcon(context),
       size: AppDimens.iconLg,
       color: mobile
           ? ImmersiveTokens.textSecondary
@@ -228,16 +229,16 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
       ),
       title: Padding(
-        padding: const EdgeInsets.only(
-          left: AppDimens.paddingLg,
-          right: AppDimens.paddingSm,
+        padding: const EdgeInsetsDirectional.only(
+          start: AppDimens.paddingLg,
+          end: AppDimens.paddingSm,
         ),
         child: Row(
           children: [
             if (showBackButton) ...[
               _CircleAction(
                 isDarkMode: isDarkMode,
-                icon: Icons.arrow_back_ios_new_rounded,
+                icon: backArrowIcon(context),
                 iconScale: iconScale,
                 onPressed: () => Navigator.maybePop(context),
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -258,8 +259,8 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
                     )
                   : BoxDecoration(
                       gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+                        begin: AlignmentDirectional.topStart,
+                        end: AlignmentDirectional.bottomEnd,
                         colors: [
                           accentColor,
                           accentColor.withValues(alpha: 0.7),

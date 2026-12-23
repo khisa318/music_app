@@ -229,8 +229,8 @@ class _ArtistContentState extends State<ArtistContent>
                 ImmersiveTokens.coverLargeRadius,
               ),
               gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
                 colors: [
                   ImmersiveTokens.raisedSurface,
                   Provider.of<SettingsProvider>(
@@ -482,8 +482,8 @@ class _ArtistContentState extends State<ArtistContent>
     required bool isSmallScreen,
   }) {
     return Container(
-      margin: EdgeInsets.only(
-        right: isSmallScreen ? AppDimens.spacingXs : AppDimens.paddingSm,
+      margin: EdgeInsetsDirectional.only(
+        end: isSmallScreen ? AppDimens.spacingXs : AppDimens.paddingSm,
       ),
       decoration: BoxDecoration(
         color: ImmersiveTokens.raisedSurface,
@@ -653,7 +653,7 @@ class _ArtistContentState extends State<ArtistContent>
             padding: EdgeInsets.symmetric(horizontal: AppDimens.spacingLg),
             itemCount: _albums.length,
             itemBuilder: (context, index) => Padding(
-              padding: EdgeInsets.only(right: AppDimens.spacingMd),
+              padding: EdgeInsetsDirectional.only(end: AppDimens.spacingMd),
               child: AlbumCard(album: _albums[index]),
             ),
           ),
@@ -690,7 +690,7 @@ class _ArtistContentState extends State<ArtistContent>
             padding: EdgeInsets.symmetric(horizontal: AppDimens.spacingLg),
             itemCount: _singles.length,
             itemBuilder: (context, index) => Padding(
-              padding: EdgeInsets.only(right: AppDimens.spacingMd),
+              padding: EdgeInsetsDirectional.only(end: AppDimens.spacingMd),
               child: AlbumCard(album: _singles[index]),
             ),
           ),
@@ -754,7 +754,7 @@ class _ArtistContentState extends State<ArtistContent>
     VoidCallback? onMoreTap,
   }) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         ImmersiveTokens.gutter,
         AppDimens.spacingXxl,
         ImmersiveTokens.gutter,
@@ -1022,7 +1022,9 @@ class _ArtistContentState extends State<ArtistContent>
                 elevation: 0,
                 leadingWidth: 64,
                 leading: const Padding(
-                  padding: EdgeInsets.only(left: AppDimens.paddingSm),
+                  padding: EdgeInsetsDirectional.only(
+                    start: AppDimens.paddingSm,
+                  ),
                   child: Center(child: ImmersiveBackButton()),
                 ),
               ),

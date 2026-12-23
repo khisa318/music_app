@@ -990,8 +990,8 @@ class _LibraryScreenState extends State<LibraryScreen>
                       ...includedFolders.map((folder) {
                         final folderName = folder.split('/').last;
                         return Padding(
-                          padding: const EdgeInsets.only(
-                            left: AppDimens.spacingSm,
+                          padding: const EdgeInsetsDirectional.only(
+                            start: AppDimens.spacingSm,
                           ),
                           child: _buildFilterButton(
                             folderName,

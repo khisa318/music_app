@@ -62,8 +62,8 @@ class SettingsItem extends StatelessWidget {
                   gradient: mobile
                       ? null
                       : LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                          begin: AlignmentDirectional.topStart,
+                          end: AlignmentDirectional.bottomEnd,
                           colors: [
                             accentColor.withValues(alpha: 0.18),
                             accentColor.withValues(alpha: 0.04),
@@ -240,7 +240,9 @@ class SettingsToggle extends StatelessWidget {
                 : null,
           ),
           child: Align(
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: value
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
@@ -290,7 +292,7 @@ class SettingsSectionHeader extends StatelessWidget {
     final effectiveDarkMode = settingsDarkMode(context, isDarkMode);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingXs,
         AppDimens.spacingXxl,
         AppDimens.paddingXs,
@@ -305,8 +307,8 @@ class SettingsSectionHeader extends StatelessWidget {
               gradient: mobile
                   ? null
                   : LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                      begin: AlignmentDirectional.topStart,
+                      end: AlignmentDirectional.bottomEnd,
                       colors: [accentColor, accentColor.withValues(alpha: 0.7)],
                     ),
               borderRadius: BorderRadius.circular(ImmersiveTokens.buttonRadius),

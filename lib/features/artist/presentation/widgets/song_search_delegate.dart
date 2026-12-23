@@ -11,6 +11,7 @@ import '../../../../core/providers/queued_provider.dart';
 import 'artist_song_list_tile.dart';
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import '../../../../shared/components/app_snackbar.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class SongSearchDelegate extends SearchDelegate<SongInfo?> {
   final List<dynamic> songs;
@@ -64,7 +65,7 @@ class SongSearchDelegate extends SearchDelegate<SongInfo?> {
   @override
   Widget? buildLeading(BuildContext context) {
     return IconButton(
-      icon: Icon(Icons.arrow_back_ios_new_rounded, color: accentColor),
+      icon: Icon(backArrowIcon(context), color: accentColor),
       onPressed: () {
         close(context, null);
       },
@@ -106,9 +107,9 @@ class SongSearchDelegate extends SearchDelegate<SongInfo?> {
           child: Stack(
             children: [
               ListView.builder(
-                padding: EdgeInsets.only(
-                  left: 16,
-                  right: 16,
+                padding: EdgeInsetsDirectional.only(
+                  start: 16,
+                  end: 16,
                   top: 16,
                   bottom: hasPlayer ? 116 : 16,
                 ),
@@ -218,9 +219,9 @@ class SongSearchDelegate extends SearchDelegate<SongInfo?> {
           child: Stack(
             children: [
               ListView.builder(
-                padding: EdgeInsets.only(
-                  left: 16,
-                  right: 16,
+                padding: EdgeInsetsDirectional.only(
+                  start: 16,
+                  end: 16,
                   top: 16,
                   bottom: hasPlayer ? 116 : 16,
                 ),

@@ -142,7 +142,7 @@ class SearchSuggestionsList extends StatelessWidget {
               children: [
                 if (onClearAllHistory != null && searchHistory.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
                       AppDimens.paddingLg,
                       AppDimens.spacingSm,
                       AppDimens.paddingMd,
@@ -205,7 +205,7 @@ class SearchSuggestionsList extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     AppDimens.paddingLg,
                     searchHistory.isNotEmpty
                         ? AppDimens.spacingXl
@@ -262,8 +262,8 @@ class SearchSuggestionsList extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingMd),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
             colors: [
               category.color.withValues(alpha: 0.9),
               category.color.withValues(alpha: 0.55),

@@ -15,6 +15,7 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/widgets/glass_modal.dart';
 import '../widgets/premium_card.dart';
+import '../../../../core/utils/rtl_utils.dart';
 
 class AboutSettingsScreen extends StatelessWidget {
   const AboutSettingsScreen({super.key});
@@ -164,7 +165,7 @@ class AboutSettingsScreen extends StatelessWidget {
                   backgroundColor: Colors.transparent,
                   leading: IconButton(
                     icon: Icon(
-                      Icons.arrow_back_ios_new_rounded,
+                      backArrowIcon(context),
                       color: MainScreenColors.getTextColor(isDarkMode),
                       size: AppDimens.iconMd,
                     ),
@@ -465,7 +466,8 @@ class AboutSettingsScreen extends StatelessWidget {
                                               height: AppDimens.spacingXs,
                                             ),
                                             Align(
-                                              alignment: Alignment.centerLeft,
+                                              alignment: AlignmentDirectional
+                                                  .centerStart,
                                               child: Container(
                                                 padding:
                                                     const EdgeInsets.symmetric(
@@ -669,7 +671,7 @@ class AboutSettingsScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Icon(
-                                    Icons.arrow_forward_ios,
+                                    forwardChevronIcon(context),
                                     color: accentColor,
                                     size: AppDimens.iconSm,
                                   ),
@@ -1080,12 +1082,19 @@ class _ReleaseNotesSheetState extends State<_ReleaseNotesSheet> {
                           isDarkMode: isDarkMode,
                         ),
                         blockquoteDecoration: BoxDecoration(
-                          border: Border(
-                            left: BorderSide(
-                              color: widget.accentColor,
-                              width: 3,
-                            ),
-                          ),
+                          border: isRtl(context)
+                              ? Border(
+                                  right: BorderSide(
+                                    color: widget.accentColor,
+                                    width: 3,
+                                  ),
+                                )
+                              : Border(
+                                  left: BorderSide(
+                                    color: widget.accentColor,
+                                    width: 3,
+                                  ),
+                                ),
                         ),
                         horizontalRuleDecoration: BoxDecoration(
                           border: Border(

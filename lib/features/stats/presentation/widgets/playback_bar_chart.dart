@@ -14,7 +14,8 @@ class PlaybackBarChart extends StatelessWidget {
   final bool isDarkMode;
   final bool showSongs;
 
-  const PlaybackBarChart({super.key, 
+  const PlaybackBarChart({
+    super.key,
     required this.entries,
     required this.barColor,
     required this.gradientTop,
@@ -131,7 +132,7 @@ class PlaybackBarChart extends StatelessWidget {
           getTitlesWidget: (value, meta) {
             if (value == meta.max) return const SizedBox.shrink();
             return Padding(
-              padding: EdgeInsets.only(right: AppDimens.spacingXs),
+              padding: EdgeInsetsDirectional.only(end: AppDimens.spacingXs),
               child: Text(
                 isTime ? '${value.toInt()}m' : '${value.toInt()}',
                 style: AppTextStyles.finePrint(isDarkMode: isDarkMode).copyWith(

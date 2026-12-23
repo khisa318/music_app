@@ -101,7 +101,7 @@ class VideoModeDialog extends StatelessWidget {
                               const SizedBox(height: AppDimens.paddingSm),
                               Text(
                                 description,
-                                textAlign: TextAlign.left,
+                                textAlign: TextAlign.start,
                                 style: bodyStyle.copyWith(
                                   color: MainScreenColors.getTextColor(
                                     isDarkMode,
@@ -111,7 +111,7 @@ class VideoModeDialog extends StatelessWidget {
                               ),
                               const SizedBox(height: AppDimens.spacingXl),
                               Align(
-                                alignment: Alignment.centerRight,
+                                alignment: AlignmentDirectional.centerEnd,
                                 child: SizedBox(
                                   width: AppDimens.buttonWidthMedium,
                                   height: AppDimens.buttonHeightMedium,

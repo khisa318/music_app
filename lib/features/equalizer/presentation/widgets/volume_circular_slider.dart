@@ -80,8 +80,8 @@ class _VolumeCircularSliderState extends State<VolumeCircularSlider> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppDimens.radiusXl),
                 gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
                   colors: [
                     volumeColor.withValues(alpha: 0.12),
                     volumeColor.withValues(alpha: 0.05),

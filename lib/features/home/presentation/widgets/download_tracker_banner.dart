@@ -30,8 +30,7 @@ class HomeDownloadBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<OTAProvider>(
       builder: (context, ota, _) {
-        if (_otaActiveStatuses.contains(ota.status) &&
-            ota.updateInfo != null) {
+        if (_otaActiveStatuses.contains(ota.status) && ota.updateInfo != null) {
           return const OtaTrackerBanner();
         }
         return const DownloadTrackerBanner();
@@ -74,7 +73,7 @@ class DownloadTrackerBanner extends StatelessWidget {
         final int percent = (value * 100).clamp(0, 100).toInt();
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppDimens.paddingLg,
             AppDimens.spacingSm,
             AppDimens.paddingLg,
@@ -89,8 +88,8 @@ class DownloadTrackerBanner extends StatelessWidget {
                 padding: const EdgeInsets.all(AppDimens.paddingMd),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
                     colors: [
                       accentColor.withValues(alpha: isDarkMode ? 0.14 : 0.08),
                       accentColor.withValues(alpha: isDarkMode ? 0.05 : 0.03),
@@ -134,13 +133,12 @@ class DownloadTrackerBanner extends StatelessWidget {
                         ),
                         Text(
                           '${queue.length}',
-                          style: AppTextStyles.caption(
-                            isDarkMode: isDarkMode,
-                          ).copyWith(
-                            color: textColor.withValues(
-                              alpha: AppDimens.opacityMuted,
-                            ),
-                          ),
+                          style: AppTextStyles.caption(isDarkMode: isDarkMode)
+                              .copyWith(
+                                color: textColor.withValues(
+                                  alpha: AppDimens.opacityMuted,
+                                ),
+                              ),
                         ),
                       ],
                     ),
@@ -167,13 +165,14 @@ class DownloadTrackerBanner extends StatelessWidget {
                                 tracked['artist']?.toString() ?? '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.caption(
-                                  isDarkMode: isDarkMode,
-                                ).copyWith(
-                                  color: textColor.withValues(
-                                    alpha: AppDimens.opacityMuted,
-                                  ),
-                                ),
+                                style:
+                                    AppTextStyles.caption(
+                                      isDarkMode: isDarkMode,
+                                    ).copyWith(
+                                      color: textColor.withValues(
+                                        alpha: AppDimens.opacityMuted,
+                                      ),
+                                    ),
                               ),
                               const SizedBox(height: AppDimens.spacingSm),
                               ClipRRect(
@@ -193,7 +192,9 @@ class DownloadTrackerBanner extends StatelessWidget {
                               ),
                               const SizedBox(height: AppDimens.spacingXs),
                               Text(
-                                isPaused ? 'ota_download_paused'.tr() : '$percent%',
+                                isPaused
+                                    ? 'ota_download_paused'.tr()
+                                    : '$percent%',
                                 style: AppTextStyles.caption(
                                   isDarkMode: isDarkMode,
                                 ).copyWith(color: accentColor),

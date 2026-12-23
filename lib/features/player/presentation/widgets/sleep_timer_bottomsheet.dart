@@ -220,10 +220,10 @@ class _SleepTimerBottomSheetState extends State<SleepTimerBottomSheet> {
                         ).copyWith(color: accentColor),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(
+                        padding: const EdgeInsetsDirectional.only(
                           bottom: AppDimens.spacingSmMd,
-                          left: AppDimens.spacingXxs,
-                          right: AppDimens.spacingXxs,
+                          start: AppDimens.spacingXxs,
+                          end: AppDimens.spacingXxs,
                         ),
                         child: Text(
                           ':',

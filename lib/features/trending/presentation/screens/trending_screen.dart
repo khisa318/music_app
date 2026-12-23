@@ -169,9 +169,9 @@ class _TrendingScreenState extends State<TrendingScreen>
                         padding: const EdgeInsets.all(AppDimens.paddingXl),
                         decoration: BoxDecoration(
                           color: accentColor.withValues(alpha: 0.1),
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(AppDimens.radiusXxl),
-                            topRight: Radius.circular(AppDimens.radiusXxl),
+                          borderRadius: const BorderRadiusDirectional.only(
+                            topStart: Radius.circular(AppDimens.radiusXxl),
+                            topEnd: Radius.circular(AppDimens.radiusXxl),
                           ),
                         ),
                         child: Row(

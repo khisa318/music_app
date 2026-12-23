@@ -694,7 +694,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
       builder: (sheetContext) {
         final textColor = MainScreenColors.getTextColor(isDarkMode);
         return GlassSheet(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppDimens.paddingLg,
             AppDimens.paddingLg,
             AppDimens.paddingLg,
@@ -842,7 +842,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
   }) {
     final textColor = MainScreenColors.getTextColor(isDarkMode);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingLg,
         AppDimens.spacingXs,
         AppDimens.paddingLg,
@@ -911,7 +911,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
   /// column, and only while at least one entry is actually failed.
   Widget _buildRetryAllFailedBanner(Color accentColor, int failedCount) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingLg,
         AppDimens.spacingXs,
         AppDimens.paddingLg,
@@ -1417,7 +1417,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
     required List<Widget> actions,
   }) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppDimens.paddingLg,
         AppDimens.spacingSm,
         AppDimens.paddingLg,
@@ -1861,9 +1861,9 @@ class _DownloadsScreenState extends State<DownloadsScreen>
                         ),
 
                   if (!isDesktopLayout && hasPlayer)
-                    Positioned(
-                      left: AppDimens.spacingLg,
-                      right: AppDimens.spacingLg,
+                    PositionedDirectional(
+                      start: AppDimens.spacingLg,
+                      end: AppDimens.spacingLg,
                       bottom: AppDimens.spacing4Xl,
                       child: SizedBox(
                         height: AppDimens.miniPlayerHeight * navIconScale,

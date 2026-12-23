@@ -297,7 +297,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     final showPanel = _panel != _PlayerPanel.none;
     return Padding(
       key: const ValueKey('narrow-player'),
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         showPanel ? 0 : 20,
         8,
         showPanel ? 0 : 20,
@@ -361,7 +361,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
     final showPanel = _panel != _PlayerPanel.none;
     return Padding(
       key: const ValueKey('wide-player'),
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 24, 20),
       child: Row(
         children: [
           Expanded(
@@ -463,10 +463,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
         ),
       );
     } else if (localId != null) {
-      art = LocalArtwork(
-        localSongId: localId,
-        fallback: _artPlaceholder(size),
-      );
+      art = LocalArtwork(localSongId: localId, fallback: _artPlaceholder(size));
     } else if (thumbnail.startsWith('http')) {
       art = ClipRRect(
         borderRadius: BorderRadius.circular(8),
@@ -532,8 +529,8 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
         borderRadius: BorderRadius.circular(8),
         gradient: const LinearGradient(
           colors: [Color(0xFF2B2D3A), Color(0xFF15161D)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
         ),
       ),
       child: const Icon(

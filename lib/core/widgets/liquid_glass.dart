@@ -31,7 +31,7 @@ class LiquidGlass extends StatelessWidget {
   final Widget child;
 
   /// Corner rounding of the glass sheet.
-  final BorderRadius borderRadius;
+  final BorderRadiusGeometry borderRadius;
 
   /// Backdrop blur amount, in logical pixels. Zero disables the blur.
   final double blur;
@@ -64,7 +64,7 @@ class LiquidGlass extends StatelessWidget {
     final Color rim =
         highlight ?? Colors.white.withValues(alpha: isDark ? 0.28 : 0.65);
 
-    final BorderRadius radius = borderRadius;
+    final BorderRadiusGeometry radius = borderRadius;
 
     final double renderOpacity = opacity;
 
@@ -84,8 +84,8 @@ class LiquidGlass extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: radius,
               gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
                 colors: [
                   tint.withValues(alpha: (renderOpacity * 1.5).clamp(0.0, 1.0)),
                   tint.withValues(alpha: renderOpacity),
