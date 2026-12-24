@@ -176,9 +176,24 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
   });
 
-  testWidgets('Liquid Glass adapter uses Liquidum on mobile', (tester) async {
+  testWidgets('Liquid Glass adapter uses frosted glass on mobile by default', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(const ImmersiveLiquidGlass(child: Text('Liquid Glass'))),
+    );
+
+    expect(find.byType(ImmersiveGlass), findsOneWidget);
+    expect(find.byType(Glass), findsNothing);
+  });
+
+  testWidgets('Liquid Glass adapter keeps the lens when requested on mobile', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ImmersiveLiquidGlass(useLens: true, child: Text('Sliding lens')),
+      ),
     );
 
     expect(find.byType(Glass), findsOneWidget);
@@ -202,7 +217,7 @@ void main() {
     expect(find.byType(Glass), findsNothing);
   });
 
-  testWidgets('Shared sheets use Liquidum only on narrow mobile layouts', (
+  testWidgets('Shared sheets avoid lens refraction on mobile and desktop', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(400, 800);
@@ -213,7 +228,8 @@ void main() {
     await tester.pumpWidget(
       _wrap(const GlassSheet(child: Text('Mobile sheet'))),
     );
-    expect(find.byType(Glass), findsOneWidget);
+    expect(find.byType(ImmersiveGlass), findsOneWidget);
+    expect(find.byType(Glass), findsNothing);
     expect(find.byType(LiquidGlass), findsNothing);
 
     await tester.pumpWidget(
@@ -226,10 +242,11 @@ void main() {
     expect(Theme.of(sheetContext).platform, TargetPlatform.linux);
     expect(MediaQuery.sizeOf(sheetContext).width, 400);
     expect(find.byType(LiquidGlass), findsOneWidget);
+    expect(find.byType(ImmersiveGlass), findsNothing);
     expect(find.byType(Glass), findsNothing);
   });
 
-  testWidgets('modal bottom sheets get one Liquidum surface on mobile', (
+  testWidgets('modal bottom sheets get one frosted surface on mobile', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(400, 800);
@@ -257,7 +274,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sheet content'), findsOneWidget);
-    expect(find.byType(Glass), findsOneWidget);
+    expect(find.byType(ImmersiveGlass), findsOneWidget);
+    expect(find.byType(Glass), findsNothing);
   });
 
   testWidgets('mobile glass confirmations return the selected action', (
@@ -422,19 +440,26 @@ void main() {
     expect(miniPlayerBounds.left, 20);
     expect(miniPlayerBounds.width, 360);
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
-    final playerGlass = tester.widget<Glass>(
-      find.ancestor(of: find.text('Now playing'), matching: find.byType(Glass)),
+    expect(
+      find.ancestor(
+        of: find.text('Now playing'),
+        matching: find.byType(ImmersiveGlass),
+      ),
+      findsOneWidget,
     );
-    expect(playerGlass.style, GlassStyle.clear);
-    expect(playerGlass.tint, isNull);
-    final barGlass = tester.widget<Glass>(
+    expect(
       find.ancestor(
         of: find.byIcon(Icons.search_rounded),
-        matching: find.byType(Glass),
+        matching: find.byType(ImmersiveGlass),
       ),
+      findsOneWidget,
     );
-    expect(barGlass.style, GlassStyle.clear);
-    expect(barGlass.tint, isNull);
+    final tabGlass = tester.widget<Glass>(
+      find.ancestor(of: find.byType(GlassTabBar), matching: find.byType(Glass)),
+    );
+    expect(tabGlass.style, GlassStyle.clear);
+    expect(tabGlass.tint, isNull);
+    expect(find.byType(GlassTabBar), findsOneWidget);
 
     await tester.tap(find.text('Library').first, warnIfMissed: false);
     expect(selected, 1);

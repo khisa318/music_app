@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -40,6 +41,7 @@ import 'core/services/push_notification_service.dart';
 import 'core/services/related_song_service.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/utils/system_rtl.dart';
 
 import 'features/home/data/providers/home_screen_provider.dart';
 import 'features/home/data/providers/covers_and_remixes_provider.dart';
@@ -584,12 +586,21 @@ class MusiXApp extends StatefulWidget {
 
 class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
   IntentService? _intentService;
+  bool _systemRtl = false;
+
+  Future<void> _refreshSystemRtl() async {
+    final forced = await isSystemRtlForced();
+    if (mounted && forced != _systemRtl) {
+      setState(() => _systemRtl = forced);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_refreshSystemRtl());
 
     // ------------------------------------------------------------
     // ANDROID INTENTS
@@ -619,6 +630,10 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
 
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_refreshSystemRtl());
+    }
+
     if (state == AppLifecycleState.detached) {
       try {
         final playerProvider = Provider.of<PlayerProvider>(
@@ -628,6 +643,18 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
         unawaited(playerProvider.shutdownIfIdle());
       } catch (_) {}
     }
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    unawaited(_refreshSystemRtl());
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    super.didChangeLocales(locales);
+    unawaited(_refreshSystemRtl());
   }
 
   @override
@@ -671,7 +698,15 @@ class _MusiXAppState extends State<MusiXApp> with WidgetsBindingObserver {
           );
         }
 
-        return AppTextStyles.appBuilder(context, appContent);
+        final direction =
+            (_systemRtl || Directionality.of(context) == ui.TextDirection.rtl)
+            ? ui.TextDirection.rtl
+            : ui.TextDirection.ltr;
+
+        return Directionality(
+          textDirection: direction,
+          child: AppTextStyles.appBuilder(context, appContent),
+        );
       },
 
       home: const SplashScreen(),

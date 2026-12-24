@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:liquidum/liquidum.dart';
 
 import '../constants/app_dimens.dart';
-import '../immersive/immersive_liquid_glass.dart';
+import '../immersive/immersive_glass.dart';
 import '../immersive/immersive_tokens.dart';
 import 'liquid_glass.dart';
 
@@ -52,9 +52,10 @@ class GlassSheet extends StatelessWidget {
         MediaQuery.sizeOf(context).width < 600 &&
         (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
     final glass = isMobile
-        ? ImmersiveLiquidGlass(
+        ? ImmersiveGlass(
             borderRadius: borderRadius,
-            tint: ImmersiveTokens.raisedSurface.withValues(alpha: opacity),
+            fill: ImmersiveTokens.raisedSurface,
+            opacity: opacity,
             padding: padding,
             margin: margin,
             child: child,

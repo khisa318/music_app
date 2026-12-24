@@ -17,6 +17,7 @@ import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Size
+import android.view.View
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.*
@@ -26,6 +27,7 @@ class MainActivity : com.ryanheise.audioservice.AudioServiceActivity() {
     private val CHANNEL = "com.khisa318.musiX/audio_output"
     private val LOCAL_SONGS_CHANNEL = "com.khisa318.musiX/local_songs"
     private val BATTERY_OPTIMIZATION_CHANNEL = "com.khisa318.musiX/battery_optimization"
+    private val LAYOUT_DIRECTION_CHANNEL = "com.khisa318.musiX/layout_direction"
     private var bluetoothA2dp: BluetoothA2dp? = null
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val batteryOptimizationHelper by lazy { BatteryOptimizationHelper(this) }
@@ -35,6 +37,15 @@ class MainActivity : com.ryanheise.audioservice.AudioServiceActivity() {
         setupBluetoothProxy()
         setupLocalSongsChannel(flutterEngine)
         setupBatteryOptimizationChannel(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LAYOUT_DIRECTION_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isRtlForced" -> result.success(
+                        resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                    )
+                    else -> result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {

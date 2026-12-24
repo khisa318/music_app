@@ -17,6 +17,7 @@ class ImmersiveLiquidGlass extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.margin = EdgeInsets.zero,
     this.interactive = false,
+    this.useLens = false,
   });
 
   final Widget child;
@@ -26,28 +27,32 @@ class ImmersiveLiquidGlass extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
   final bool interactive;
+  final bool useLens;
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     final platform = Theme.of(context).platform;
     final isMobile =
         !kIsWeb &&
         (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
 
     final resolvedRadius = borderRadius.resolve(Directionality.of(context));
-    final content = !isMobile
-        ? ImmersiveGlass(
-            borderRadius: borderRadius,
-            padding: padding,
-            child: child,
-          )
-        : Glass(
+    final content = isMobile && useLens
+        ? Glass(
             style: style,
             radius: resolvedRadius.topLeft.x,
             tint: tint,
             brightness: Brightness.dark,
             interactive: interactive,
             child: Padding(padding: padding, child: child),
+          )
+        : ImmersiveGlass(
+            borderRadius: borderRadius,
+            fill: tint ?? ImmersiveTokens.glassFillFor(brightness),
+            opacity: tint?.a,
+            padding: padding,
+            child: child,
           );
 
     return Padding(padding: margin, child: content);

@@ -269,51 +269,40 @@ class LibrarySongListTile extends StatelessWidget {
                     ),
                   )
                 else
-                  SizedBox(
-                    width: AppDimens.iconMd * uiScale,
-                    height: AppDimens.iconMd * uiScale,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: BoxConstraints.tightFor(
-                        width: AppDimens.iconMd * uiScale,
-                        height: AppDimens.iconMd * uiScale,
-                      ),
-                      icon: Icon(
-                        Icons.download,
-                        color: textColor,
-                        size: AppDimens.iconMd * uiScale,
-                      ),
-                      onPressed: () async {
-                        final songInfo = SongInfo(
-                          videoId: song['id'],
-                          name: song['title'],
-                          artists:
-                              song['artists'] != null && song['artists'] is List
-                              ? (song['artists'] as List)
-                                    .map(
-                                      (a) => Artist(
-                                        name: a['name'] ?? '',
-                                        id: a['id'] ?? '',
-                                      ),
-                                    )
-                                    .toList()
-                              : [Artist(name: song['artist'] ?? '', id: '')],
-                          thumbnails: [
-                            Thumbnail(
-                              url: song['thumbnail'] ?? '',
-                              width: 0,
-                              height: 0,
-                            ),
-                          ],
-                          duration: Duration(
-                            milliseconds: song['duration'] ?? 0,
-                          ),
-                        );
-                        await context.read<dp.DownloadProvider>().downloadSong(
-                          songInfo,
-                        );
-                      },
+                  IconButton(
+                    icon: Icon(
+                      Icons.download,
+                      color: textColor,
+                      size: AppDimens.iconMd * uiScale,
                     ),
+                    onPressed: () async {
+                      final songInfo = SongInfo(
+                        videoId: song['id'],
+                        name: song['title'],
+                        artists:
+                            song['artists'] != null && song['artists'] is List
+                            ? (song['artists'] as List)
+                                  .map(
+                                    (a) => Artist(
+                                      name: a['name'] ?? '',
+                                      id: a['id'] ?? '',
+                                    ),
+                                  )
+                                  .toList()
+                            : [Artist(name: song['artist'] ?? '', id: '')],
+                        thumbnails: [
+                          Thumbnail(
+                            url: song['thumbnail'] ?? '',
+                            width: 0,
+                            height: 0,
+                          ),
+                        ],
+                        duration: Duration(milliseconds: song['duration'] ?? 0),
+                      );
+                      await context.read<dp.DownloadProvider>().downloadSong(
+                        songInfo,
+                      );
+                    },
                   ),
                 if (song['isLocal'] == true)
                   IconButton(

@@ -245,54 +245,45 @@ class ArtistSongListTile extends StatelessWidget {
                   ),
                 )
               else
-                SizedBox(
-                  width: AppDimens.iconMd * uiScale,
-                  height: AppDimens.iconMd * uiScale,
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: BoxConstraints.tightFor(
-                      width: AppDimens.iconMd * uiScale,
-                      height: AppDimens.iconMd * uiScale,
-                    ),
-                    icon: Icon(
-                      Icons.download,
-                      color: textColor,
-                      size: AppDimens.iconMd * uiScale,
-                    ),
-                    onPressed: () async {
-                      SongInfo songInfo;
-                      if (song is SongInfo) {
-                        songInfo = song;
-                      } else if (song is SongDetailed) {
-                        final sd = song as SongDetailed;
-                        songInfo = SongInfo(
-                          videoId: sd.videoId,
-                          name: sd.name,
-                          artists: [
-                            Artist(
-                              name: sd.artist.name,
-                              id: sd.artist.artistId ?? '',
-                            ),
-                          ],
-                          thumbnails: sd.thumbnails
-                              .map(
-                                (t) => Thumbnail(
-                                  url: t.url,
-                                  width: t.width,
-                                  height: t.height,
-                                ),
-                              )
-                              .toList(),
-                          duration: sd.duration != null
-                              ? Duration(seconds: sd.duration!)
-                              : Duration.zero,
-                        );
-                      } else {
-                        throw ArgumentError('Unsupported song type');
-                      }
-                      await downloadProvider.downloadSong(songInfo);
-                    },
+                IconButton(
+                  icon: Icon(
+                    Icons.download,
+                    color: textColor,
+                    size: AppDimens.iconMd * uiScale,
                   ),
+                  onPressed: () async {
+                    SongInfo songInfo;
+                    if (song is SongInfo) {
+                      songInfo = song;
+                    } else if (song is SongDetailed) {
+                      final sd = song as SongDetailed;
+                      songInfo = SongInfo(
+                        videoId: sd.videoId,
+                        name: sd.name,
+                        artists: [
+                          Artist(
+                            name: sd.artist.name,
+                            id: sd.artist.artistId ?? '',
+                          ),
+                        ],
+                        thumbnails: sd.thumbnails
+                            .map(
+                              (t) => Thumbnail(
+                                url: t.url,
+                                width: t.width,
+                                height: t.height,
+                              ),
+                            )
+                            .toList(),
+                        duration: sd.duration != null
+                            ? Duration(seconds: sd.duration!)
+                            : Duration.zero,
+                      );
+                    } else {
+                      throw ArgumentError('Unsupported song type');
+                    }
+                    await downloadProvider.downloadSong(songInfo);
+                  },
                 ),
               IconButton(
                 icon: Icon(

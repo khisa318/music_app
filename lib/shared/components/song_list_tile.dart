@@ -303,26 +303,17 @@ class SongListTile extends StatelessWidget {
                         ),
                       )
                     else
-                      SizedBox(
-                        width: AppDimens.iconMd * uiScale,
-                        height: AppDimens.iconMd * uiScale,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: BoxConstraints.tightFor(
-                            width: AppDimens.iconMd * uiScale,
-                            height: AppDimens.iconMd * uiScale,
-                          ),
-                          icon: Icon(
-                            Icons.download,
-                            color: textColor,
-                            size: AppDimens.iconMd * uiScale,
-                          ),
-                          onPressed: () async {
-                            await context
-                                .read<dp.DownloadProvider>()
-                                .downloadSong(song);
-                          },
+                      IconButton(
+                        icon: Icon(
+                          Icons.download,
+                          color: textColor,
+                          size: AppDimens.iconMd * uiScale,
                         ),
+                        onPressed: () async {
+                          await context
+                              .read<dp.DownloadProvider>()
+                              .downloadSong(song);
+                        },
                       ),
                     IconButton(
                       icon: Icon(

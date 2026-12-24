@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquidum/liquidum.dart';
 
 import '../theme/app_theme.dart';
 import 'immersive_liquid_glass.dart';
@@ -134,7 +135,7 @@ class ImmersiveTopBar extends StatelessWidget {
   }
 }
 
-class ImmersiveTabBar extends StatelessWidget {
+class ImmersiveTabBar extends StatefulWidget {
   const ImmersiveTabBar({
     super.key,
     required this.index,
@@ -156,6 +157,29 @@ class ImmersiveTabBar extends StatelessWidget {
   final String searchLabel;
 
   @override
+  State<ImmersiveTabBar> createState() => _ImmersiveTabBarState();
+}
+
+class _ImmersiveTabBarState extends State<ImmersiveTabBar> {
+  int _lastMainIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.index >= 0 && widget.index < 4) {
+      _lastMainIndex = widget.index;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ImmersiveTabBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.index >= 0 && widget.index < 4) {
+      _lastMainIndex = widget.index;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent =
@@ -163,47 +187,8 @@ class ImmersiveTabBar extends StatelessWidget {
     final primary =
         theme.textTheme.bodyLarge?.color ?? ImmersiveTokens.textPrimary;
     final inactive = primary.withValues(alpha: 0.58);
-
-    Widget tab({
-      required int tabIndex,
-      required IconData icon,
-      required String label,
-    }) {
-      final selected = index == tabIndex;
-      final color = selected ? accent : inactive;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: selected,
-          label: label,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: () => onChanged(tabIndex),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: ImmersiveTokens.tabIconSize, color: color),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: ImmersiveTokens.fontFamily,
-                      fontSize: ImmersiveTokens.tabLabelSize,
-                      color: color,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
+    final mainSelected = widget.index >= 0 && widget.index < 4;
+    final mainIndex = mainSelected ? widget.index : _lastMainIndex;
 
     return Center(
       child: ConstrainedBox(
@@ -214,35 +199,51 @@ class ImmersiveTabBar extends StatelessWidget {
           children: [
             Expanded(
               child: ImmersiveLiquidGlass(
-                borderRadius: BorderRadius.circular(28),
+                useLens: true,
+                borderRadius: BorderRadius.circular(24),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    vertical: 2,
+                    horizontal: 4,
                   ),
-                  child: Row(
-                    children: [
-                      tab(
-                        tabIndex: 0,
-                        icon: Icons.home_rounded,
-                        label: homeLabel,
+                  child: GlassTabBar(
+                    items: [
+                      GlassTabItem(
+                        icon: const Icon(Icons.home_rounded),
+                        selectedIcon: const Icon(Icons.home_rounded),
+                        label: widget.homeLabel,
                       ),
-                      tab(
-                        tabIndex: 1,
-                        icon: Icons.library_music_rounded,
-                        label: libraryLabel,
+                      GlassTabItem(
+                        icon: const Icon(Icons.library_music_rounded),
+                        selectedIcon: const Icon(Icons.library_music_rounded),
+                        label: widget.libraryLabel,
                       ),
-                      tab(
-                        tabIndex: 2,
-                        icon: Icons.podcasts_rounded,
-                        label: podcastsLabel,
+                      GlassTabItem(
+                        icon: const Icon(Icons.podcasts_rounded),
+                        selectedIcon: const Icon(Icons.podcasts_rounded),
+                        label: widget.podcastsLabel,
                       ),
-                      tab(
-                        tabIndex: 3,
-                        icon: Icons.person_rounded,
-                        label: profileLabel,
+                      GlassTabItem(
+                        icon: const Icon(Icons.person_rounded),
+                        selectedIcon: const Icon(Icons.person_rounded),
+                        label: widget.profileLabel,
                       ),
                     ],
+                    selectedIndex: mainIndex,
+                    onSelected: widget.onChanged,
+                    onReselected: widget.onChanged,
+                    selectedColor: mainSelected ? accent : inactive,
+                    unselectedColor: inactive,
+                    glassColor: Colors.transparent,
+                    indicatorColor: Colors.transparent,
+                    transparent: true,
+                    brightness: Brightness.dark,
+                    adaptive: true,
+                    labelStyle: TextStyle(
+                      fontFamily: ImmersiveTokens.fontFamily,
+                      fontSize: ImmersiveTokens.tabLabelSize,
+                    ),
+                    padding: const EdgeInsets.all(ImmersiveTokens.tabPillInset),
                   ),
                 ),
               ),
@@ -250,20 +251,20 @@ class ImmersiveTabBar extends StatelessWidget {
             const SizedBox(width: 10),
             Semantics(
               button: true,
-              selected: index == 4,
-              label: searchLabel,
+              selected: widget.index == 4,
+              label: widget.searchLabel,
               child: ImmersiveLiquidGlass(
                 borderRadius: BorderRadius.circular(28),
                 interactive: true,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(28),
-                  onTap: () => onChanged(4),
+                  onTap: () => widget.onChanged(4),
                   child: SizedBox(
                     width: 60,
                     height: 60,
                     child: Icon(
                       Icons.search_rounded,
-                      color: index == 4 ? accent : inactive,
+                      color: widget.index == 4 ? accent : inactive,
                       size: 24,
                     ),
                   ),

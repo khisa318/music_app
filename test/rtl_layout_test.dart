@@ -1,6 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,7 @@ import 'package:music_app/core/immersive/immersive_components.dart';
 import 'package:music_app/core/immersive/immersive_tokens.dart';
 import 'package:music_app/core/theme/app_theme.dart';
 import 'package:music_app/core/utils/rtl_utils.dart';
+import 'package:music_app/core/utils/system_rtl.dart';
 import 'package:music_app/core/widgets/glass_modal.dart';
 import 'package:music_app/features/settings/presentation/widgets/settings_surface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -164,7 +167,7 @@ void main() {
       expect(home.dx, greaterThan(profile.dx));
       expect(profile.dx, greaterThan(search.dx));
 
-      await tester.tap(find.text('Profile').first);
+      await tester.tapAt(profile);
       expect(selected, 3);
       await tester.tap(find.byIcon(Icons.search_rounded));
       expect(selected, 4);
@@ -216,5 +219,31 @@ void main() {
     expect(resolved.topRight, const Radius.circular(24));
     expect(resolved.topLeft, const Radius.circular(8));
     expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+  });
+
+  testWidgets('Android forced RTL is read from the platform channel', (
+    tester,
+  ) async {
+    final previous = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = previous);
+
+    var forced = true;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('com.khisa318.musiX/layout_direction'),
+          (call) async => call.method == 'isRtlForced' ? forced : null,
+        );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('com.khisa318.musiX/layout_direction'),
+            null,
+          ),
+    );
+
+    expect(await isSystemRtlForced(), isTrue);
+    forced = false;
+    expect(await isSystemRtlForced(), isFalse);
   });
 }
