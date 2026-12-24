@@ -141,6 +141,7 @@ Future<void> main() async {
         'covers_and_remixes_cache',
         'podcasts_cache',
         'podcast_library',
+        'daily_mixes',
       ];
 
       await Hive.openBox<dynamic>('app_settings');

@@ -5,6 +5,7 @@ import '../../../../core/models/song_model.dart';
 import '../../../../core/services/content_details_service.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
 import '../models/local_playlist_content.dart';
+import '../../../../core/providers/favorite_song_provider.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
 import '../../../../core/providers/download_provider.dart';
@@ -42,11 +43,16 @@ class PlaylistAlbumContentProvider extends ChangeNotifier {
   Future<void> loadContent(
     dynamic content, {
     PlaylistAlbumLibraryProvider? libraryProvider,
+    FavoriteSongProvider? favoriteSongProvider,
   }) async {
     _content = content;
     try {
       if (content is LocalPlaylistContent) {
-        await _loadLocalContent(content, libraryProvider!);
+        await _loadLocalContent(
+          content,
+          libraryProvider!,
+          favoriteSongProvider,
+        );
         return;
       }
 
@@ -74,9 +80,13 @@ class PlaylistAlbumContentProvider extends ChangeNotifier {
 
   Future<List<SongInfo>> _readLocalSongs(
     LocalPlaylistContent content,
-    PlaylistAlbumLibraryProvider library,
-  ) async {
-    final rows = await library.getPlaylistSongs(content.playlistName);
+    PlaylistAlbumLibraryProvider library, [
+    FavoriteSongProvider? favoriteSongProvider,
+  ]) async {
+    final rows = content.playlistName == 'liked_songs' &&
+            favoriteSongProvider != null
+        ? favoriteSongProvider.likedSongs
+        : await library.getPlaylistSongs(content.playlistName);
     return rows.map(SongInfo.fromHistoryMap).whereType<SongInfo>().toList();
   }
 
@@ -93,9 +103,10 @@ class PlaylistAlbumContentProvider extends ChangeNotifier {
 
   Future<void> _loadLocalContent(
     LocalPlaylistContent content,
-    PlaylistAlbumLibraryProvider library,
-  ) async {
-    final songs = await _readLocalSongs(content, library);
+    PlaylistAlbumLibraryProvider library, [
+    FavoriteSongProvider? favoriteSongProvider,
+  ]) async {
+    final songs = await _readLocalSongs(content, library, favoriteSongProvider);
     _applyLocalSongs('Playlist • ${songs.length} songs', songs);
   }
 
@@ -106,11 +117,16 @@ class PlaylistAlbumContentProvider extends ChangeNotifier {
   Future<void> refreshLocalSongs(
     PlaylistAlbumLibraryProvider library, {
     bool force = false,
+    FavoriteSongProvider? favoriteSongProvider,
   }) async {
     final content = _content;
     if (content is! LocalPlaylistContent || _isLoading) return;
 
-    final songs = await _readLocalSongs(content, library);
+    final songs = await _readLocalSongs(
+      content,
+      library,
+      favoriteSongProvider,
+    );
     if (!force && songs.length == _allSongs.length) return;
 
     _songs = songs.take(_initialSongLimit).toList();

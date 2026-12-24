@@ -16,6 +16,7 @@ import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/providers/download_provider.dart' as dp;
+import '../../../../core/providers/favorite_song_provider.dart';
 import '../../../../core/services/related_song_service.dart';
 import '../../data/providers/playlist_album_content_provider.dart';
 import '../../data/models/local_playlist_content.dart';
@@ -35,7 +36,9 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   final ScrollController _scrollController = ScrollController();
   late PlaylistAlbumContentProvider _provider;
   late final PlaylistAlbumLibraryProvider _libraryProvider;
+  late final FavoriteSongProvider _favoriteSongProvider;
   bool _isLocal = false;
+  bool _isSystemPlaylist = false;
   String _playlistName = '';
   final RelatedSongService _relatedSongService = RelatedSongService();
   List<SongInfo> _suggestions = [];
@@ -51,12 +54,24 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
       context,
       listen: false,
     );
+    _favoriteSongProvider = Provider.of<FavoriteSongProvider>(
+      context,
+      listen: false,
+    );
     _isLocal = widget.content is LocalPlaylistContent;
     if (_isLocal) {
       _playlistName = (widget.content as LocalPlaylistContent).playlistName;
-      _libraryProvider.addListener(_onLibraryChanged);
+      _isSystemPlaylist = _playlistName == 'liked_songs' ||
+          _playlistName.startsWith('daily_mix_');
+      if (!_isSystemPlaylist) {
+        _libraryProvider.addListener(_onLibraryChanged);
+      }
     }
-    _provider.loadContent(widget.content, libraryProvider: _libraryProvider);
+    _provider.loadContent(
+      widget.content,
+      libraryProvider: _libraryProvider,
+      favoriteSongProvider: _favoriteSongProvider,
+    );
     _provider.checkIfSaved(widget.content, _libraryProvider);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _maybeLoadSuggestions(),
@@ -79,10 +94,14 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   String get _localPlaylistName => _playlistName;
 
   Future<void> _removeSong(dynamic song) async {
-    await _libraryProvider.removeSongFromPlaylist(
-      _localPlaylistName,
-      song.videoId as String,
-    );
+    if (_playlistName == 'liked_songs') {
+      await _favoriteSongProvider.removeLikedSong(song.videoId as String);
+    } else {
+      await _libraryProvider.removeSongFromPlaylist(
+        _localPlaylistName,
+        song.videoId as String,
+      );
+    }
     if (!mounted) return;
     AppSnackBar.showInfo(
       context,
@@ -983,7 +1002,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                       ),
                     ),
                   ),
-                  if (_isLocal)
+                  if (_isLocal && !_isSystemPlaylist)
                     PopupMenuButton<String>(
                       tooltip: 'Playlist options',
                       icon: const Icon(Icons.more_vert),
@@ -1032,7 +1051,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   }
 
   Future<void> _onReorderItem(int oldIndex, int newIndex) async {
-    if (!_isLocal) return;
+    if (!_isLocal || _isSystemPlaylist) return;
     final songs = _provider.songs;
     if (oldIndex >= songs.length || newIndex > songs.length) return;
     final library = _libraryProvider;
@@ -1047,7 +1066,11 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
 
     await library.reorderPlaylistSongs(_playlistName, oldIndex, rawNewIndex);
     if (mounted) {
-      await _provider.refreshLocalSongs(library, force: true);
+      await _provider.refreshLocalSongs(
+        library,
+        force: true,
+        favoriteSongProvider: _favoriteSongProvider,
+      );
       setState(() {});
     }
   }
@@ -1325,7 +1348,9 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
 
   @override
   void dispose() {
-    if (_isLocal) _libraryProvider.removeListener(_onLibraryChanged);
+    if (_isLocal && !_isSystemPlaylist) {
+      _libraryProvider.removeListener(_onLibraryChanged);
+    }
     _provider.removeListener(_onProviderChanged);
     _scrollController.dispose();
     super.dispose();

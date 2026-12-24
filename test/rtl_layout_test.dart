@@ -245,5 +245,6 @@ void main() {
     expect(await isSystemRtlForced(), isTrue);
     forced = false;
     expect(await isSystemRtlForced(), isFalse);
+    debugDefaultTargetPlatformOverride = previous;
   });
 }
