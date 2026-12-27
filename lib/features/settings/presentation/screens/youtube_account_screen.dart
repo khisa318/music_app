@@ -1,12 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
-import '../../../../core/services/youtube_data_api.dart';
 import '../../../../core/services/youtube_sync_service.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
 import 'youtube_login_screen.dart';
@@ -19,8 +16,6 @@ class YouTubeAccountScreen extends StatefulWidget {
 }
 
 class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
-  final YouTubeDataApi _api = YouTubeDataApi();
-
   GoogleSignInAccount? _account;
   bool _initializing = true;
   bool _busy = false;
@@ -38,12 +33,6 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
     _restoreAccount();
   }
 
-  @override
-  void dispose() {
-    _api.close();
-    super.dispose();
-  }
-
   Future<void> _restoreAccount() async {
     try {
       final account = await YouTubeSyncService.instance.restoreAccount();
@@ -52,9 +41,6 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
         _account = account;
         _initializing = false;
       });
-      if (account != null) {
-        unawaited(_autoSyncSilently());
-      }
     } catch (error) {
       debugPrint('Google Sign-In initialization failed: $error');
       if (!mounted) return;
@@ -64,12 +50,6 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
         _messageIsError = true;
       });
     }
-  }
-
-  Future<void> _autoSyncSilently() async {
-    try {
-      await YouTubeSyncService.instance.syncFromYouTube(_playlistLibrary);
-    } catch (_) {}
   }
 
   Future<void> _connectAndSync() async {
@@ -90,15 +70,17 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
               ),
             )
           : await YouTubeSyncService.instance.connectInteractive();
-      final playlists = await _api.fetchMyPlaylists(connection.accessToken);
-      await playlistLibrary.syncYouTubePlaylists(playlists);
-      await YouTubeSyncService.instance.markConnected(connection.account.email);
+      await YouTubeSyncService.instance.syncFromYouTube(
+        playlistLibrary,
+        interactive: true,
+        accessToken: connection.accessToken,
+      );
 
       if (!mounted) return;
       setState(() {
         _account = connection.account;
-        _message =
-            'Synced ${playlists.length} playlists with your YouTube account.';
+        final count = playlistLibrary.importedYouTubePlaylists.length;
+        _message = 'Synced $count playlists with your YouTube account.';
         _messageIsError = false;
       });
     } catch (error) {

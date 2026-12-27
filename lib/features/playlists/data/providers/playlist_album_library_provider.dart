@@ -217,15 +217,20 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     final stored = _playlists.get(localSongsKey);
     if (stored == null) return;
     final item = json.decode(stored) as Map<String, dynamic>;
-    if (item['source'] != _youtubeImportSource) return;
+    final source = item['source'];
+    final isImported = source == _youtubeImportSource;
+    final isConflictCopy = source == 'youtube_data_api_conflict';
+    final isDetachedLocal =
+        source == 'local' && item['localSongsKey']?.toString() == localSongsKey;
+    if (!isImported && !isConflictCopy && !isDetachedLocal) return;
     item['name'] = trimmed;
     item['title'] = trimmed;
     item['localUpdatedAt'] = DateTime.now().millisecondsSinceEpoch;
-    item['syncState'] = 'dirty';
+    if (isImported) item['syncState'] = 'dirty';
     await _playlists.put(localSongsKey, json.encode(item));
     await loadSavedPlaylists(notify: true);
     final remoteId = item['remotePlaylistId']?.toString();
-    if (remoteId != null && remoteId.isNotEmpty) {
+    if (isImported && remoteId != null && remoteId.isNotEmpty) {
       unawaited(
         YouTubeSyncService.instance.pushPlaylistRename(remoteId, trimmed),
       );
@@ -234,25 +239,28 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
 
   Future<void> deletePlaylist(String playlistId) async {
     String? remoteId;
+    String? songsKey;
     final stored = _playlists.get(playlistId);
     if (stored != null) {
       try {
         final item = json.decode(stored) as Map<String, dynamic>;
         remoteId = item['remotePlaylistId']?.toString();
-        if (item['source'] == _youtubeImportSource) {
-          final songsKey = item['localSongsKey']?.toString();
-          if (songsKey != null && songsKey.isNotEmpty) {
-            await _playlistSongs.delete(songsKey);
-          }
-        }
+        songsKey = item['localSongsKey']?.toString();
       } catch (e) {
         debugPrint('Error reading saved playlist before delete: $e');
       }
     }
+    final targetRemoteId = remoteId;
+    if (targetRemoteId != null && targetRemoteId.isNotEmpty) {
+      await YouTubeSyncService.instance.queuePlaylistDelete(targetRemoteId);
+    }
+    if (songsKey != null && songsKey.isNotEmpty) {
+      await _playlistSongs.delete(songsKey);
+    }
     await _playlists.delete(playlistId);
     await loadSavedPlaylists(notify: true);
-    if (remoteId != null && remoteId.isNotEmpty) {
-      unawaited(YouTubeSyncService.instance.pushPlaylistDelete(remoteId));
+    if (targetRemoteId != null && targetRemoteId.isNotEmpty) {
+      unawaited(YouTubeSyncService.instance.pushPlaylistDelete(targetRemoteId));
     }
   }
 
@@ -264,41 +272,79 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     List<YouTubePlaylistImport> playlists,
   ) async {
     final currentIds = <String>{};
+    final remotePlaylistIds = playlists.map((playlist) => playlist.id).toSet();
     final metadata = <String, String>{};
     final songs = <String, String>{};
     final savedAt = DateTime.now().millisecondsSinceEpoch;
 
     for (final playlist in playlists) {
+      final createdKey = _createdPlaylistKeyForRemoteId(playlist.id);
+      if (createdKey != null) {
+        await _syncCreatedPlaylistFromYouTube(createdKey, playlist, savedAt);
+        continue;
+      }
+
       final localId = '$_youtubeImportPrefix${playlist.id}';
       currentIds.add(localId);
       final existing = _playlists.get(localId);
       if (existing != null) {
-        try {
-          final item = json.decode(existing) as Map<String, dynamic>;
-          if (item['source'] == _youtubeImportSource &&
-              item['syncState'] == 'dirty') {
-            continue;
-          }
-        } catch (_) {}
+        final item = json.decode(existing) as Map<String, dynamic>;
+        if (item['source'] == _youtubeImportSource &&
+            item['syncState'] == 'dirty') {
+          await _preserveConflictIfNeeded(playlist, localId, item);
+          continue;
+        }
       }
       metadata[localId] = json.encode({
         'name': playlist.title,
         'title': playlist.title,
+        'lastSyncedTitle': playlist.title,
         'thumbnail': playlist.thumbnail,
         'playlistId': localId,
         'remotePlaylistId': playlist.id,
+        'remoteEtag': playlist.etag,
         'localSongsKey': localId,
         'contentType': 'Playlist',
         'source': _youtubeImportSource,
+        'remoteSnapshotFingerprint': _remoteSnapshotFingerprint(playlist),
         'saved_at': savedAt,
         'syncState': 'clean',
         'lastSyncedAt': savedAt,
       });
-      songs[localId] = json.encode(playlist.songs);
+      songs[localId] = json.encode(
+        playlist.songs
+            .map((song) => {...song, 'localUpdatedAt': savedAt})
+            .toList(),
+      );
     }
 
     await _playlists.putAll(metadata);
     await _playlistSongs.putAll(songs);
+
+    for (final key in _createdPlaylistsBox.keys.toList()) {
+      if (key is! String) continue;
+      final stored = _createdPlaylistsBox.get(key);
+      if (stored == null) continue;
+      final item = json.decode(stored) as Map<String, dynamic>;
+      final remoteId = item['remotePlaylistId']?.toString();
+      if (item['source'] != _youtubeImportSource ||
+          remoteId == null ||
+          remotePlaylistIds.contains(remoteId)) {
+        continue;
+      }
+      if (item['syncState'] == 'clean') {
+        await _createdPlaylistsBox.delete(key);
+        await _playlistSongs.delete(key);
+        continue;
+      }
+      item.remove('remotePlaylistId');
+      item.remove('remoteEtag');
+      item.remove('remoteSnapshotFingerprint');
+      item.remove('lastConflictFingerprint');
+      item['source'] = 'local';
+      item['syncState'] = 'clean';
+      await _createdPlaylistsBox.put(key, json.encode(item));
+    }
 
     for (final key in _playlists.keys.toList()) {
       if (key is! String || currentIds.contains(key)) continue;
@@ -307,7 +353,16 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
       try {
         final item = json.decode(stored) as Map<String, dynamic>;
         if (item['source'] != _youtubeImportSource) continue;
-        if (item['syncState'] == 'dirty') continue;
+        if (item['syncState'] == 'dirty') {
+          item.remove('remotePlaylistId');
+          item.remove('remoteEtag');
+          item.remove('remoteSnapshotFingerprint');
+          item.remove('lastConflictFingerprint');
+          item['source'] = 'local';
+          item['syncState'] = 'clean';
+          await _playlists.put(key, json.encode(item));
+          continue;
+        }
         await _playlists.delete(key);
         final songsKey = item['localSongsKey']?.toString();
         if (songsKey != null && songsKey.isNotEmpty) {
@@ -321,6 +376,197 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     await loadSavedPlaylists(notify: false);
     await loadCreatedPlaylistsWithThumbnails(notify: false);
     notifyListeners();
+  }
+
+  bool get hasDirtyRemotePlaylists =>
+      dirtyImportedPlaylists.any(
+        (playlist) =>
+            (playlist['remotePlaylistId']?.toString() ?? '').isNotEmpty,
+      ) ||
+      dirtyCreatedPlaylists.any(
+        (playlist) =>
+            (playlist['remotePlaylistId']?.toString() ?? '').isNotEmpty,
+      );
+
+  Future<void> preserveYouTubeConflicts(
+    List<YouTubePlaylistImport> remotePlaylists,
+  ) async {
+    final remoteById = {
+      for (final playlist in remotePlaylists) playlist.id: playlist,
+    };
+    for (final playlist in dirtyImportedPlaylists) {
+      final localKey = playlist['playlistId']?.toString();
+      final remoteId = playlist['remotePlaylistId']?.toString();
+      final remote = remoteById[remoteId];
+      if (localKey == null || remote == null) continue;
+      await _preserveConflictIfNeeded(remote, localKey, playlist);
+    }
+    for (final playlist in dirtyCreatedPlaylists) {
+      final localKey = playlist['name']?.toString();
+      final remoteId = playlist['remotePlaylistId']?.toString();
+      final remote = remoteById[remoteId];
+      if (localKey == null || remote == null) continue;
+      await _preserveConflictIfNeeded(remote, localKey, playlist);
+    }
+  }
+
+  Future<void> _preserveConflictIfNeeded(
+    YouTubePlaylistImport remote,
+    String localKey,
+    Map<String, dynamic> local,
+  ) async {
+    final fingerprint = _remoteSnapshotFingerprint(remote);
+    final previousFingerprint = local['remoteSnapshotFingerprint'];
+    if (previousFingerprint == null ||
+        fingerprint == previousFingerprint ||
+        local['lastConflictFingerprint'] == fingerprint) {
+      return;
+    }
+    await _saveYouTubeConflictCopy(remote, localKey);
+    debugPrint(
+      'Preserved a conflicting YouTube playlist snapshot for $localKey.',
+    );
+    final remoteItems = {
+      for (final song in remote.songs)
+        if ((song['remotePlaylistItemId']?.toString() ?? '').isNotEmpty)
+          song['remotePlaylistItemId'].toString():
+              (song['id'] ?? song['videoId'])?.toString(),
+    };
+    final localSongs = await getPlaylistSongs(localKey);
+    var itemMappingsChanged = false;
+    for (final song in localSongs) {
+      final itemId = song['remotePlaylistItemId']?.toString();
+      if (itemId == null || itemId.isEmpty) continue;
+      final localVideoId = (song['id'] ?? song['videoId'])?.toString();
+      if (remoteItems[itemId] == localVideoId) continue;
+      song.remove('remotePlaylistItemId');
+      song['localUpdatedAt'] = DateTime.now().millisecondsSinceEpoch;
+      itemMappingsChanged = true;
+    }
+    if (itemMappingsChanged) {
+      await _playlistSongs.put(localKey, json.encode(localSongs));
+    }
+    local['lastConflictFingerprint'] = fingerprint;
+    final box = _createdPlaylistsBox.containsKey(localKey)
+        ? _createdPlaylistsBox
+        : _playlists;
+    await box.put(localKey, json.encode(local));
+  }
+
+  String? _createdPlaylistKeyForRemoteId(String remotePlaylistId) {
+    for (final key in _createdPlaylistsBox.keys) {
+      if (key is! String) continue;
+      final raw = _createdPlaylistsBox.get(key);
+      if (raw == null) continue;
+      final item = json.decode(raw) as Map<String, dynamic>;
+      if (item['remotePlaylistId']?.toString() == remotePlaylistId) {
+        return key;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _syncCreatedPlaylistFromYouTube(
+    String localKey,
+    YouTubePlaylistImport remote,
+    int savedAt,
+  ) async {
+    final raw = _createdPlaylistsBox.get(localKey);
+    if (raw == null) return;
+    final item = json.decode(raw) as Map<String, dynamic>;
+    if (item['syncState'] == 'dirty') {
+      await _preserveConflictIfNeeded(remote, localKey, item);
+      return;
+    }
+
+    final remoteName = remote.title;
+    final nameCollision =
+        (localKey != remoteName &&
+            _createdPlaylistsBox.containsKey(remoteName)) ||
+        (localKey != remoteName && _playlistSongs.containsKey(remoteName));
+    if (nameCollision) {
+      item['syncState'] = 'dirty';
+      item['localUpdatedAt'] = savedAt;
+      await _preserveConflictIfNeeded(remote, localKey, item);
+      await _createdPlaylistsBox.put(localKey, json.encode(item));
+      return;
+    }
+
+    if (localKey != remoteName) {
+      final existingSongs = _playlistSongs.get(localKey);
+      await _createdPlaylistsBox.delete(localKey);
+      await _createdPlaylistsBox.put(remoteName, json.encode(item));
+      if (existingSongs != null) {
+        await _playlistSongs.delete(localKey);
+        await _playlistSongs.put(remoteName, existingSongs);
+      }
+    }
+    item['name'] = remoteName;
+    item['title'] = remoteName;
+    item['thumbnail'] = remote.thumbnail;
+    item['remoteEtag'] = remote.etag;
+    item['remoteSnapshotFingerprint'] = _remoteSnapshotFingerprint(remote);
+    item['lastSyncedTitle'] = remoteName;
+    item['syncState'] = 'clean';
+    item['lastSyncedAt'] = savedAt;
+    await _createdPlaylistsBox.put(remoteName, json.encode(item));
+    await _playlistSongs.put(
+      remoteName,
+      json.encode(
+        remote.songs
+            .map((song) => {...song, 'localUpdatedAt': savedAt})
+            .toList(),
+      ),
+    );
+  }
+
+  String _remoteSnapshotFingerprint(YouTubePlaylistImport playlist) =>
+      _snapshotFingerprint(playlist.title, playlist.songs);
+
+  String _snapshotFingerprint(String title, List<Map<String, dynamic>> songs) =>
+      json.encode({
+        'title': title,
+        'items': songs
+            .map(
+              (song) => [
+                song['remotePlaylistItemId']?.toString() ?? '',
+                (song['id'] ?? song['videoId'])?.toString() ?? '',
+              ],
+            )
+            .toList(),
+      });
+
+  Future<void> _saveYouTubeConflictCopy(
+    YouTubePlaylistImport playlist,
+    String remotePlaylistKey,
+  ) async {
+    final conflictKey =
+        'youtube_conflict:${playlist.id}:${DateTime.now().microsecondsSinceEpoch}';
+    final localUpdatedAt = DateTime.now().millisecondsSinceEpoch;
+    await _playlists.put(
+      conflictKey,
+      json.encode({
+        'name': '${playlist.title} (Conflict)',
+        'title': '${playlist.title} (Conflict)',
+        'thumbnail': playlist.thumbnail,
+        'playlistId': conflictKey,
+        'localSongsKey': conflictKey,
+        'contentType': 'Playlist',
+        'source': 'youtube_data_api_conflict',
+        'conflictOfPlaylistId': remotePlaylistKey,
+        'saved_at': localUpdatedAt,
+        'localUpdatedAt': localUpdatedAt,
+        'syncState': 'clean',
+      }),
+    );
+    await _playlistSongs.put(
+      conflictKey,
+      json.encode(
+        playlist.songs
+            .map((song) => {...song, 'localUpdatedAt': localUpdatedAt})
+            .toList(),
+      ),
+    );
   }
 
   Future<void> deleteAlbum(String albumId) async {
@@ -350,11 +596,7 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     await _createdPlaylistsBox.put(name, json.encode(item));
     await loadCreatedPlaylists(notify: true);
     unawaited(
-      YouTubeSyncService.instance.pushPlaylistCreate(
-        this,
-        localName: name,
-        songs: [],
-      ),
+      YouTubeSyncService.instance.pushPlaylistCreate(this, localName: name),
     );
   }
 
@@ -420,6 +662,21 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     }
   }
 
+  Future<void> _markDirty(String key, {bool orderChanged = false}) async {
+    for (final box in [_createdPlaylistsBox, _playlists]) {
+      final raw = box.get(key);
+      if (raw == null) continue;
+      final item = json.decode(raw) as Map<String, dynamic>;
+      item['syncState'] = 'dirty';
+      item['localUpdatedAt'] = DateTime.now().millisecondsSinceEpoch;
+      if (orderChanged) item['orderDirty'] = true;
+      await box.put(key, json.encode(item));
+      await loadSavedPlaylists(notify: false);
+      await loadCreatedPlaylistsWithThumbnails(notify: false);
+      return;
+    }
+  }
+
   String? _remoteIdForPlaylistKey(String key) {
     final created = _createdPlaylistsBox.get(key);
     if (created != null) {
@@ -438,6 +695,88 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     return null;
   }
 
+  List<Map<String, dynamic>> get dirtyCreatedPlaylists =>
+      _createdPlaylists.where((p) => p['syncState'] == 'dirty').toList();
+
+  List<Map<String, dynamic>> get dirtyImportedPlaylists => _savedPlaylists
+      .where(
+        (p) => p['source'] == _youtubeImportSource && p['syncState'] == 'dirty',
+      )
+      .toList();
+
+  String? remotePlaylistIdForKey(String localKey) =>
+      _remoteIdForPlaylistKey(localKey);
+
+  Future<void> markPlaylistRemoteId(
+    String localKey,
+    String remotePlaylistId,
+  ) async {
+    final createdRaw = _createdPlaylistsBox.get(localKey);
+    final box = createdRaw != null ? _createdPlaylistsBox : _playlists;
+    final raw = createdRaw ?? _playlists.get(localKey);
+    if (raw == null) return;
+    final item = json.decode(raw) as Map<String, dynamic>;
+    item['remotePlaylistId'] = remotePlaylistId;
+    item['source'] = _youtubeImportSource;
+    item['lastSyncedTitle'] = item['name'];
+    item['syncState'] = 'dirty';
+    await box.put(localKey, json.encode(item));
+    await loadSavedPlaylists(notify: false);
+    await loadCreatedPlaylistsWithThumbnails(notify: true);
+  }
+
+  Future<void> markPlaylistClean(
+    String localKey, {
+    Object? syncedLocalUpdatedAt,
+  }) async {
+    for (final box in [_createdPlaylistsBox, _playlists]) {
+      final raw = box.get(localKey);
+      if (raw == null) continue;
+      final item = json.decode(raw) as Map<String, dynamic>;
+      if (syncedLocalUpdatedAt != null &&
+          item['localUpdatedAt'] != syncedLocalUpdatedAt) {
+        return;
+      }
+      item['syncState'] = 'clean';
+      item['lastSyncedTitle'] = item['name'] ?? item['title'];
+      item.remove('lastConflictFingerprint');
+      item.remove('orderDirty');
+      item['lastSyncedAt'] = DateTime.now().millisecondsSinceEpoch;
+      final remoteId = item['remotePlaylistId']?.toString();
+      if (remoteId != null &&
+          remoteId.isNotEmpty &&
+          item['source'] == _youtubeImportSource) {
+        final title =
+            item['name']?.toString() ?? item['title']?.toString() ?? '';
+        item['remoteSnapshotFingerprint'] = _snapshotFingerprint(
+          title,
+          await getPlaylistSongs(localKey),
+        );
+      }
+      await box.put(localKey, json.encode(item));
+      await loadSavedPlaylists(notify: false);
+      await loadCreatedPlaylistsWithThumbnails(notify: true);
+      return;
+    }
+  }
+
+  Future<void> attachRemotePlaylistItemId(
+    String playlistName,
+    String videoId,
+    String itemId,
+  ) async {
+    final latest = await getPlaylistSongs(playlistName);
+    for (final song in latest) {
+      if ((song['id'] ?? song['videoId'])?.toString() == videoId &&
+          (song['remotePlaylistItemId'] == null ||
+              song['remotePlaylistItemId'].toString().isEmpty)) {
+        song['remotePlaylistItemId'] = itemId;
+        break;
+      }
+    }
+    await _playlistSongs.put(playlistName, json.encode(latest));
+  }
+
   Future<void> markPlaylistSynced(
     String localName, {
     required String remotePlaylistId,
@@ -451,32 +790,22 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     item['syncState'] = 'clean';
     item['lastSyncedAt'] = DateTime.now().millisecondsSinceEpoch;
     await _createdPlaylistsBox.put(localName, json.encode(item));
-    if (songs != null && songs.isNotEmpty) {
-      final existingJson = _playlistSongs.get(localName);
-      List<dynamic> latest = [];
-      if (existingJson != null) {
-        try {
-          latest = json.decode(existingJson) as List<dynamic>;
-        } catch (_) {}
-      }
+    if (songs != null) {
       for (final song in songs) {
         final itemId = song['remotePlaylistItemId']?.toString();
-        if (itemId == null || itemId.isEmpty) continue;
         final videoId = (song['id'] ?? song['videoId'])?.toString();
-        for (final local in latest) {
-          if (local is Map<String, dynamic> &&
-              (local['id'] ?? local['videoId'])?.toString() == videoId) {
-            local['remotePlaylistItemId'] = itemId;
-          }
-        }
+        if (itemId == null || itemId.isEmpty || videoId == null) continue;
+        await attachRemotePlaylistItemId(localName, videoId, itemId);
       }
-      await _playlistSongs.put(localName, json.encode(latest));
     }
     await loadCreatedPlaylistsWithThumbnails(notify: true);
   }
 
   Future<void> deleteCreatedPlaylist(String name) async {
     final remoteId = _remoteIdForPlaylistKey(name);
+    if (remoteId != null && remoteId.isNotEmpty) {
+      await YouTubeSyncService.instance.queuePlaylistDelete(remoteId);
+    }
     await _createdPlaylistsBox.delete(name);
     await _playlistSongs.delete(name);
     await loadCreatedPlaylists(notify: true);
@@ -549,8 +878,10 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
       }
     }
     final songMap = Map<String, dynamic>.from(song);
+    songMap['localUpdatedAt'] = DateTime.now().millisecondsSinceEpoch;
     songs.add(songMap);
     await _playlistSongs.put(playlistName, json.encode(songs));
+    await _markDirty(playlistName);
 
     try {
       // The cover follows the top song of the playlist.
@@ -604,6 +935,16 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
       final removed = songs
           .where((s) => s['id'].toString() == songId.toString())
           .toList();
+      final remotePlaylistId = _remoteIdForPlaylistKey(playlistName);
+      await _markDirty(playlistName);
+      if (remotePlaylistId != null && remotePlaylistId.isNotEmpty) {
+        for (final song in removed) {
+          final itemId = song['remotePlaylistItemId']?.toString();
+          if (itemId != null && itemId.isNotEmpty) {
+            await YouTubeSyncService.instance.queueItemDelete(itemId);
+          }
+        }
+      }
       songs.removeWhere((s) => s['id'].toString() == songId.toString());
       await _playlistSongs.put(playlistName, json.encode(songs));
 
@@ -620,7 +961,6 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
         notifyListeners();
       });
 
-      final remotePlaylistId = _remoteIdForPlaylistKey(playlistName);
       if (remotePlaylistId != null && remotePlaylistId.isNotEmpty) {
         for (final s in removed) {
           final itemId = s['remotePlaylistItemId']?.toString();
@@ -679,6 +1019,7 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
       final item = songs.removeAt(oldIndex);
       final insertIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
       songs.insert(insertIndex, item);
+      item['localUpdatedAt'] = DateTime.now().millisecondsSinceEpoch;
       await _playlistSongs.put(playlistName, json.encode(songs));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         notifyListeners();
@@ -687,20 +1028,21 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
       final remotePlaylistId = _remoteIdForPlaylistKey(playlistName);
       final remoteItemId = item['remotePlaylistItemId']?.toString();
       final videoId = (item['id'] ?? item['videoId'])?.toString();
-      if (remotePlaylistId != null &&
-          remotePlaylistId.isNotEmpty &&
-          remoteItemId != null &&
-          remoteItemId.isNotEmpty &&
-          videoId != null &&
-          videoId.isNotEmpty) {
-        unawaited(
-          YouTubeSyncService.instance.pushMoveSong(
-            remotePlaylistId: remotePlaylistId,
-            remotePlaylistItemId: remoteItemId,
-            videoId: videoId,
-            position: insertIndex,
-          ),
-        );
+      await _markDirty(playlistName, orderChanged: true);
+      if (remotePlaylistId != null && remotePlaylistId.isNotEmpty) {
+        if (remoteItemId != null &&
+            remoteItemId.isNotEmpty &&
+            videoId != null &&
+            videoId.isNotEmpty) {
+          unawaited(
+            YouTubeSyncService.instance.pushMoveSong(
+              remotePlaylistId: remotePlaylistId,
+              remotePlaylistItemId: remoteItemId,
+              videoId: videoId,
+              position: insertIndex,
+            ),
+          );
+        }
       }
     } catch (e) {
       debugPrint('Error reordering songs in $playlistName: $e');

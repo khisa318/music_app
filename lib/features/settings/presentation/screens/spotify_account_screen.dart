@@ -1,0 +1,364 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/immersive/immersive_liquid_glass.dart';
+import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/services/spotify_auth_config.dart';
+import '../../../../core/services/spotify_auth_service.dart';
+import '../../../../core/services/spotify_playlist_import_service.dart';
+import '../../../../core/services/spotify_playlist_service.dart';
+import '../../../playlists/data/providers/playlist_album_library_provider.dart';
+
+class SpotifyAccountScreen extends StatefulWidget {
+  const SpotifyAccountScreen({super.key});
+
+  @override
+  State<SpotifyAccountScreen> createState() => _SpotifyAccountScreenState();
+}
+
+class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
+  static const _likedSongs = SpotifyPlaylist(
+    id: 'liked-songs',
+    name: 'Liked Songs',
+    owner: 'Spotify',
+    thumbnail: null,
+    tracks: [],
+  );
+
+  final _auth = SpotifyAuthService.instance;
+  final _spotify = SpotifyPlaylistService();
+  final _importer = const SpotifyPlaylistImportService();
+  List<SpotifyPlaylist> _playlists = const [];
+  bool _initializing = true;
+  bool _connected = false;
+  bool _busy = false;
+  String? _message;
+  bool _messageIsError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLibrary();
+  }
+
+  Future<bool> _loadLibrary() async {
+    if (!SpotifyAuthConfig.isConfigured) {
+      if (!mounted) return false;
+      setState(() => _initializing = false);
+      return false;
+    }
+
+    try {
+      final accessToken = await _auth.accessToken();
+      if (accessToken == null) {
+        if (!mounted) return false;
+        setState(() {
+          _connected = false;
+          _playlists = const [];
+          _initializing = false;
+        });
+        return false;
+      }
+
+      final playlists = await _spotify.getCurrentUserPlaylists(
+        accessToken: accessToken,
+      );
+      if (!mounted) return false;
+      setState(() {
+        _connected = true;
+        _playlists = playlists;
+        _initializing = false;
+      });
+      return true;
+    } catch (error) {
+      if (!mounted) return false;
+      setState(() {
+        _initializing = false;
+        _message = _describeError(error);
+        _messageIsError = true;
+      });
+      return false;
+    }
+  }
+
+  Future<void> _connect() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await _auth.signIn();
+      final loaded = await _loadLibrary();
+      if (!mounted) return;
+      if (!loaded) return;
+      setState(() {
+        _message = 'Spotify connected. Choose a playlist to import.';
+        _messageIsError = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = SpotifyAuthService.describeError(error);
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _disconnect() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await _auth.disconnect();
+      if (!mounted) return;
+      setState(() {
+        _connected = false;
+        _playlists = const [];
+        _message = 'Spotify disconnected.';
+        _messageIsError = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = 'Could not disconnect Spotify: $error';
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _importPlaylist(SpotifyPlaylist playlist) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _message = 'Loading ${playlist.name}...';
+      _messageIsError = false;
+    });
+    final provider = Provider.of<PlaylistAlbumLibraryProvider>(
+      context,
+      listen: false,
+    );
+
+    try {
+      final accessToken = await _auth.accessToken();
+      if (accessToken == null) {
+        throw const SpotifyAuthException(
+          'Your Spotify session has expired. Reconnect Spotify and try again.',
+        );
+      }
+      final fullPlaylist = playlist.id == _likedSongs.id
+          ? await _spotify.getLikedSongs(accessToken: accessToken)
+          : await _spotify.getAuthenticatedPlaylist(
+              playlistId: playlist.id,
+              accessToken: accessToken,
+            );
+      final result = await _importer.importPlaylist(fullPlaylist, provider);
+
+      if (!mounted) return;
+      setState(() {
+        _message = result.emptyMatch
+            ? 'No Spotify tracks could be matched to YouTube Music.'
+            : result.hasBackgroundMatching
+            ? 'Importing ${result.playlistName}. Remaining tracks will match in the background.'
+            : result.partiallyMatched
+            ? 'Imported ${result.matchedTracks} of ${result.totalTracks} tracks into ${result.playlistName}.'
+            : 'Imported ${result.playlistName}.';
+        _messageIsError = result.emptyMatch;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = _describeError(error);
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _describeError(Object error) {
+    if (error is SpotifyImportException) {
+      return switch (error.type) {
+        SpotifyImportError.notFound => 'Spotify playlist was not found.',
+        SpotifyImportError.unauthorized =>
+          'Spotify authorization expired. Reconnect Spotify and try again.',
+        SpotifyImportError.forbidden =>
+          'Spotify denied access. Reconnect and approve the requested read permissions.',
+        SpotifyImportError.network =>
+          'Could not load Spotify data. ${error.details ?? ''}'.trim(),
+        SpotifyImportError.parse => 'Spotify returned an unreadable response.',
+      };
+    }
+    return SpotifyAuthService.describeError(error);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: const Text('Spotify'),
+        backgroundColor: Colors.transparent,
+        actions: [
+          if (_connected)
+            IconButton(
+              tooltip: 'Refresh playlists',
+              onPressed: _busy ? null : _loadLibrary,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(
+              'Sign in to browse your Spotify playlists and Liked Songs. '
+              'MusiX matches their tracks to YouTube Music so they play through '
+              'the existing MusiX player.',
+              style: ImmersiveTokens.body.copyWith(
+                color: ImmersiveTokens.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            ImmersiveLiquidGlass(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.account_circle_outlined, size: 28),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _initializing
+                              ? 'Checking Spotify account...'
+                              : _connected
+                              ? 'Connected to Spotify'
+                              : 'Not connected',
+                          style: ImmersiveTokens.bodyStrong,
+                        ),
+                      ),
+                      if (_initializing || _busy)
+                        const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  if (!_connected)
+                    FilledButton.icon(
+                      onPressed: _initializing || _busy || !_auth.isConfigured
+                          ? null
+                          : _connect,
+                      icon: const Icon(Icons.login_rounded),
+                      label: const Text('Connect Spotify'),
+                    )
+                  else
+                    TextButton.icon(
+                      onPressed: _busy ? null : _disconnect,
+                      icon: const Icon(Icons.link_off_rounded),
+                      label: const Text('Disconnect Spotify'),
+                    ),
+                  if (!_auth.isConfigured) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      'Configure Spotify OAuth with '
+                      '--dart-define=SPOTIFY_CLIENT_ID=<client id>, and register '
+                      '${SpotifyAuthConfig.redirectUri} as a redirect URI in '
+                      'your Spotify developer app.',
+                      style: ImmersiveTokens.caption.copyWith(
+                        color: ImmersiveTokens.textSecondary,
+                      ),
+                    ),
+                  ],
+                  if (_message != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _message!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: _messageIsError
+                            ? theme.colorScheme.error
+                            : ImmersiveTokens.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (_connected) ...[
+              const SizedBox(height: 24),
+              Text('Your Spotify library', style: ImmersiveTokens.bodyStrong),
+              const SizedBox(height: 8),
+              _playlistTile(
+                playlist: _likedSongs,
+                icon: Icons.favorite_rounded,
+              ),
+              for (final playlist in _playlists)
+                _playlistTile(
+                  playlist: playlist,
+                  icon: Icons.queue_music_rounded,
+                ),
+              if (!_initializing && _playlists.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    'No Spotify playlists were found.',
+                    style: ImmersiveTokens.caption.copyWith(
+                      color: ImmersiveTokens.textSecondary,
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _playlistTile({
+    required SpotifyPlaylist playlist,
+    required IconData icon,
+  }) {
+    final subtitle = playlist.trackCount == null
+        ? 'Import and match tracks'
+        : '${playlist.trackCount} tracks';
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: ImmersiveLiquidGlass(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: playlist.thumbnail == null
+              ? Icon(icon)
+              : ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    playlist.thumbnail!,
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Icon(icon),
+                  ),
+                ),
+          title: Text(playlist.name),
+          subtitle: Text(subtitle),
+          trailing: IconButton(
+            tooltip: 'Import playlist',
+            onPressed: _busy ? null : () => _importPlaylist(playlist),
+            icon: const Icon(Icons.download_rounded),
+          ),
+          onTap: _busy ? null : () => _importPlaylist(playlist),
+        ),
+      ),
+    );
+  }
+}

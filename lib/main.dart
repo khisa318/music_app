@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -490,10 +491,16 @@ Future<void> main() async {
               ChangeNotifierProvider(
                 lazy: false,
                 create: (_) {
-                  final provider = PlaylistAlbumLibraryProvider()..loadAll();
-                  unawaited(
-                    YouTubeSyncService.instance.syncFromYouTube(provider),
-                  );
+                  final provider = PlaylistAlbumLibraryProvider();
+                  unawaited(() async {
+                    await provider.loadAll();
+                    if (!kIsWeb &&
+                        defaultTargetPlatform == TargetPlatform.android) {
+                      await YouTubeSyncService.instance.syncFromYouTube(
+                        provider,
+                      );
+                    }
+                  }());
                   return provider;
                 },
               ),

@@ -5,8 +5,9 @@ import '../../../../core/providers/settings_provider.dart';
 import '../../data/providers/playlist_album_library_provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/content_details_service.dart';
+import '../../../../core/services/spotify_auth_service.dart';
+import '../../../../core/services/spotify_playlist_import_service.dart';
 import '../../../../core/services/spotify_playlist_service.dart';
-import '../../../../core/services/spotify_track_matcher.dart';
 import '../../../../core/widgets/glass_modal.dart';
 import '../../../../shared/components/app_snackbar.dart';
 
@@ -27,9 +28,6 @@ class _CreatePlaylistBottomSheetState extends State<CreatePlaylistBottomSheet>
   final ContentDetailsService _contentDetailsService = ContentDetailsService();
   final SpotifyPlaylistService _spotifyService = SpotifyPlaylistService();
 
-  /// How many tracks are matched before the playlist opens. The remainder keep
-  /// matching in the background.
-  static const int _foregroundImportCount = 10;
   bool _isImporting = false;
   String _importStatus = '';
 
@@ -192,12 +190,31 @@ class _CreatePlaylistBottomSheetState extends State<CreatePlaylistBottomSheet>
   Future<void> _importSpotifyPlaylist(String playlistId) async {
     final SpotifyPlaylist playlist;
     try {
-      playlist = await _spotifyService.getPlaylist(playlistId);
+      final auth = SpotifyAuthService.instance;
+      final accessToken = auth.isConfigured ? await auth.accessToken() : null;
+      playlist = accessToken == null
+          ? await _spotifyService.getPlaylist(playlistId)
+          : await _spotifyService.getAuthenticatedPlaylist(
+              playlistId: playlistId,
+              accessToken: accessToken,
+            );
     } on SpotifyImportException catch (e) {
       if (!mounted) return;
       switch (e.type) {
         case SpotifyImportError.notFound:
           AppSnackBar.showError(context, 'spotify_playlist_not_found'.tr());
+          break;
+        case SpotifyImportError.unauthorized:
+          AppSnackBar.showError(
+            context,
+            'Spotify authorization expired. Reconnect Spotify and try again.',
+          );
+          break;
+        case SpotifyImportError.forbidden:
+          AppSnackBar.showError(
+            context,
+            'Spotify denied access to this playlist.',
+          );
           break;
         case SpotifyImportError.network:
         case SpotifyImportError.parse:
@@ -219,61 +236,29 @@ class _CreatePlaylistBottomSheetState extends State<CreatePlaylistBottomSheet>
       context,
       listen: false,
     );
-
-    // Create the playlist up front so it can be opened right away.
-    final playlistName = await provider.createPlaylistWithUniqueName(
-      playlist.name,
-      thumbnail: playlist.thumbnail,
+    final result = await const SpotifyPlaylistImportService().importPlaylist(
+      playlist,
+      provider,
+      onProgress: (completed, total) => _updateImportStatus(completed, total),
     );
 
-    final foregroundTracks = playlist.tracks
-        .take(_foregroundImportCount)
-        .toList();
-    final remainingTracks = playlist.tracks
-        .skip(_foregroundImportCount)
-        .toList();
-
-    final matcher = SpotifyTrackMatcher();
-    final foregroundSongs = await matcher.matchAll(
-      foregroundTracks,
-      onProgress: (completed, _) => _updateImportStatus(completed, total),
-    );
-
-    for (final song in foregroundSongs) {
-      await provider.saveSongToPlaylist(playlistName, song);
-    }
-
-    // Small playlist where nothing matched at all: don't keep it around.
-    if (foregroundSongs.isEmpty && remainingTracks.isEmpty) {
-      await provider.deleteCreatedPlaylist(playlistName);
+    if (result.emptyMatch) {
       if (!mounted) return;
       AppSnackBar.showError(context, 'no_tracks_matched'.tr(args: ['$total']));
       return;
     }
 
-    // Let the rest match in the background while the playlist is open.
-    if (remainingTracks.isNotEmpty) {
-      provider.importSpotifyTracksIntoPlaylist(
-        playlistName,
-        remainingTracks,
-        totalTracks: total,
-        alreadyMatched: foregroundSongs.length,
-      );
-    }
-
     if (!mounted) return;
 
-    if (remainingTracks.isEmpty && foregroundSongs.length < total) {
+    if (result.partiallyMatched) {
       AppSnackBar.showWarning(
         context,
-        'spotify_partial_match'.tr(
-          args: ['${foregroundSongs.length}', '$total'],
-        ),
+        'spotify_partial_match'.tr(args: ['${result.matchedTracks}', '$total']),
       );
     } else {
       AppSnackBar.showSuccess(
         context,
-        'playlist_imported'.tr(args: ['Spotify', playlistName]),
+        'playlist_imported'.tr(args: ['Spotify', result.playlistName]),
       );
     }
 
@@ -281,7 +266,7 @@ class _CreatePlaylistBottomSheetState extends State<CreatePlaylistBottomSheet>
     if (!mounted) return;
 
     Navigator.pop(context, {
-      'name': playlistName,
+      'name': result.playlistName,
       'thumbnail': playlist.thumbnail,
     });
   }

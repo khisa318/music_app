@@ -23,6 +23,7 @@ void main() {
                       'items': [
                         {
                           'id': 'PL-one',
+                          'etag': 'ETAG-one',
                           'snippet': {
                             'title': 'First playlist',
                             'thumbnails': {
@@ -88,6 +89,7 @@ void main() {
 
       expect(playlists, hasLength(2));
       expect(playlists.first.id, 'PL-one');
+      expect(playlists.first.etag, 'ETAG-one');
       expect(playlists.first.title, 'First playlist');
       expect(playlists.first.thumbnail, 'https://img/first.jpg');
       expect(playlists.first.songs, hasLength(2));
@@ -176,6 +178,8 @@ void main() {
       ]);
       final moveBody = jsonDecode(requests[3].body) as Map<String, dynamic>;
       expect(moveBody['snippet']['position'], 0);
+      final updateBody = jsonDecode(requests[1].body) as Map<String, dynamic>;
+      expect(updateBody['snippet']['description'], isNull);
       expect(
         requests.every(
           (r) => r.headers['Authorization'] == 'Bearer test-access-token',
@@ -216,6 +220,28 @@ void main() {
               contains('Reconnect your account'),
             ),
       ),
+    );
+    api.close();
+  });
+
+  test('treats deleting an already missing item as complete', () async {
+    final api = YouTubeDataApi(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'error': {'message': 'Playlist item not found'},
+          }),
+          404,
+        ),
+      ),
+    );
+
+    await expectLater(
+      api.deletePlaylistItem(
+        accessToken: 'test-access-token',
+        playlistItemId: 'already-deleted',
+      ),
+      completes,
     );
     api.close();
   });

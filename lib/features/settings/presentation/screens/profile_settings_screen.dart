@@ -31,6 +31,7 @@ import '../widgets/settings_surface.dart'
     show SettingsAppBar, SettingsChevron, isSettingsImmersiveMobile;
 import 'about_screen.dart';
 import 'export_import_settings.dart';
+import 'spotify_account_screen.dart';
 import 'youtube_account_screen.dart';
 import '../../../../core/utils/rtl_utils.dart';
 
@@ -210,6 +211,20 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                           MaterialPageRoute(
                                             builder: (_) =>
                                                 const YouTubeAccountScreen(),
+                                          ),
+                                        ),
+                                        accentColor: accentColor,
+                                      ),
+                                      _buildGlassAction(
+                                        icon: Icons.music_note_rounded,
+                                        title: 'Connect Spotify',
+                                        subtitle:
+                                            'Browse playlists and import songs',
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const SpotifyAccountScreen(),
                                           ),
                                         ),
                                         accentColor: accentColor,

@@ -1686,7 +1686,9 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
 
     final thumbnail = content['thumbnail']?.toString() ?? '';
 
-    if (content['source'] == 'youtube_data_api') {
+    if (content['source'] == 'youtube_data_api' ||
+        content['source'] == 'youtube_data_api_conflict' ||
+        (content['source'] == 'local' && content['localSongsKey'] != null)) {
       Navigator.push(
         context,
         MaterialPageRoute(

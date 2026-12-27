@@ -7,11 +7,13 @@ class SpotifyTrack {
   final String title;
   final String artists;
   final int durationMs;
+  final String? spotifyId;
 
   const SpotifyTrack({
     required this.title,
     required this.artists,
     required this.durationMs,
+    this.spotifyId,
   });
 
   /// The first credited artist, used as the primary search term.
@@ -28,6 +30,7 @@ class SpotifyPlaylist {
   final String owner;
   final String? thumbnail;
   final List<SpotifyTrack> tracks;
+  final int? trackCount;
 
   const SpotifyPlaylist({
     required this.id,
@@ -35,11 +38,12 @@ class SpotifyPlaylist {
     required this.owner,
     required this.thumbnail,
     required this.tracks,
+    this.trackCount,
   });
 }
 
 /// The reason a Spotify playlist could not be loaded.
-enum SpotifyImportError { notFound, network, parse }
+enum SpotifyImportError { notFound, unauthorized, forbidden, network, parse }
 
 class SpotifyImportException implements Exception {
   final SpotifyImportError type;
@@ -170,14 +174,199 @@ class SpotifyPlaylistService {
       owner: _asString(entity['subtitle']) ?? 'Spotify',
       thumbnail: _parseCoverArt(entity['coverArt']),
       tracks: tracks,
+      trackCount: tracks.length,
+    );
+  }
+
+  Future<List<SpotifyPlaylist>> getCurrentUserPlaylists({
+    required String accessToken,
+  }) async {
+    final playlists = <SpotifyPlaylist>[];
+    var offset = 0;
+
+    while (true) {
+      final page = await _getSpotifyJson(
+        '/me/playlists',
+        accessToken,
+        queryParameters: {'limit': 50, 'offset': offset},
+      );
+      final items = page['items'];
+      if (items is! List) {
+        throw const SpotifyImportException(SpotifyImportError.parse);
+      }
+
+      for (final item in items) {
+        if (item is Map) {
+          final playlist = _playlistFromApi(Map<String, dynamic>.from(item));
+          if (playlist != null) playlists.add(playlist);
+        }
+      }
+
+      final total = page['total'];
+      offset += items.length;
+      if (items.isEmpty || total is! num || offset >= total) break;
+    }
+
+    return playlists;
+  }
+
+  Future<SpotifyPlaylist> getAuthenticatedPlaylist({
+    required String playlistId,
+    required String accessToken,
+  }) async {
+    final details = await _getSpotifyJson(
+      '/playlists/$playlistId',
+      accessToken,
+      queryParameters: {
+        'fields': 'id,name,owner(display_name),images(url),items(total)',
+      },
+    );
+    final metadata = _playlistFromApi(details);
+    if (metadata == null) {
+      throw const SpotifyImportException(SpotifyImportError.parse);
+    }
+
+    final tracks = await _getTrackPages(
+      '/playlists/$playlistId/items',
+      accessToken,
+    );
+    return SpotifyPlaylist(
+      id: metadata.id,
+      name: metadata.name,
+      owner: metadata.owner,
+      thumbnail: metadata.thumbnail,
+      tracks: tracks,
+      trackCount: metadata.trackCount,
+    );
+  }
+
+  Future<SpotifyPlaylist> getLikedSongs({required String accessToken}) async {
+    final result = await _getTrackPages('/me/tracks', accessToken);
+    return SpotifyPlaylist(
+      id: 'liked-songs',
+      name: 'Liked Songs',
+      owner: 'Spotify',
+      thumbnail: null,
+      tracks: result,
+      trackCount: result.length,
+    );
+  }
+
+  Future<Map<String, dynamic>> _getSpotifyJson(
+    String path,
+    String accessToken, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        'https://api.spotify.com/v1$path',
+        queryParameters: queryParameters,
+        options: Options(
+          responseType: ResponseType.json,
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+      final data = response.data;
+      if (data is Map) return Map<String, dynamic>.from(data);
+      throw const SpotifyImportException(SpotifyImportError.parse);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      final type = switch (status) {
+        401 => SpotifyImportError.unauthorized,
+        403 => SpotifyImportError.forbidden,
+        404 => SpotifyImportError.notFound,
+        _ => SpotifyImportError.network,
+      };
+      throw SpotifyImportException(type, details: e.message);
+    }
+  }
+
+  Future<List<SpotifyTrack>> _getTrackPages(
+    String path,
+    String accessToken,
+  ) async {
+    final tracks = <SpotifyTrack>[];
+    var offset = 0;
+
+    while (true) {
+      final page = await _getSpotifyJson(
+        path,
+        accessToken,
+        queryParameters: {'limit': 50, 'offset': offset},
+      );
+      final items = page['items'];
+      if (items is! List) {
+        throw const SpotifyImportException(SpotifyImportError.parse);
+      }
+
+      for (final item in items) {
+        if (item is! Map) continue;
+        final nestedTrack = item['item'] ?? item['track'];
+        final rawTrack = nestedTrack is Map ? nestedTrack : item;
+        final track = _trackFromApi(Map<String, dynamic>.from(rawTrack));
+        if (track != null) tracks.add(track);
+      }
+
+      final total = page['total'];
+      offset += items.length;
+      if (items.isEmpty || total is! num || offset >= total) break;
+    }
+
+    return tracks;
+  }
+
+  static SpotifyPlaylist? _playlistFromApi(Map<String, dynamic> item) {
+    final id = _asString(item['id']);
+    final name = _asString(item['name']);
+    if (id == null || name == null) return null;
+
+    final owner = item['owner'];
+    final ownerName = owner is Map ? _asString(owner['display_name']) : null;
+    final images = item['images'];
+    final thumbnail = images is List && images.isNotEmpty && images.first is Map
+        ? _asString(images.first['url'])
+        : null;
+    final items = item['items'] ?? item['tracks'];
+    final trackCount = items is Map && items['total'] is num
+        ? (items['total'] as num).toInt()
+        : null;
+
+    return SpotifyPlaylist(
+      id: id,
+      name: name,
+      owner: ownerName ?? 'Spotify',
+      thumbnail: thumbnail,
+      tracks: const [],
+      trackCount: trackCount,
+    );
+  }
+
+  static SpotifyTrack? _trackFromApi(Map<String, dynamic> item) {
+    final title = _asString(item['name']);
+    if (title == null) return null;
+
+    final rawArtists = item['artists'];
+    final artists = rawArtists is List
+        ? rawArtists
+              .whereType<Map>()
+              .map((artist) => _asString(artist['name']))
+              .whereType<String>()
+              .join(', ')
+        : '';
+    final duration = item['duration_ms'];
+
+    return SpotifyTrack(
+      spotifyId: _asString(item['id']),
+      title: title,
+      artists: artists,
+      durationMs: duration is num ? duration.toInt() : 0,
     );
   }
 
   /// Walks the JSON for the object that holds the track list.
   static Map<String, dynamic>? _findEntity(Map<String, dynamic> root) {
     // Preferred, versioned path.
-    final direct =
-        root['props']?['pageProps']?['state']?['data']?['entity'];
+    final direct = root['props']?['pageProps']?['state']?['data']?['entity'];
     if (direct is Map && direct['trackList'] is List) {
       return Map<String, dynamic>.from(direct);
     }

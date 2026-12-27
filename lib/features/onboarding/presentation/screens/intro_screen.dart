@@ -13,7 +13,7 @@ import '../../../../core/providers/connectivity_provider.dart';
 
 import '../../../../core/services/download_notification_service.dart';
 import '../../../../shared/components/app_snackbar.dart';
-import 'youtube_connect_onboarding_screen.dart';
+import 'spotify_youtube_onboarding_screen.dart';
 
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
@@ -444,7 +444,7 @@ class _IntroScreenState extends State<IntroScreen>
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) => FadeTransition(
           opacity: animation,
-          child: const YouTubeConnectOnboardingScreen(),
+          child: const SpotifyYouTubeOnboardingScreen(),
         ),
       ),
     );

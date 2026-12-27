@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_tokens.dart';
-import '../../../../core/services/youtube_data_api.dart';
 import '../../../../core/services/youtube_sync_service.dart';
 import '../../../../shared/components/app_snackbar.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
@@ -18,15 +17,8 @@ class YouTubeLoginScreen extends StatefulWidget {
 }
 
 class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
-  final YouTubeDataApi _api = YouTubeDataApi();
   bool _busy = false;
   String? _error;
-
-  @override
-  void dispose() {
-    _api.close();
-    super.dispose();
-  }
 
   Future<void> _finish({bool connected = false}) async {
     if (widget.onFinish != null) {
@@ -46,13 +38,16 @@ class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
     });
     try {
       final connection = await YouTubeSyncService.instance.connectInteractive();
-      final playlists = await _api.fetchMyPlaylists(connection.accessToken);
-      await playlistLibrary.syncYouTubePlaylists(playlists);
-      await YouTubeSyncService.instance.markConnected(connection.account.email);
+      await YouTubeSyncService.instance.syncFromYouTube(
+        playlistLibrary,
+        interactive: true,
+        accessToken: connection.accessToken,
+      );
       if (!mounted) return;
+      final count = playlistLibrary.importedYouTubePlaylists.length;
       AppSnackBar.showSuccess(
         context,
-        'Connected to YouTube. Imported ${playlists.length} playlists.',
+        'Connected to YouTube. Imported $count playlists.',
       );
       await _finish(connected: true);
     } catch (e) {

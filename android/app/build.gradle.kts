@@ -98,6 +98,7 @@ android {
 
     defaultConfig {
         applicationId = "com.khisa318.musiX"
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.khisa318.musix"
         multiDexEnabled = true
         minSdk = 24
         targetSdk = flutter.targetSdkVersion

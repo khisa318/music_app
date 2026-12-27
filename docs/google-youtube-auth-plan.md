@@ -1,6 +1,6 @@
 ﻿# Google/YouTube Two-Way Sync
 
-**Status:** In progress  
+**Status:** Implementation complete; focused tests pass; Android/device verification pending
 **Platform:** Android first (Google Sign-In)  
 **Goal:** Make MusiX behave like a mirror of YouTube playlists for a connected Google account: changes made in MusiX sync to YouTube, and YouTube changes sync into MusiX.
 
@@ -29,13 +29,14 @@
 ## Conflict rule (decision 2)
 
 Use merge with deterministic timestamps and IDs:
-- Every synced playlist/song mapping stores `remotePlaylistId`, `remotePlaylistItemId` (per song entry), `localUpdatedAt`, `remoteEtag`/`remoteUpdatedAt` snapshot, and `syncState` (`clean|dirty|deleted|conflicted`).
+- Every synced playlist/song mapping stores `remotePlaylistId`, `remotePlaylistItemId` (per song entry), `localUpdatedAt`, remote etag/fingerprint snapshots, and `syncState` (`clean|dirty`). Pending deletes are stored separately; conflicts are preserved as local copies.
 - On sync:
-  1. Push locally dirty changes first (safe for user actions just made).
-  2. Pull remote snapshot.
-  3. Merge by ID mapping.
+  1. If remote-mapped playlists are dirty, capture the remote snapshot and preserve divergent versions before pushing.
+  2. Push locally dirty changes first (safe for user actions just made).
+  3. Pull the latest remote snapshot and merge by ID mapping.
   4. If same item changed both sides since last sync, **local wins on tie** but keep a non-destructive conflict copy when deletion/content differs (duplicate title suffix "(Conflict)" for playlists; reinsert song for item conflicts) and log.
 - If remote is missing but local is clean -> delete local mirror.
+- If a dirty local playlist's remote copy is missing, preserve its content as a local-only playlist.
 - If local is deleted-dirty -> delete remote (after confirming mapping exists).
 - Partial failures never wipe existing local data; only apply after successful per-resource operations.
 
@@ -57,24 +58,31 @@ Use merge with deterministic timestamps and IDs:
 - `saved_playlists` entries for YouTube-synced playlists gain:
   - `source`: `youtube_data_api`
   - `remotePlaylistId`
-  - `syncState`, `localUpdatedAt`, `lastSyncedAt`, `deleted`
+  - `remoteEtag`, `remoteSnapshotFingerprint`, and `lastSyncedTitle`
+  - `syncState`, `localUpdatedAt`, `lastSyncedAt`, and `orderDirty`
 - `playlist_songs` rows for synced playlists gain per-item metadata:
   - `remotePlaylistItemId` (YouTube playlistItem id)
   - `videoId`/`id`
   - `localUpdatedAt`
-- New Hive box/string key in `app_settings`: `youtube_sync_state` (last sync timestamps, account email/id hint if non-sensitive, pending queue metadata).
+- `youtube_data_api_conflict` entries preserve a remote snapshot separately
+  when a remote change conflicts with dirty local playlist changes.
+- Locally created playlists reconcile by remote ID rather than being imported
+  twice. Clean mirrors are removed when deleted remotely; dirty mirrors with
+  deleted remotes are kept as local-only playlists.
+- The `app_settings.youtube_sync_state` string stores pending remote
+  playlist/item deletes. Access tokens are never persisted.
 
 ## Work sequence
 
 1. [x] Inspect existing uncommitted one-way import work and plan.
-2. [ ] Upgrade plan + API surface to write-capable two-way sync.
-3. [ ] Implement YouTube Data API write/read methods (playlists/items insert/delete/update/move/list).
-4. [ ] Implement sync metadata + merge engine and hook into playlist provider mutations.
-5. [ ] Replace favorite-artist onboarding step with YouTube connect step (skippable, Continue with Google, account picker).
-6. [ ] Add auto-sync on app start when connected; keep manual sync in Settings.
-7. [ ] Update UI states/messages for sync/conflicts/errors.
-8. [ ] Add/adjust tests (API mapping, merge/sync logic, playlist provider sync metadata).
-9. [ ] Run analyze/tests/build diagnostics; record environment blockers.
+2. [x] Upgrade plan + API surface to write-capable two-way sync.
+3. [x] Implement YouTube Data API write/read methods (playlists/items insert/delete/update/move/list).
+4. [x] Implement sync metadata + merge engine and hook into playlist provider mutations. Failed mutations remain dirty and retry; delete queues are persisted; remote divergence preserves a conflict copy.
+5. [x] Replace favorite-artist onboarding step with YouTube connect step (skippable, Continue with Google, account picker).
+6. [x] Add auto-sync on Android app start after the playlist library loads; keep manual sync in Settings.
+7. [x] Update UI states/messages for sync/conflicts/errors.
+8. [x] Add/adjust tests (API mapping, merge/sync logic, playlist provider sync metadata).
+9. [~] Run analysis/tests/build diagnostics; targeted analysis and focused API/sync tests pass. Android APK and device verification remain pending.
 
 ## Files expected to change
 
@@ -96,8 +104,16 @@ Use merge with deterministic timestamps and IDs:
 - focused `flutter test` for YouTube API/sync/provider tests passes
 - manual sanity: onboarding shows YouTube connect; connect/import works; local playlist mutation pushes; restart triggers auto-sync.
 
+Current validation:
+- `flutter analyze lib\core\services\youtube_sync_service.dart lib\features\settings\presentation\screens\youtube_account_screen.dart test\youtube_playlist_import_test.dart test\youtube_data_api_test.dart` passes.
+- `flutter test --no-pub test\youtube_data_api_test.dart test\youtube_playlist_import_test.dart` passes (13 tests).
+- `flutter build apk --debug` was stopped after free C: space fell during native plugin compilation; Gradle, AGP, and Kotlin notices are warnings, not the cause.
+- Manual device verification remains pending while the SM A065F is off.
+
 ## Notes
 
 - Do not collect browser cookies or automate bot checks.
 - Do not log access tokens.
 - Keep existing local playlists usable when not connected.
+- The SM A065F is currently off. Profiling is pending until a device is
+  available and an Android build can complete. This repository has no iOS target.

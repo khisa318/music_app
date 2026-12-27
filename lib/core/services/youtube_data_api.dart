@@ -8,12 +8,14 @@ class YouTubePlaylistImport {
     required this.title,
     required this.thumbnail,
     required this.songs,
+    this.etag = '',
   });
 
   final String id;
   final String title;
   final String thumbnail;
   final List<Map<String, dynamic>> songs;
+  final String etag;
 }
 
 class YouTubeDataApiException implements Exception {
@@ -65,6 +67,7 @@ class YouTubeDataApi {
             title: title,
             thumbnail: _thumbnail(snippet['thumbnails']),
             songs: await _fetchPlaylistSongs(id, accessToken),
+            etag: item['etag']?.toString() ?? '',
           ),
         );
       }
@@ -151,16 +154,15 @@ class YouTubeDataApi {
     required String accessToken,
     required String playlistId,
     required String title,
-    String description = '',
+    String? description,
   }) async {
+    final snippet = <String, dynamic>{'title': title};
+    if (description != null) snippet['description'] = description;
     await _put(
       'playlists',
       accessToken,
       {'part': 'snippet'},
-      {
-        'id': playlistId,
-        'snippet': {'title': title, 'description': description},
-      },
+      {'id': playlistId, 'snippet': snippet},
     );
   }
 
@@ -278,6 +280,7 @@ class YouTubeDataApi {
       uri,
       headers: {'Authorization': 'Bearer $accessToken'},
     );
+    if (response.statusCode == 404) return;
     _decodeResponse(response, allowEmpty: true);
   }
 

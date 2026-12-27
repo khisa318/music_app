@@ -228,7 +228,8 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
     }
 
     try {
-      if (_playlistName.startsWith('youtube_import:')) {
+      if (_playlistName.startsWith('youtube_import:') ||
+          _playlistName.startsWith('youtube_conflict:')) {
         await _libraryProvider.renameYouTubePlaylist(_playlistName, newName);
         final content = widget.content as LocalPlaylistContent;
         if (!mounted) return;
