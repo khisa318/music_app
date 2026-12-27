@@ -271,6 +271,16 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     for (final playlist in playlists) {
       final localId = '$_youtubeImportPrefix${playlist.id}';
       currentIds.add(localId);
+      final existing = _playlists.get(localId);
+      if (existing != null) {
+        try {
+          final item = json.decode(existing) as Map<String, dynamic>;
+          if (item['source'] == _youtubeImportSource &&
+              item['syncState'] == 'dirty') {
+            continue;
+          }
+        } catch (_) {}
+      }
       metadata[localId] = json.encode({
         'name': playlist.title,
         'title': playlist.title,
@@ -441,8 +451,26 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     item['syncState'] = 'clean';
     item['lastSyncedAt'] = DateTime.now().millisecondsSinceEpoch;
     await _createdPlaylistsBox.put(localName, json.encode(item));
-    if (songs != null) {
-      await _playlistSongs.put(localName, json.encode(songs));
+    if (songs != null && songs.isNotEmpty) {
+      final existingJson = _playlistSongs.get(localName);
+      List<dynamic> latest = [];
+      if (existingJson != null) {
+        try {
+          latest = json.decode(existingJson) as List<dynamic>;
+        } catch (_) {}
+      }
+      for (final song in songs) {
+        final itemId = song['remotePlaylistItemId']?.toString();
+        if (itemId == null || itemId.isEmpty) continue;
+        final videoId = (song['id'] ?? song['videoId'])?.toString();
+        for (final local in latest) {
+          if (local is Map<String, dynamic> &&
+              (local['id'] ?? local['videoId'])?.toString() == videoId) {
+            local['remotePlaylistItemId'] = itemId;
+          }
+        }
+      }
+      await _playlistSongs.put(localName, json.encode(latest));
     }
     await loadCreatedPlaylistsWithThumbnails(notify: true);
   }

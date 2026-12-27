@@ -83,4 +83,42 @@ void main() {
       );
     },
   );
+
+  test('keeps dirty local edits when pulling remote playlists', () async {
+    final provider = PlaylistAlbumLibraryProvider();
+    await provider.syncYouTubePlaylists([
+      const YouTubePlaylistImport(
+        id: 'PL-one',
+        title: 'Original',
+        thumbnail: '',
+        songs: [
+          {'id': 'video-one', 'title': 'Original song', 'duration': 0},
+        ],
+      ),
+    ]);
+
+    await provider.renameYouTubePlaylist('youtube_import:PL-one', 'Local name');
+    await provider.saveSongToPlaylist('youtube_import:PL-one', {
+      'id': 'video-two',
+      'title': 'Local song',
+      'duration': 0,
+    });
+
+    await provider.syncYouTubePlaylists([
+      const YouTubePlaylistImport(
+        id: 'PL-one',
+        title: 'Remote name',
+        thumbnail: '',
+        songs: [
+          {'id': 'video-one', 'title': 'Original song', 'duration': 0},
+        ],
+      ),
+    ]);
+
+    expect(provider.importedYouTubePlaylists.single['name'], 'Local name');
+    expect(
+      await provider.getPlaylistSongs('youtube_import:PL-one'),
+      hasLength(2),
+    );
+  });
 }
