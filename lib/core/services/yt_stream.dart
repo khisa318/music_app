@@ -17,80 +17,27 @@ class StreamProvider {
     this.errorType = '',
   });
 
-  /// YouTube clients to rotate through when resolving a stream manifest.
-  ///
-  /// YouTube serves each client a different manifest and applies its bot
-  /// check / rate limiting unevenly, so falling back across several clients
-  /// recovers many songs the default client alone fails on. Ordered
-  /// "most reliable for logged-out playback" first.
-  static final List<List<YoutubeApiClient>> _clientRotation = [
-    [YoutubeApiClient.visionos],
-    [YoutubeApiClient.androidVr],
-    [YoutubeApiClient.ios],
-    [YoutubeApiClient.androidMusic],
-    [YoutubeApiClient.android],
-    [YoutubeApiClient.tv],
-    [YoutubeApiClient.mweb],
-  ];
-
   static Future<StreamProvider> fetch(String videoId) async {
     final yt = YoutubeExplode();
 
     try {
       debugPrint('StreamProvider.fetch: fetching manifest for $videoId');
 
-      Object? lastError;
-      var botCheckDetected = false;
-
-      for (var i = 0; i < _clientRotation.length; i++) {
-        final clients = _clientRotation[i];
-
-        try {
-          final res = await yt.videos.streamsClient.getManifest(
-            videoId,
-            ytClients: clients,
-          );
-
-          final formats = _mapAudio(res.audioOnly);
-
-          debugPrint(
-            'StreamProvider.fetch: manifest fetched with '
-            '${_clientLabel(clients)} '
-            '- audioOnly count=${formats.length}',
-          );
-
-          if (formats.isNotEmpty) {
-            return StreamProvider(
-              playable: true,
-              statusMSG: 'OK',
-              errorType: '',
-              audioFormats: formats,
-            );
-          }
-        } catch (e, st) {
-          lastError = e;
-
-          if (_isBotCheck(e)) {
-            botCheckDetected = true;
-          }
-
-          debugPrint(
-            'StreamProvider.fetch: ${_clientLabel(clients)} '
-            'failed: $e\n$st',
-          );
-        }
-
-        if (i < _clientRotation.length - 1) {
-          await Future.delayed(const Duration(milliseconds: 200));
-        }
+      final manifest = await yt.videos.streamsClient.getManifest(videoId);
+      final formats = _mapAudio(manifest.audioOnly);
+      if (formats.isEmpty) {
+        return StreamProvider(
+          playable: false,
+          statusMSG: 'YouTube did not provide a playable audio stream.',
+          errorType: 'no_audio',
+        );
       }
 
-      debugPrint(
-        'StreamProvider.fetch: all clients failed for $videoId '
-        '(botCheck: $botCheckDetected)',
+      return StreamProvider(
+        playable: true,
+        statusMSG: 'OK',
+        audioFormats: formats,
       );
-
-      return _failureResult(lastError, botCheckDetected: botCheckDetected);
     } catch (e, st) {
       debugPrint('StreamProvider.fetch: unexpected exception: $e\n$st');
 
@@ -124,10 +71,6 @@ class StreamProvider {
     }
   }
 
-  static String _clientLabel(List<YoutubeApiClient> clients) => clients
-      .map((c) => c.payload['context']['client']['clientName'])
-      .join('+');
-
   /// True when the failure looks like YouTube's bot / sign-in check or a rate
   /// limit rather than a genuinely unavailable video.
   static bool _isBotCheck(Object? error) {
@@ -152,8 +95,9 @@ class StreamProvider {
       return StreamProvider(
         playable: false,
         statusMSG:
-            'YouTube is asking to verify you are not a bot. '
-            'Please try again in a moment.',
+            'YouTube requires verification or is rate-limiting this request. '
+            'MusiX cannot complete or bypass that check. Try again later, or '
+            'play this song in YouTube\'s official app.',
         errorType: 'bot_check',
       );
     }

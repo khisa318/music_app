@@ -1686,6 +1686,23 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
 
     final thumbnail = content['thumbnail']?.toString() ?? '';
 
+    if (content['source'] == 'youtube_data_api') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PlaylistAlbumContent(
+            content: LocalPlaylistContent(
+              playlistName: content['localSongsKey']?.toString() ?? id,
+              name: name,
+              thumbnailUrl: thumbnail,
+              isReadOnly: true,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
     final artist = content['artist']?.toString() ?? '';
 
     final formattedContent = contentType == 'Album'

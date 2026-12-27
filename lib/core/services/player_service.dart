@@ -601,6 +601,7 @@ class PlayerService {
     SongInfo song, {
     required bool playWhenReady,
     bool forceRefresh = false,
+    void Function(String errorType, String message)? onStreamError,
   }) async {
     _prebufferStarted = false;
 
@@ -653,7 +654,7 @@ class PlayerService {
             final audioData = await _audioUrlService.getAudioUrl(
               song,
               forceRefresh: forceRefresh,
-              onError: _handleStreamFetchError,
+              onError: onStreamError ?? _handleStreamFetchError,
             );
 
             final audioUrl = audioData?['url'] as String?;
@@ -759,6 +760,7 @@ class PlayerService {
       unawaited(_recordCurrentPlaybackEnd());
 
       final attempts = maxRetries < 1 ? 1 : maxRetries;
+      var botCheckEncountered = false;
 
       for (int attempt = 1; attempt <= attempts; attempt++) {
         if (activeGeneration != _playGeneration) return false;
@@ -769,7 +771,14 @@ class PlayerService {
             '(attempt $attempt/$attempts)',
           );
 
-          await _openSong(song, playWhenReady: true);
+          await _openSong(
+            song,
+            playWhenReady: true,
+            onStreamError: (errorType, message) {
+              if (errorType == 'bot_check') botCheckEncountered = true;
+              _handleStreamFetchError(errorType, message);
+            },
+          );
 
           if (activeGeneration != _playGeneration) return false;
 
@@ -810,6 +819,8 @@ class PlayerService {
             '${song.name}: $e',
           );
 
+          if (botCheckEncountered) break;
+
           if (attempt < attempts) {
             await Future.delayed(const Duration(milliseconds: 300));
           }
@@ -833,7 +844,7 @@ class PlayerService {
 
       final movedToAnotherSong = await _handleUnavailableSong(
         song,
-        skipToNext: skipToNextOnFailure,
+        skipToNext: skipToNextOnFailure && !botCheckEncountered,
         generation: activeGeneration,
       );
 

@@ -1,4 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +31,7 @@ import '../widgets/settings_surface.dart'
     show SettingsAppBar, SettingsChevron, isSettingsImmersiveMobile;
 import 'about_screen.dart';
 import 'export_import_settings.dart';
+import 'youtube_account_screen.dart';
 import '../../../../core/utils/rtl_utils.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
@@ -194,6 +197,24 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                       accentColor: accentColor,
                                       mobile: mobile,
                                     ),
+                                    if (defaultTargetPlatform ==
+                                        TargetPlatform.android) ...[
+                                      _buildSectionLabel('YouTube Music'),
+                                      _buildGlassAction(
+                                        icon: Icons.library_music_rounded,
+                                        title: 'Connect Google account',
+                                        subtitle:
+                                            'Import your YouTube playlists',
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const YouTubeAccountScreen(),
+                                          ),
+                                        ),
+                                        accentColor: accentColor,
+                                      ),
+                                    ],
                                     _buildSectionLabel('connect_with_us'.tr()),
                                     _buildConnectCard(
                                       isDarkMode: isDarkMode,

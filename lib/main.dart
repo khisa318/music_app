@@ -39,6 +39,7 @@ import 'core/services/download_notification_service.dart';
 import 'core/services/intent_service.dart';
 import 'core/services/push_notification_service.dart';
 import 'core/services/related_song_service.dart';
+import 'core/services/youtube_sync_service.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/utils/system_rtl.dart';
@@ -488,7 +489,13 @@ Future<void> main() async {
               // --------------------------------------------------
               ChangeNotifierProvider(
                 lazy: false,
-                create: (_) => PlaylistAlbumLibraryProvider()..loadAll(),
+                create: (_) {
+                  final provider = PlaylistAlbumLibraryProvider()..loadAll();
+                  unawaited(
+                    YouTubeSyncService.instance.syncFromYouTube(provider),
+                  );
+                  return provider;
+                },
               ),
 
               // --------------------------------------------------

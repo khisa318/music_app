@@ -558,6 +558,23 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
         (playlist['playlistId'] ?? playlist['albumId'] ?? '').toString();
     final thumbnailUrl =
         (playlist['thumbnailUrl'] ?? playlist['thumbnail'] ?? '').toString();
+    if (playlist['source'] == 'youtube_data_api') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PlaylistAlbumContent(
+            content: LocalPlaylistContent(
+              playlistName: playlist['localSongsKey']?.toString() ?? playlistId,
+              name: name,
+              thumbnailUrl: thumbnailUrl,
+              isReadOnly: true,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
     final content = isPlaylist
         ? PlaylistDetailed(
             playlistId: playlistId,

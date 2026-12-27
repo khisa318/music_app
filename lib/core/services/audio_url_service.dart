@@ -252,6 +252,8 @@ class AudioUrlService {
           AudioUrlIsolate.cancelRequest(song.videoId).catchError((_) {});
         }
 
+        if (lastErrorType == 'bot_check') break;
+
         if (attempt < maxRetries - 1) {
           final delay = initialDelay * (1 << attempt);
           await Future.delayed(delay);
@@ -297,8 +299,9 @@ class AudioUrlService {
   static String _userMessageForError(String errorType) {
     switch (errorType) {
       case 'bot_check':
-        return 'YouTube is asking to verify you are not a bot. '
-            'Please try again in a moment.';
+        return 'YouTube requires verification or is rate-limiting this request. '
+            'MusiX cannot complete or bypass that check. Try again later, or '
+            'play this song in YouTube\'s official app.';
       case 'network':
         return 'Unable to connect. Check your internet connection.';
       case 'unavailable':

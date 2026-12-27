@@ -39,6 +39,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   late final FavoriteSongProvider _favoriteSongProvider;
   bool _isLocal = false;
   bool _isSystemPlaylist = false;
+  bool _isReadOnly = false;
   String _playlistName = '';
   final RelatedSongService _relatedSongService = RelatedSongService();
   List<SongInfo> _suggestions = [];
@@ -60,9 +61,12 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
     );
     _isLocal = widget.content is LocalPlaylistContent;
     if (_isLocal) {
-      _playlistName = (widget.content as LocalPlaylistContent).playlistName;
+      final localContent = widget.content as LocalPlaylistContent;
+      _playlistName = localContent.playlistName;
+      _isReadOnly = localContent.isReadOnly;
       _isSystemPlaylist = _playlistName == 'liked_songs' ||
-          _playlistName.startsWith('daily_mix_');
+          _playlistName.startsWith('daily_mix_') ||
+          _isReadOnly;
       if (!_isSystemPlaylist) {
         _libraryProvider.addListener(_onLibraryChanged);
       }
@@ -94,6 +98,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   String get _localPlaylistName => _playlistName;
 
   Future<void> _removeSong(dynamic song) async {
+    if (_isReadOnly) return;
     if (_playlistName == 'liked_songs') {
       await _favoriteSongProvider.removeLikedSong(song.videoId as String);
     } else {
@@ -198,6 +203,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   }
 
   Future<void> _renamePlaylist() async {
+    if (_isReadOnly) return;
     final controller = TextEditingController(text: _playlistName);
 
     final newName = await showGlassTextInput(
@@ -242,6 +248,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   }
 
   Future<void> _setCoverFromTopSong() async {
+    if (_isReadOnly) return;
     try {
       await _libraryProvider.setCoverFromTopSong(_playlistName);
       if (!mounted) return;
@@ -908,7 +915,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: _isLocal
+            trailing: _isLocal && !_isReadOnly
                 ? IconButton(
                     tooltip: 'Add to playlist',
                     icon: Icon(Icons.add_circle_outline, color: accentColor),
@@ -1084,7 +1091,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.spacingLg),
-          sliver: _isLocal
+          sliver: _isLocal && !_isReadOnly
               ? SliverReorderableList(
                   itemBuilder: (context, index) {
                     if (index == _provider.songs.length) {
@@ -1236,7 +1243,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimens.spacingLg,
               ),
-              sliver: _isLocal
+              sliver: _isLocal && !_isReadOnly
                   ? SliverReorderableList(
                       itemBuilder: (context, index) {
                         if (index == _provider.songs.length) {

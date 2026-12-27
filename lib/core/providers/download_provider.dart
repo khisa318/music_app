@@ -951,8 +951,8 @@ class DownloadProvider with ChangeNotifier {
     AppSnackBar.showWarning(
       context,
       urlResult['error'] as String? ??
-          'YouTube is asking to verify you are not a bot. '
-              'Please try again in a moment.',
+          'YouTube requires verification or is rate-limiting this request. '
+              'MusiX cannot complete or bypass that check. Try again later.',
     );
   }
 
@@ -971,7 +971,7 @@ class DownloadProvider with ChangeNotifier {
       final settingsProvider = GetIt.I<SettingsProvider>();
 
       Map<String, dynamic> urlResult = {};
-      const transientErrorTypes = {'bot_check', 'network'};
+      const transientErrorTypes = {'network'};
 
       for (var attempt = 0; attempt < 2; attempt++) {
         urlResult = await AudioUrlIsolate.fetchStreamUrl(
@@ -988,7 +988,9 @@ class DownloadProvider with ChangeNotifier {
 
         if (urlResult['success'] == true) break;
 
-        final isTransient = transientErrorTypes.contains(urlResult['errorType']);
+        final isTransient = transientErrorTypes.contains(
+          urlResult['errorType'],
+        );
 
         if (!isTransient || attempt == 1) break;
 
