@@ -683,6 +683,25 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         notifyListeners();
       });
+
+      final remotePlaylistId = _remoteIdForPlaylistKey(playlistName);
+      final remoteItemId = item['remotePlaylistItemId']?.toString();
+      final videoId = (item['id'] ?? item['videoId'])?.toString();
+      if (remotePlaylistId != null &&
+          remotePlaylistId.isNotEmpty &&
+          remoteItemId != null &&
+          remoteItemId.isNotEmpty &&
+          videoId != null &&
+          videoId.isNotEmpty) {
+        unawaited(
+          YouTubeSyncService.instance.pushMoveSong(
+            remotePlaylistId: remotePlaylistId,
+            remotePlaylistItemId: remoteItemId,
+            videoId: videoId,
+            position: insertIndex,
+          ),
+        );
+      }
     } catch (e) {
       debugPrint('Error reordering songs in $playlistName: $e');
     }

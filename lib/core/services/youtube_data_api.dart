@@ -197,6 +197,28 @@ class YouTubeDataApi {
     await _delete('playlistItems', accessToken, {'id': playlistItemId});
   }
 
+  Future<void> movePlaylistItem({
+    required String accessToken,
+    required String playlistItemId,
+    required String playlistId,
+    required String videoId,
+    required int position,
+  }) async {
+    await _put(
+      'playlistItems',
+      accessToken,
+      {'part': 'snippet'},
+      {
+        'id': playlistItemId,
+        'snippet': {
+          'playlistId': playlistId,
+          'position': position,
+          'resourceId': {'kind': 'youtube#video', 'videoId': videoId},
+        },
+      },
+    );
+  }
+
   Future<Map<String, dynamic>> _get(
     String resource,
     String accessToken,

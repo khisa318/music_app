@@ -46,6 +46,11 @@ Use merge with deterministic timestamps and IDs:
 - Keep access tokens in memory; do not persist tokens/credentials/cookies.
 - No client secrets in app; configure platform OAuth (google-services.json injected at build time, not committed).
 - Disconnect clears in-memory auth and sync state; local imported content remains unless user deletes it.
+- Required Google setup (fixes `Could not connect to YouTube. Check Google setup and try again.` / `GoogleSignInExceptionCode.clientConfigurationError`):
+  1. Google Cloud Console: enable **YouTube Data API v3**, configure the OAuth consent screen (test users if in Testing).
+  2. Create an **OAuth 2.0 Web application** client ID and an **Android** client ID for package `com.khisa318.musiX` with the debug/release signing SHA-1.
+  3. Either place `google-services.json` in `android/app/` (must include a web OAuth client entry with `client_type: 3`), or build with `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>` (read by `lib/core/services/google_auth_config.dart` and passed to `GoogleSignIn.initialize(serverClientId: ...)`).
+  4. Without either setting, Google Sign-In initialization fails on Android and sign-in cannot proceed; `YouTubeSyncService.describeAuthError` now shows these setup steps in the login page and the Settings account screen.
 
 ## Data model changes
 

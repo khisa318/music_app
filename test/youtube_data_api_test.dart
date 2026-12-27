@@ -150,6 +150,13 @@ void main() {
       );
       expect(itemId, 'PI-added');
 
+      await api.movePlaylistItem(
+        accessToken: 'test-access-token',
+        playlistItemId: itemId,
+        playlistId: id,
+        videoId: 'video-one',
+        position: 0,
+      );
       await api.deletePlaylistItem(
         accessToken: 'test-access-token',
         playlistItemId: itemId,
@@ -163,9 +170,12 @@ void main() {
         'POST',
         'PUT',
         'POST',
+        'PUT',
         'DELETE',
         'DELETE',
       ]);
+      final moveBody = jsonDecode(requests[3].body) as Map<String, dynamic>;
+      expect(moveBody['snippet']['position'], 0);
       expect(
         requests.every(
           (r) => r.headers['Authorization'] == 'Bearer test-access-token',

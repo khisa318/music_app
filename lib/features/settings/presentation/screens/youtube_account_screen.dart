@@ -9,6 +9,7 @@ import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/services/youtube_data_api.dart';
 import '../../../../core/services/youtube_sync_service.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
+import 'youtube_login_screen.dart';
 
 class YouTubeAccountScreen extends StatefulWidget {
   const YouTubeAccountScreen({super.key});
@@ -18,11 +19,9 @@ class YouTubeAccountScreen extends StatefulWidget {
 }
 
 class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
-  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
   final YouTubeDataApi _api = YouTubeDataApi();
 
   GoogleSignInAccount? _account;
-  Future<void>? _initialization;
   bool _initializing = true;
   bool _busy = false;
   String? _message;
@@ -47,8 +46,7 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
 
   Future<void> _restoreAccount() async {
     try {
-      await _initializeGoogleSignIn();
-      final account = await _googleSignIn.attemptLightweightAuthentication();
+      final account = await YouTubeSyncService.instance.restoreAccount();
       if (!mounted) return;
       setState(() {
         _account = account;
@@ -62,9 +60,7 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
       if (!mounted) return;
       setState(() {
         _initializing = false;
-        _message =
-            'Google Sign-In is not configured for this build. '
-            'See docs/google-youtube-auth-plan.md.';
+        _message = YouTubeSyncService.describeAuthError(error);
         _messageIsError = true;
       });
     }
@@ -76,9 +72,6 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
     } catch (_) {}
   }
 
-  Future<void> _initializeGoogleSignIn() =>
-      _initialization ??= _googleSignIn.initialize();
-
   Future<void> _connectAndSync() async {
     if (_busy) return;
     final playlistLibrary = _playlistLibrary;
@@ -89,22 +82,21 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
     });
 
     try {
-      await _initializeGoogleSignIn();
-      final account = _account ?? await _googleSignIn.authenticate();
-      final authorization =
-          await account.authorizationClient.authorizationForScopes(const [
-            YouTubeDataApi.playlistScope,
-          ]) ??
-          await account.authorizationClient.authorizeScopes(const [
-            YouTubeDataApi.playlistScope,
-          ]);
-      final playlists = await _api.fetchMyPlaylists(authorization.accessToken);
+      final connection = _account != null
+          ? (
+              account: _account!,
+              accessToken: await YouTubeSyncService.instance.accessTokenForSync(
+                _account!,
+              ),
+            )
+          : await YouTubeSyncService.instance.connectInteractive();
+      final playlists = await _api.fetchMyPlaylists(connection.accessToken);
       await playlistLibrary.syncYouTubePlaylists(playlists);
-      await YouTubeSyncService.instance.markConnected(account.email);
+      await YouTubeSyncService.instance.markConnected(connection.account.email);
 
       if (!mounted) return;
       setState(() {
-        _account = account;
+        _account = connection.account;
         _message =
             'Synced ${playlists.length} playlists with your YouTube account.';
         _messageIsError = false;
@@ -113,13 +105,23 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
       debugPrint('Google/YouTube playlist sync failed: $error');
       if (!mounted) return;
       setState(() {
-        _message = error is YouTubeDataApiException
-            ? error.message
-            : 'Could not connect or sync. Check Google Sign-In setup and try again.';
+        _message = YouTubeSyncService.describeAuthError(error);
         _messageIsError = true;
       });
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openLogin() async {
+    final connected = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const YouTubeLoginScreen(showSkip: false),
+      ),
+    );
+    if (connected == true && mounted) {
+      await _restoreAccount();
     }
   }
 
@@ -205,7 +207,11 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(
-                    onPressed: _initializing || _busy ? null : _connectAndSync,
+                    onPressed: _initializing || _busy
+                        ? null
+                        : account == null
+                        ? _openLogin
+                        : _connectAndSync,
                     icon: Icon(
                       account == null
                           ? Icons.login_rounded
