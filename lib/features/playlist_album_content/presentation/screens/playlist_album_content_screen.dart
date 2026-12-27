@@ -64,7 +64,8 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
       final localContent = widget.content as LocalPlaylistContent;
       _playlistName = localContent.playlistName;
       _isReadOnly = localContent.isReadOnly;
-      _isSystemPlaylist = _playlistName == 'liked_songs' ||
+      _isSystemPlaylist =
+          _playlistName == 'liked_songs' ||
           _playlistName.startsWith('daily_mix_') ||
           _isReadOnly;
       if (!_isSystemPlaylist) {
@@ -227,13 +228,20 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
     }
 
     try {
-      await _libraryProvider.renameCreatedPlaylist(_playlistName, newName);
-      final content = widget.content as LocalPlaylistContent;
-      if (!mounted) return;
-      content.playlistName = newName;
-      content.name = newName;
-      _playlistName = newName;
-      await _libraryProvider.loadCreatedPlaylistsWithThumbnails();
+      if (_playlistName.startsWith('youtube_import:')) {
+        await _libraryProvider.renameYouTubePlaylist(_playlistName, newName);
+        final content = widget.content as LocalPlaylistContent;
+        if (!mounted) return;
+        content.name = newName.trim();
+      } else {
+        await _libraryProvider.renameCreatedPlaylist(_playlistName, newName);
+        final content = widget.content as LocalPlaylistContent;
+        if (!mounted) return;
+        content.playlistName = newName;
+        content.name = newName;
+        _playlistName = newName;
+        await _libraryProvider.loadCreatedPlaylistsWithThumbnails();
+      }
       if (!mounted) return;
       setState(() {});
       AppSnackBar.showSuccess(context, 'Playlist renamed');

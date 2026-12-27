@@ -114,6 +114,71 @@ void main() {
     },
   );
 
+  test(
+    'creates, updates and deletes playlists and items with the bearer token',
+    () async {
+      final requests = <http.Request>[];
+      final client = MockClient((request) async {
+        requests.add(request);
+        if (request.method == 'POST' &&
+            request.url.path.endsWith('/playlists')) {
+          return http.Response(jsonEncode({'id': 'PL-created'}), 200);
+        }
+        if (request.method == 'POST' &&
+            request.url.path.endsWith('/playlistItems')) {
+          return http.Response(jsonEncode({'id': 'PI-added'}), 200);
+        }
+        return http.Response('', 204);
+      });
+      final api = YouTubeDataApi(client: client);
+
+      final id = await api.createPlaylist(
+        accessToken: 'test-access-token',
+        title: 'New playlist',
+      );
+      expect(id, 'PL-created');
+
+      await api.updatePlaylist(
+        accessToken: 'test-access-token',
+        playlistId: id,
+        title: 'Renamed playlist',
+      );
+      final itemId = await api.addPlaylistItem(
+        accessToken: 'test-access-token',
+        playlistId: id,
+        videoId: 'video-one',
+      );
+      expect(itemId, 'PI-added');
+
+      await api.deletePlaylistItem(
+        accessToken: 'test-access-token',
+        playlistItemId: itemId,
+      );
+      await api.deletePlaylist(
+        accessToken: 'test-access-token',
+        playlistId: id,
+      );
+
+      expect(requests.map((r) => r.method), [
+        'POST',
+        'PUT',
+        'POST',
+        'DELETE',
+        'DELETE',
+      ]);
+      expect(
+        requests.every(
+          (r) => r.headers['Authorization'] == 'Bearer test-access-token',
+        ),
+        isTrue,
+      );
+      final createBody =
+          jsonDecode(requests.first.body) as Map<String, dynamic>;
+      expect(createBody['snippet']['title'], 'New playlist');
+      api.close();
+    },
+  );
+
   test('marks expired authorization so the user can reconnect', () async {
     final api = YouTubeDataApi(
       client: MockClient(

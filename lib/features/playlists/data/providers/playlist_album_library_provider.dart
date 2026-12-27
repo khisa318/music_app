@@ -208,6 +208,30 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     await loadSavedAlbums(notify: true);
   }
 
+  Future<void> renameYouTubePlaylist(
+    String localSongsKey,
+    String newName,
+  ) async {
+    final trimmed = newName.trim();
+    if (trimmed.isEmpty) return;
+    final stored = _playlists.get(localSongsKey);
+    if (stored == null) return;
+    final item = json.decode(stored) as Map<String, dynamic>;
+    if (item['source'] != _youtubeImportSource) return;
+    item['name'] = trimmed;
+    item['title'] = trimmed;
+    item['localUpdatedAt'] = DateTime.now().millisecondsSinceEpoch;
+    item['syncState'] = 'dirty';
+    await _playlists.put(localSongsKey, json.encode(item));
+    await loadSavedPlaylists(notify: true);
+    final remoteId = item['remotePlaylistId']?.toString();
+    if (remoteId != null && remoteId.isNotEmpty) {
+      unawaited(
+        YouTubeSyncService.instance.pushPlaylistRename(remoteId, trimmed),
+      );
+    }
+  }
+
   Future<void> deletePlaylist(String playlistId) async {
     String? remoteId;
     final stored = _playlists.get(playlistId);
