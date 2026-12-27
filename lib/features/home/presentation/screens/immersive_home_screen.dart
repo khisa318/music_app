@@ -378,13 +378,16 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
     PlaylistAlbumLibraryProvider library,
     int limit,
   ) {
-    final entries = <({
-      String key,
-      String title,
-      String imageUrl,
-      int timestamp,
-      VoidCallback onOpen,
-    })>[];
+    final entries =
+        <
+          ({
+            String key,
+            String title,
+            String imageUrl,
+            int timestamp,
+            VoidCallback onOpen,
+          })
+        >[];
     final seen = <String>{};
 
     void add({
@@ -396,15 +399,13 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
     }) {
       final normalized = title.trim().toLowerCase();
       if (normalized.isEmpty || !seen.add('$key:$normalized')) return;
-      entries.add(
-        (
-          key: key,
-          title: title,
-          imageUrl: imageUrl,
-          timestamp: timestamp,
-          onOpen: onOpen,
-        ),
-      );
+      entries.add((
+        key: key,
+        title: title,
+        imageUrl: imageUrl,
+        timestamp: timestamp,
+        onOpen: onOpen,
+      ));
     }
 
     for (final playlist in library.createdPlaylists) {
@@ -414,7 +415,9 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
         title: name,
         imageUrl: (playlist['thumbnail'] ?? '').toString(),
         timestamp:
-            DateTime.tryParse(playlist['created'] ?? '')?.millisecondsSinceEpoch ??
+            DateTime.tryParse(
+              playlist['created'] ?? '',
+            )?.millisecondsSinceEpoch ??
             0,
         onOpen: () => _openCreatedPlaylist(playlist),
       );
@@ -425,8 +428,9 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
         title: (playlist['name'] ?? playlist['title'] ?? '').toString(),
         imageUrl: (playlist['thumbnail'] ?? '').toString(),
         timestamp: (playlist['saved_at'] as num?)?.toInt() ?? 0,
-        onOpen: () =>
-            _openRecentPlaylist(Map<String, dynamic>.from(playlist)..['isPlaylist'] = true),
+        onOpen: () => _openRecentPlaylist(
+          Map<String, dynamic>.from(playlist)..['isPlaylist'] = true,
+        ),
       );
     }
     for (final album in library.savedAlbums) {
@@ -435,8 +439,9 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
         title: (album['name'] ?? album['title'] ?? '').toString(),
         imageUrl: (album['thumbnail'] ?? '').toString(),
         timestamp: (album['saved_at'] as num?)?.toInt() ?? 0,
-        onOpen: () =>
-            _openRecentPlaylist(Map<String, dynamic>.from(album)..['isPlaylist'] = false),
+        onOpen: () => _openRecentPlaylist(
+          Map<String, dynamic>.from(album)..['isPlaylist'] = false,
+        ),
       );
     }
 
@@ -554,8 +559,8 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
     final isPlaylist =
         playlist['isPlaylist'] == null || playlist['isPlaylist'] == true;
     final name = (playlist['name'] ?? playlist['title'] ?? '').toString();
-    final playlistId =
-        (playlist['playlistId'] ?? playlist['albumId'] ?? '').toString();
+    final playlistId = (playlist['playlistId'] ?? playlist['albumId'] ?? '')
+        .toString();
     final thumbnailUrl =
         (playlist['thumbnailUrl'] ?? playlist['thumbnail'] ?? '').toString();
     if (playlist['source'] == 'youtube_data_api') {
@@ -567,7 +572,7 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
               playlistName: playlist['localSongsKey']?.toString() ?? playlistId,
               name: name,
               thumbnailUrl: thumbnailUrl,
-              isReadOnly: true,
+              isReadOnly: false,
             ),
           ),
         ),
@@ -725,7 +730,9 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
     final accent = context.accentColor;
     final favorites = context.watch<FavoriteSongProvider>();
 
-    if (_dailyMixes.isEmpty && !_mixesLoading && player.lastPlayedSongs.isNotEmpty) {
+    if (_dailyMixes.isEmpty &&
+        !_mixesLoading &&
+        player.lastPlayedSongs.isNotEmpty) {
       unawaited(_loadDailyMixes());
     }
 

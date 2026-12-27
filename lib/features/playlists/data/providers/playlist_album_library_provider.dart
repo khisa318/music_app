@@ -209,10 +209,12 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
   }
 
   Future<void> deletePlaylist(String playlistId) async {
+    String? remoteId;
     final stored = _playlists.get(playlistId);
     if (stored != null) {
       try {
         final item = json.decode(stored) as Map<String, dynamic>;
+        remoteId = item['remotePlaylistId']?.toString();
         if (item['source'] == _youtubeImportSource) {
           final songsKey = item['localSongsKey']?.toString();
           if (songsKey != null && songsKey.isNotEmpty) {
@@ -225,6 +227,9 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     }
     await _playlists.delete(playlistId);
     await loadSavedPlaylists(notify: true);
+    if (remoteId != null && remoteId.isNotEmpty) {
+      unawaited(YouTubeSyncService.instance.pushPlaylistDelete(remoteId));
+    }
   }
 
   /// Replaces only the playlists imported from the connected YouTube account.

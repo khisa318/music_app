@@ -1695,7 +1695,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
               playlistName: content['localSongsKey']?.toString() ?? id,
               name: name,
               thumbnailUrl: thumbnail,
-              isReadOnly: true,
+              isReadOnly: false,
             ),
           ),
         ),
