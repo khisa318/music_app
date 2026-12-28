@@ -393,7 +393,9 @@ void main() {
                   as String,
             )
             as Map<String, dynamic>;
-    expect(state['deletedItems'], ['PI-one']);
+    expect(state['deletedItems'], [
+      {'itemId': 'PI-one', 'playlistId': 'PL-delete'},
+    ]);
     client.close();
   });
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
@@ -26,14 +27,109 @@ const String userAgent =
 // ============================================================
 
 const String defaultCookie = 'CONSENT=YES+1';
+const String defaultClientVersion = '1.20251006.03.00';
 
 String _activeCookie = defaultCookie;
+String _activeAuthUser = '0';
+String? _activePageId;
+String? _activeVisitorData;
+String _activeClientVersion = defaultClientVersion;
+
+const List<String> _signingCookieNames = [
+  'SAPISID',
+  '__Secure-3PAPISID',
+  '__Secure-1PAPISID',
+];
+
+String? _signingSecret(String cookie) {
+  for (final part in cookie.split(';')) {
+    final separator = part.indexOf('=');
+    if (separator <= 0) continue;
+    final name = part.substring(0, separator).trim();
+    final value = part.substring(separator + 1).trim();
+    if (_signingCookieNames.contains(name) && value.isNotEmpty) return value;
+  }
+  return null;
+}
+
+String? _sapisidHash(String cookie) {
+  final secret = _signingSecret(cookie);
+  if (secret == null) return null;
+  final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  final bytes = utf8.encode('$timestamp $secret https://music.youtube.com');
+  return 'SAPISIDHASH ${timestamp}_${sha1.convert(bytes)}';
+}
+
+String _authUserFromCookie(String cookie) {
+  for (final part in cookie.split(';')) {
+    final separator = part.indexOf('=');
+    if (separator <= 0) continue;
+    final name = part.substring(0, separator).trim();
+    final value = part.substring(separator + 1).trim();
+    if ((name == 'SESSION_INDEX' || name == 'authuser') &&
+        RegExp(r'^\d+$').hasMatch(value)) {
+      return value;
+    }
+  }
+  return '0';
+}
+
+void setYouTubeMusicSession({
+  required String? cookie,
+  String? authUser,
+  String? pageId,
+  String? visitorData,
+  String? clientVersion,
+}) {
+  setYouTubeMusicCookie(cookie);
+  _activeAuthUser = authUser ?? _authUserFromCookie(_activeCookie);
+  _activePageId = pageId;
+  _activeVisitorData = visitorData;
+  _activeClientVersion = clientVersion != null && clientVersion.isNotEmpty
+      ? clientVersion
+      : defaultClientVersion;
+  _updateAuthHeaders();
+}
 
 void setYouTubeMusicCookie(String? cookie) {
   _activeCookie = cookie != null && cookie.trim().isNotEmpty
       ? cookie.trim()
       : defaultCookie;
+  _activeAuthUser = _authUserFromCookie(_activeCookie);
+  _activePageId = null;
+  _activeVisitorData = null;
+  _activeClientVersion = defaultClientVersion;
+  _updateAuthHeaders();
+}
+
+void _updateAuthHeaders() {
+  final authorization = _sapisidHash(_activeCookie);
   headers['cookie'] = _activeCookie;
+  headers['x-goog-authuser'] = _activeAuthUser;
+  headers['x-youtube-client-version'] = _activeClientVersion;
+
+  if (authorization != null) {
+    headers['authorization'] = authorization;
+  } else {
+    headers.remove('authorization');
+  }
+  if (_activePageId != null && _activePageId!.isNotEmpty) {
+    headers['x-goog-pageid'] = _activePageId!;
+  } else {
+    headers.remove('x-goog-pageid');
+  }
+  if (_activeVisitorData != null && _activeVisitorData!.isNotEmpty) {
+    headers['x-goog-visitor-id'] = _activeVisitorData!;
+  } else {
+    headers.remove('x-goog-visitor-id');
+  }
+
+  apiContext['context']['client']['clientVersion'] = _activeClientVersion;
+  if (_activeVisitorData != null && _activeVisitorData!.isNotEmpty) {
+    apiContext['context']['client']['visitorData'] = _activeVisitorData;
+  } else {
+    (apiContext['context']['client'] as Map).remove('visitorData');
+  }
 }
 
 final Map<String, String> headers = {
@@ -42,6 +138,10 @@ final Map<String, String> headers = {
   'accept-encoding': 'gzip, deflate',
   'content-type': 'application/json',
   'origin': domain,
+  'x-origin': domain,
+  'x-youtube-client-name': '67',
+  'x-youtube-client-version': defaultClientVersion,
+  'x-goog-authuser': '0',
   'cookie': defaultCookie,
 };
 
@@ -51,7 +151,11 @@ final Map<String, String> headers = {
 
 final Map<String, dynamic> apiContext = {
   'context': {
-    'client': {'clientName': 'WEB_REMIX', 'clientVersion': '1.20230213.01.00'},
+    'client': {
+      'clientName': 'WEB_REMIX',
+      'clientVersion': defaultClientVersion,
+      'hl': 'en',
+    },
     'user': {},
   },
 };
@@ -72,7 +176,25 @@ final Dio _dio =
       ..interceptors.add(
         InterceptorsWrapper(
           onRequest: (options, handler) {
+            final authorization = _sapisidHash(_activeCookie);
             options.headers['cookie'] = _activeCookie;
+            options.headers['x-goog-authuser'] = _activeAuthUser;
+            options.headers['x-youtube-client-version'] = _activeClientVersion;
+            if (authorization != null) {
+              options.headers['authorization'] = authorization;
+            } else {
+              options.headers.remove('authorization');
+            }
+            if (_activePageId != null && _activePageId!.isNotEmpty) {
+              options.headers['x-goog-pageid'] = _activePageId;
+            } else {
+              options.headers.remove('x-goog-pageid');
+            }
+            if (_activeVisitorData != null && _activeVisitorData!.isNotEmpty) {
+              options.headers['x-goog-visitor-id'] = _activeVisitorData;
+            } else {
+              options.headers.remove('x-goog-visitor-id');
+            }
             handler.next(options);
           },
         ),

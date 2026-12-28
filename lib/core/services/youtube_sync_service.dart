@@ -6,19 +6,34 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'google_auth_config.dart';
 import 'settings_storage_service.dart';
+import 'youtube_cookie_service.dart';
 import 'youtube_data_api.dart';
+import 'youtube_innertube_api.dart';
+import 'youtube_sync_api.dart';
 import '../../features/playlists/data/providers/playlist_album_library_provider.dart';
 
 class YouTubeSyncService {
-  YouTubeSyncService._() : _api = YouTubeDataApi();
+  YouTubeSyncService._()
+    : _api = YouTubeInnertubeApi(),
+      _useCookieSession = true;
 
   @visibleForTesting
-  YouTubeSyncService.forTesting(this._api);
+  YouTubeSyncService.forTesting(YouTubeSyncApi api)
+    : _api = api,
+      _useCookieSession = api is YouTubeInnertubeApi;
 
-  static final YouTubeSyncService instance = YouTubeSyncService._();
+  static final YouTubeSyncService _singleton = YouTubeSyncService._();
+  static YouTubeSyncService? _instanceOverride;
+
+  static YouTubeSyncService get instance => _instanceOverride ?? _singleton;
+
+  @visibleForTesting
+  static set instanceOverride(YouTubeSyncService? value) =>
+      _instanceOverride = value;
 
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-  final YouTubeDataApi _api;
+  final YouTubeSyncApi _api;
+  final bool _useCookieSession;
   Future<void>? _initialization;
   Future<void> _syncStateUpdates = Future<void>.value();
   Future<void> _syncQueue = Future<void>.value();
@@ -30,6 +45,19 @@ class YouTubeSyncService {
 
   Future<void> _initializeOnce() async {
     try {
+      if (_useCookieSession) {
+        final cookie = await YouTubeCookieService.readStored();
+        final info = cookie == null
+            ? null
+            : await _innertube.resolveSession(cookie);
+        if (info == null || !info.loggedIn) {
+          YouTubeCookieService.applySession(null);
+          connectedEmail = null;
+          return;
+        }
+        connectedEmail = info.email ?? info.displayName ?? 'YouTube session';
+        return;
+      }
       await _googleSignIn.initialize(
         serverClientId: GoogleAuthConfig.initializationServerClientId,
       );
@@ -39,6 +67,34 @@ class YouTubeSyncService {
       _initialization = null;
       rethrow;
     }
+  }
+
+  YouTubeInnertubeApi get _innertube =>
+      _api is YouTubeInnertubeApi ? _api : YouTubeInnertubeApi.instance;
+
+  Future<YouTubeSessionInfo> connectWithCookie(String rawCookie) async {
+    final cookie = YouTubeCookieService.normalize(rawCookie);
+    if (cookie == null || !YouTubeCookieService.hasApiSid(cookie)) {
+      throw const YouTubeDataApiException(
+        'This cookie is missing a Google/YouTube sign-in token. '
+        'Sign in to music.youtube.com and copy the full cookie header.',
+        requiresReconnect: true,
+      );
+    }
+    final info = await _innertube.resolveSession(cookie);
+    if (info == null || !info.loggedIn) {
+      await YouTubeCookieService.writeStored(null);
+      YouTubeCookieService.applySession(null);
+      throw const YouTubeDataApiException(
+        'Google rejected this YouTube session. Sign in again and paste a fresh '
+        'cookie from a signed-in music.youtube.com tab.',
+        requiresReconnect: true,
+      );
+    }
+    await YouTubeCookieService.writeStored(cookie);
+    await markConnected(info.email ?? info.displayName ?? 'YouTube session');
+    unawaited(YouTubeCookieService.applySessionToClient(info));
+    return info;
   }
 
   Future<void> markConnected(String? email) async {
@@ -52,8 +108,8 @@ class YouTubeSyncService {
   }
 
   Future<bool> get isConnected async {
-    final box = await SettingsStorageService.getBox();
-    return box.get('youtube_connected_email') != null;
+    await initialize();
+    return connectedEmail != null;
   }
 
   static String describeAuthError(Object error) {
@@ -116,6 +172,17 @@ class YouTubeSyncService {
 
   Future<String?> _getAccessToken({bool interactive = false}) async {
     await initialize();
+    if (_useCookieSession) {
+      final cookie = await YouTubeCookieService.readStored();
+      if (cookie == null || !YouTubeCookieService.hasApiSid(cookie)) {
+        return null;
+      }
+      if (_innertube.session?.cookie != cookie) {
+        final info = await _innertube.resolveSession(cookie);
+        if (info == null || !info.loggedIn) return null;
+      }
+      return cookie;
+    }
     GoogleSignInAccount? account = await restoreAccount();
     if (account == null) {
       if (!interactive) return null;
@@ -173,6 +240,27 @@ class YouTubeSyncService {
     return value.map((entry) => entry.toString()).toList();
   }
 
+  List<({String itemId, String? playlistId})> _readItemDeleteQueue(
+    Map<String, dynamic> state,
+  ) {
+    final value = state['deletedItems'];
+    if (value == null) return const [];
+    if (value is! List) {
+      throw const FormatException(
+        'YouTube sync queue "deletedItems" must be a list.',
+      );
+    }
+    return value.map((entry) {
+      if (entry is Map) {
+        return (
+          itemId: entry['itemId']?.toString() ?? '',
+          playlistId: entry['playlistId']?.toString(),
+        );
+      }
+      return (itemId: entry.toString(), playlistId: null);
+    }).toList();
+  }
+
   Future<void> queuePlaylistDelete(String remotePlaylistId) async {
     await _updateSyncState((state) {
       final queue = _readDeleteQueue(state, 'deletedPlaylists');
@@ -181,13 +269,23 @@ class YouTubeSyncService {
     });
   }
 
-  Future<void> queueItemDelete(String remotePlaylistItemId) async {
+  Future<void> queueItemDelete(
+    String remotePlaylistItemId, {
+    String? playlistId,
+  }) async {
     await _updateSyncState((state) {
-      final queue = _readDeleteQueue(state, 'deletedItems');
-      if (!queue.contains(remotePlaylistItemId)) {
-        queue.add(remotePlaylistItemId);
+      final queue = _readItemDeleteQueue(state);
+      final exists = queue.any((entry) => entry.itemId == remotePlaylistItemId);
+      if (!exists) {
+        final next = <Object>[
+          ...(state['deletedItems'] as List? ?? const []),
+          if (playlistId == null || playlistId.isEmpty)
+            remotePlaylistItemId
+          else
+            {'itemId': remotePlaylistItemId, 'playlistId': playlistId},
+        ];
+        state['deletedItems'] = next;
       }
-      state['deletedItems'] = queue;
     });
   }
 
@@ -196,6 +294,24 @@ class YouTubeSyncService {
     required String id,
   }) async {
     await _updateSyncState((state) {
+      if (key == 'deletedItems') {
+        final queue = _readItemDeleteQueue(state);
+        final updated = <Object>[
+          ...(state['deletedItems'] as List? ?? const []),
+        ];
+        var index = 0;
+        var removed = false;
+        for (final entry in queue) {
+          if (!removed && entry.itemId == id) {
+            updated.removeAt(index);
+            removed = true;
+          } else {
+            index++;
+          }
+        }
+        if (removed) state[key] = updated;
+        return;
+      }
       final queue = _readDeleteQueue(state, key);
       if (!queue.remove(id)) return;
       state[key] = queue;
@@ -210,21 +326,25 @@ class YouTubeSyncService {
     final failedPlaylists = <String>{};
     for (final id in playlistIds) {
       try {
-        await _api.deletePlaylist(accessToken: token, playlistId: id);
+        await _api.deletePlaylist(token: token, playlistId: id);
         await _clearQueuedDelete(key: 'deletedPlaylists', id: id);
       } catch (e) {
         failedPlaylists.add(id);
         debugPrint('YouTube queued playlist delete failed: $e');
       }
     }
-    final itemIds = _readDeleteQueue(state, 'deletedItems');
+    final itemIds = _readItemDeleteQueue(state);
     final failedItems = <String>{};
-    for (final id in itemIds) {
+    for (final entry in itemIds) {
       try {
-        await _api.deletePlaylistItem(accessToken: token, playlistItemId: id);
-        await _clearQueuedDelete(key: 'deletedItems', id: id);
+        await _api.deletePlaylistItem(
+          token: token,
+          playlistId: entry.playlistId ?? '',
+          playlistItemId: entry.itemId,
+        );
+        await _clearQueuedDelete(key: 'deletedItems', id: entry.itemId);
       } catch (e) {
-        failedItems.add(id);
+        failedItems.add(entry.itemId);
         debugPrint('YouTube queued item delete failed: $e');
       }
     }
@@ -240,7 +360,7 @@ class YouTubeSyncService {
       (_) => _syncFromYouTube(
         library,
         interactive: interactive,
-        accessToken: accessToken,
+        token: accessToken,
       ),
     );
     _syncQueue = operation.catchError((Object error, StackTrace stackTrace) {
@@ -252,24 +372,24 @@ class YouTubeSyncService {
   Future<void> _syncFromYouTube(
     PlaylistAlbumLibraryProvider library, {
     required bool interactive,
-    required String? accessToken,
+    required String? token,
   }) async {
     try {
-      final token =
-          accessToken ?? await _getAccessToken(interactive: interactive);
-      if (token == null) return;
+      final activeToken =
+          token ?? await _getAccessToken(interactive: interactive);
+      if (activeToken == null) return;
       if (library.hasDirtyRemotePlaylists) {
-        final remotePlaylists = await _api.fetchMyPlaylists(token);
+        final remotePlaylists = await _api.fetchMyPlaylists(activeToken);
         await library.preserveYouTubeConflicts(remotePlaylists);
       }
-      await pushPendingLocalChanges(library, token: token);
+      await pushPendingLocalChanges(library, token: activeToken);
       final pendingDeletes = await _readSyncState();
       final pendingPlaylistIds = _readDeleteQueue(
         pendingDeletes,
         'deletedPlaylists',
       ).toSet();
       final playlists = (await _api.fetchMyPlaylists(
-        token,
+        activeToken,
       )).where((playlist) => !pendingPlaylistIds.contains(playlist.id));
       await library.syncYouTubePlaylists(playlists.toList());
       final box = await SettingsStorageService.getBox();
@@ -345,7 +465,7 @@ class YouTubeSyncService {
     final title = item['name']?.toString() ?? '';
     if (title.isNotEmpty && title != item['lastSyncedTitle']) {
       await _api.updatePlaylist(
-        accessToken: token,
+        token: token,
         playlistId: remotePlaylistId,
         title: title,
       );
@@ -358,7 +478,7 @@ class YouTubeSyncService {
       final videoId = (song['id'] ?? song['videoId'])?.toString();
       if (videoId == null || videoId.isEmpty) continue;
       final itemId = await _api.addPlaylistItem(
-        accessToken: token,
+        token: token,
         playlistId: remotePlaylistId,
         videoId: videoId,
       );
@@ -372,6 +492,13 @@ class YouTubeSyncService {
 
     if (item['orderDirty'] == true) {
       songs = await library.getPlaylistSongs(localKey);
+      final orderedRemoteItemIds = <String>[];
+      for (final song in songs) {
+        final itemId = song['remotePlaylistItemId']?.toString();
+        if (itemId != null && itemId.isNotEmpty) {
+          orderedRemoteItemIds.add(itemId);
+        }
+      }
       for (var position = 0; position < songs.length; position++) {
         final song = songs[position];
         final itemId = song['remotePlaylistItemId']?.toString();
@@ -383,11 +510,12 @@ class YouTubeSyncService {
           continue;
         }
         await _api.movePlaylistItem(
-          accessToken: token,
+          token: token,
           playlistItemId: itemId,
           playlistId: remotePlaylistId,
           videoId: videoId,
           position: position,
+          orderedRemoteItemIds: orderedRemoteItemIds,
         );
       }
     }
@@ -410,10 +538,7 @@ class YouTubeSyncService {
       if (token == null) return;
       var remoteId = library.remotePlaylistIdForKey(localName);
       if (remoteId == null || remoteId.isEmpty) {
-        remoteId = await _api.createPlaylist(
-          accessToken: token,
-          title: localName,
-        );
+        remoteId = await _api.createPlaylist(token: token, title: localName);
         await library.markPlaylistRemoteId(localName, remoteId);
       }
       final item = library.dirtyCreatedPlaylists.firstWhere(
@@ -438,7 +563,7 @@ class YouTubeSyncService {
       final token = await _getAccessToken();
       if (token == null) return;
       await _api.updatePlaylist(
-        accessToken: token,
+        token: token,
         playlistId: remotePlaylistId,
         title: title,
       );
@@ -451,10 +576,7 @@ class YouTubeSyncService {
     try {
       final token = await _getAccessToken();
       if (token == null) return;
-      await _api.deletePlaylist(
-        accessToken: token,
-        playlistId: remotePlaylistId,
-      );
+      await _api.deletePlaylist(token: token, playlistId: remotePlaylistId);
       await _clearQueuedDelete(key: 'deletedPlaylists', id: remotePlaylistId);
     } catch (e) {
       debugPrint('YouTube push delete failed: $e');
@@ -469,7 +591,7 @@ class YouTubeSyncService {
       final token = await _getAccessToken();
       if (token == null) return null;
       return await _api.addPlaylistItem(
-        accessToken: token,
+        token: token,
         playlistId: remotePlaylistId,
         videoId: videoId,
       );
@@ -479,12 +601,16 @@ class YouTubeSyncService {
     }
   }
 
-  Future<void> pushRemoveSong(String remotePlaylistItemId) async {
+  Future<void> pushRemoveSong(
+    String remotePlaylistItemId, {
+    String? playlistId,
+  }) async {
     try {
       final token = await _getAccessToken();
       if (token == null) return;
       await _api.deletePlaylistItem(
-        accessToken: token,
+        token: token,
+        playlistId: playlistId ?? '',
         playlistItemId: remotePlaylistItemId,
       );
       await _clearQueuedDelete(key: 'deletedItems', id: remotePlaylistItemId);
@@ -498,16 +624,18 @@ class YouTubeSyncService {
     required String remotePlaylistItemId,
     required String videoId,
     required int position,
+    List<String>? orderedRemoteItemIds,
   }) async {
     try {
       final token = await _getAccessToken();
       if (token == null) return;
       await _api.movePlaylistItem(
-        accessToken: token,
+        token: token,
         playlistItemId: remotePlaylistItemId,
         playlistId: remotePlaylistId,
         videoId: videoId,
         position: position,
+        orderedRemoteItemIds: orderedRemoteItemIds,
       );
     } catch (e) {
       debugPrint('YouTube push move song failed: $e');
@@ -517,7 +645,12 @@ class YouTubeSyncService {
   Future<void> disconnect() async {
     await _syncQueue;
     await initialize();
-    await _googleSignIn.disconnect();
+    if (_useCookieSession) {
+      await YouTubeCookieService.writeStored(null);
+      _innertube.setSession(null);
+    } else {
+      await _googleSignIn.disconnect();
+    }
     final box = await SettingsStorageService.getBox();
     await markConnected(null);
     await box.delete(_syncStateKey);

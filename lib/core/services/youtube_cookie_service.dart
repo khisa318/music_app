@@ -1,15 +1,47 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'yt_music_api.dart' as yt_music_api;
 
+class YouTubeSessionInfo {
+  const YouTubeSessionInfo({
+    required this.cookie,
+    this.authUser = '0',
+    this.pageId,
+    this.dataSyncId,
+    this.visitorData,
+    this.clientVersion,
+    this.displayName,
+    this.email,
+    this.loggedIn = true,
+  });
+
+  final String cookie;
+  final String authUser;
+  final String? pageId;
+  final String? dataSyncId;
+  final String? visitorData;
+  final String? clientVersion;
+  final String? displayName;
+  final String? email;
+  final bool loggedIn;
+}
+
 class YouTubeCookieService {
   YouTubeCookieService._();
 
   static const String storageKey = 'youtube_cookie';
+  static const String musicOrigin = 'https://music.youtube.com';
+  static const String webRemixClientVersion = '1.20251006.03.00';
+  static const List<String> signingCookieNames = [
+    'SAPISID',
+    '__Secure-3PAPISID',
+    '__Secure-1PAPISID',
+  ];
 
   static FlutterSecureStorage? _storageOverride;
 
@@ -102,6 +134,106 @@ class YouTubeCookieService {
     }
 
     return pairs.isEmpty ? null : pairs.join('; ');
+  }
+
+  static Map<String, String> cookiePairs(String? cookie) {
+    final pairs = <String, String>{};
+    if (cookie == null || cookie.trim().isEmpty) return pairs;
+
+    for (final part in cookie.split(';')) {
+      final separator = part.indexOf('=');
+      if (separator <= 0) continue;
+      final name = part.substring(0, separator).trim();
+      final value = part.substring(separator + 1).trim();
+      if (name.isNotEmpty && value.isNotEmpty) pairs[name] = value;
+    }
+    return pairs;
+  }
+
+  static String? signingSecret(String? cookie) {
+    final pairs = cookiePairs(cookie);
+    for (final name in signingCookieNames) {
+      final value = pairs[name];
+      if (value != null && value.isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  static bool hasApiSid(String? cookie) => signingSecret(cookie) != null;
+
+  static String sapisidHash(
+    String cookie, {
+    String origin = musicOrigin,
+    int? timestampSeconds,
+  }) {
+    final secret = signingSecret(cookie);
+    if (secret == null) {
+      throw const FormatException(
+        'A SAPISID, __Secure-3PAPISID, or __Secure-1PAPISID cookie is required.',
+      );
+    }
+    final timestamp =
+        timestampSeconds ?? DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final digest = sha1.convert(utf8.encode('$timestamp $secret $origin'));
+    final hex = digest.toString();
+    return 'SAPISIDHASH ${timestamp}_$hex';
+  }
+
+  static String authUserFromCookie(String? cookie) {
+    final pairs = cookiePairs(cookie);
+    final fromCookie = pairs['SESSION_INDEX'] ?? pairs['authuser'];
+    if (fromCookie != null && RegExp(r'^\d+$').hasMatch(fromCookie)) {
+      return fromCookie;
+    }
+    return '0';
+  }
+
+  static Map<String, String> signedHeaders(
+    String cookie, {
+    String? authUser,
+    String? pageId,
+    String? visitorData,
+    String? clientVersion,
+    String origin = musicOrigin,
+  }) {
+    final headers = <String, String>{
+      'origin': origin,
+      'x-origin': origin,
+      'referer': '$origin/',
+      'x-youtube-client-name': '67',
+      'x-youtube-client-version': clientVersion ?? webRemixClientVersion,
+      'x-goog-authuser': authUser ?? authUserFromCookie(cookie),
+      'cookie': cookie,
+    };
+    final secret = signingSecret(cookie);
+    if (secret != null) {
+      headers['authorization'] = sapisidHash(cookie, origin: origin);
+    }
+    if (pageId != null && pageId.isNotEmpty) {
+      headers['x-goog-pageid'] = pageId;
+    }
+    if (visitorData != null && visitorData.isNotEmpty) {
+      headers['x-goog-visitor-id'] = visitorData;
+    }
+    return headers;
+  }
+
+  static void applySession(YouTubeSessionInfo? info) {
+    if (info == null) {
+      yt_music_api.setYouTubeMusicCookie(null);
+      return;
+    }
+    yt_music_api.setYouTubeMusicSession(
+      cookie: info.cookie,
+      authUser: info.authUser,
+      pageId: info.pageId,
+      visitorData: info.visitorData,
+      clientVersion: info.clientVersion,
+    );
+  }
+
+  static Future<void> applySessionToClient(YouTubeSessionInfo? info) {
+    return applyToYtMusicClient(info?.cookie);
   }
 
   static Future<String?> readStored() async {

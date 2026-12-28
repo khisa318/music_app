@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
@@ -211,11 +213,61 @@ class _CookieYoutubeHttpClient extends YoutubeHttpClient {
 
   final String cookie;
 
+  static const _origin = 'https://www.youtube.com';
+  static const _signingCookieNames = [
+    'SAPISID',
+    '__Secure-3PAPISID',
+    '__Secure-1PAPISID',
+  ];
+
+  String? get _signingSecret {
+    for (final part in cookie.split(';')) {
+      final separator = part.indexOf('=');
+      if (separator <= 0) continue;
+      final name = part.substring(0, separator).trim();
+      final value = part.substring(separator + 1).trim();
+      if (_signingCookieNames.contains(name) && value.isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  String get _authUser {
+    for (final part in cookie.split(';')) {
+      final separator = part.indexOf('=');
+      if (separator <= 0) continue;
+      final name = part.substring(0, separator).trim();
+      final value = part.substring(separator + 1).trim();
+      if ((name == 'SESSION_INDEX' || name == 'authuser') &&
+          RegExp(r'^\d+$').hasMatch(value)) {
+        return value;
+      }
+    }
+    return '0';
+  }
+
+  String? get _sapisidHash {
+    final secret = _signingSecret;
+    if (secret == null) return null;
+    final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final digest = sha1.convert(utf8.encode('$timestamp $secret $_origin'));
+    return 'SAPISIDHASH ${timestamp}_$digest';
+  }
+
   @override
-  Map<String, String> get headers => {
-    ...YoutubeHttpClient.defaultHeaders,
-    'cookie': cookie,
-  };
+  Map<String, String> get headers {
+    final authorization = _sapisidHash;
+    final result = <String, String>{
+      ...YoutubeHttpClient.defaultHeaders,
+      'cookie': cookie,
+      'origin': _origin,
+      'x-origin': _origin,
+      'x-goog-authuser': _authUser,
+      'x-youtube-client-name': '67',
+      'x-youtube-client-version': '1.20251006.03.00',
+    };
+    if (authorization != null) result['authorization'] = authorization;
+    return result;
+  }
 }
 
 class _AudioMappingException implements Exception {

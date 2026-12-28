@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/services/youtube_sync_service.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
+import 'youtube_cookies_screen.dart';
 import 'youtube_login_screen.dart';
 
 class YouTubeAccountScreen extends StatefulWidget {
@@ -16,7 +16,7 @@ class YouTubeAccountScreen extends StatefulWidget {
 }
 
 class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
-  GoogleSignInAccount? _account;
+  String? _connectedEmail;
   bool _initializing = true;
   bool _busy = false;
   String? _message;
@@ -30,19 +30,19 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
       context,
       listen: false,
     );
-    _restoreAccount();
+    _restoreSession();
   }
 
-  Future<void> _restoreAccount() async {
+  Future<void> _restoreSession() async {
     try {
-      final account = await YouTubeSyncService.instance.restoreAccount();
+      await YouTubeSyncService.instance.initialize();
       if (!mounted) return;
       setState(() {
-        _account = account;
+        _connectedEmail = YouTubeSyncService.instance.connectedEmail;
         _initializing = false;
       });
     } catch (error) {
-      debugPrint('Google Sign-In initialization failed: $error');
+      debugPrint('YouTube session initialization failed: $error');
       if (!mounted) return;
       setState(() {
         _initializing = false;
@@ -52,7 +52,7 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
     }
   }
 
-  Future<void> _connectAndSync() async {
+  Future<void> _syncAndImport() async {
     if (_busy) return;
     final playlistLibrary = _playlistLibrary;
     setState(() {
@@ -62,29 +62,19 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
     });
 
     try {
-      final connection = _account != null
-          ? (
-              account: _account!,
-              accessToken: await YouTubeSyncService.instance.accessTokenForSync(
-                _account!,
-              ),
-            )
-          : await YouTubeSyncService.instance.connectInteractive();
       await YouTubeSyncService.instance.syncFromYouTube(
         playlistLibrary,
         interactive: true,
-        accessToken: connection.accessToken,
       );
-
       if (!mounted) return;
       setState(() {
-        _account = connection.account;
+        _connectedEmail = YouTubeSyncService.instance.connectedEmail;
         final count = playlistLibrary.importedYouTubePlaylists.length;
-        _message = 'Synced $count playlists with your YouTube account.';
+        _message = 'Synced $count playlists with your YouTube Music session.';
         _messageIsError = false;
       });
     } catch (error) {
-      debugPrint('Google/YouTube playlist sync failed: $error');
+      debugPrint('YouTube playlist sync failed: $error');
       if (!mounted) return;
       setState(() {
         _message = YouTubeSyncService.describeAuthError(error);
@@ -103,8 +93,16 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
       ),
     );
     if (connected == true && mounted) {
-      await _restoreAccount();
+      await _restoreSession();
     }
+  }
+
+  Future<void> _openCookies() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => const YouTubeCookiesScreen()),
+    );
+    if (mounted) await _restoreSession();
   }
 
   Future<void> _disconnect() async {
@@ -117,16 +115,17 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
       await YouTubeSyncService.instance.disconnect();
       if (!mounted) return;
       setState(() {
-        _account = null;
+        _connectedEmail = null;
         _message =
-            'Google access disconnected. Imported playlists remain saved on this device.';
+            'YouTube session disconnected. Imported playlists remain saved on '
+            'this device.';
         _messageIsError = false;
       });
     } catch (error) {
-      debugPrint('Google disconnect failed: $error');
+      debugPrint('YouTube disconnect failed: $error');
       if (!mounted) return;
       setState(() {
-        _message = 'Could not disconnect Google access: $error';
+        _message = 'Could not disconnect YouTube: $error';
         _messageIsError = true;
       });
     } finally {
@@ -137,7 +136,7 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final account = _account;
+    final connectedEmail = _connectedEmail;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -150,14 +149,20 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(
-              'Connect Google to sync YouTube playlists with MusiX. When connected, playlist changes can mirror to YouTube and MusiX auto-syncs on app start.',
+              'Sign in to YouTube Music to sync your playlists with MusiX. '
+              'When connected, playlist changes can mirror to YouTube and '
+              'MusiX auto-syncs on app start.',
               style: ImmersiveTokens.body.copyWith(
                 color: ImmersiveTokens.textSecondary,
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              'Uses the official YouTube Data API (playlist scope). YouTube Music-only surfaces like Home feed/Daily Mix recommendations are not fully controllable via Data API. Playback is still subject to YouTube availability and verification.',
+              'Uses your Google session cookies with SAPISIDHASH signatures, '
+              'the same model as BitChord. No Google Cloud OAuth configuration '
+              'is needed. Cookies expire periodically; reconnect when YouTube '
+              'asks for sign-in again. Playback is subject to YouTube '
+              'availability and verification.',
               style: ImmersiveTokens.caption.copyWith(
                 color: ImmersiveTokens.textSecondary,
               ),
@@ -175,8 +180,8 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
                       Expanded(
                         child: Text(
                           _initializing
-                              ? 'Checking Google account...'
-                              : account?.email ?? 'Not connected',
+                              ? 'Checking YouTube session...'
+                              : connectedEmail ?? 'Not connected',
                           style: ImmersiveTokens.bodyStrong,
                         ),
                       ),
@@ -191,24 +196,32 @@ class _YouTubeAccountScreenState extends State<YouTubeAccountScreen> {
                   FilledButton.icon(
                     onPressed: _initializing || _busy
                         ? null
-                        : account == null
+                        : connectedEmail == null
                         ? _openLogin
-                        : _connectAndSync,
+                        : _syncAndImport,
                     icon: Icon(
-                      account == null
+                      connectedEmail == null
                           ? Icons.login_rounded
                           : Icons.sync_rounded,
                     ),
                     label: Text(
-                      account == null ? 'Connect and import' : 'Sync playlists',
+                      connectedEmail == null
+                          ? 'Connect and import'
+                          : 'Sync playlists',
                     ),
                   ),
-                  if (account != null) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _initializing || _busy ? null : _openCookies,
+                    icon: const Icon(Icons.cookie_outlined),
+                    label: const Text('Paste browser cookies'),
+                  ),
+                  if (connectedEmail != null) ...[
                     const SizedBox(height: 8),
                     TextButton.icon(
                       onPressed: _busy ? null : _disconnect,
                       icon: const Icon(Icons.link_off_rounded),
-                      label: const Text('Disconnect Google'),
+                      label: const Text('Disconnect YouTube'),
                     ),
                   ],
                   if (_message != null) ...[

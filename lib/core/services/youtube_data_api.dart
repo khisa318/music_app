@@ -2,33 +2,12 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-class YouTubePlaylistImport {
-  const YouTubePlaylistImport({
-    required this.id,
-    required this.title,
-    required this.thumbnail,
-    required this.songs,
-    this.etag = '',
-  });
+import 'youtube_sync_api.dart';
 
-  final String id;
-  final String title;
-  final String thumbnail;
-  final List<Map<String, dynamic>> songs;
-  final String etag;
-}
+export 'youtube_sync_api.dart'
+    show YouTubePlaylistImport, YouTubeDataApiException;
 
-class YouTubeDataApiException implements Exception {
-  const YouTubeDataApiException(this.message, {this.requiresReconnect = false});
-
-  final String message;
-  final bool requiresReconnect;
-
-  @override
-  String toString() => message;
-}
-
-class YouTubeDataApi {
+class YouTubeDataApi implements YouTubeSyncApi {
   YouTubeDataApi({http.Client? client})
     : _client = client ?? http.Client(),
       _ownsClient = client == null;
@@ -41,9 +20,8 @@ class YouTubeDataApi {
 
   static const playlistScope = _playlistScope;
 
-  Future<List<YouTubePlaylistImport>> fetchMyPlaylists(
-    String accessToken,
-  ) async {
+  @override
+  Future<List<YouTubePlaylistImport>> fetchMyPlaylists(String? token) async {
     final playlists = <YouTubePlaylistImport>[];
     String? pageToken;
 
@@ -54,7 +32,7 @@ class YouTubeDataApi {
         'maxResults': '50',
       };
       if (pageToken != null) query['pageToken'] = pageToken;
-      final page = await _get('playlists', accessToken, query);
+      final page = await _get('playlists', token, query);
       for (final item in _items(page)) {
         final id = item['id']?.toString().trim() ?? '';
         final snippet = _asMap(item['snippet']);
@@ -66,7 +44,7 @@ class YouTubeDataApi {
             id: id,
             title: title,
             thumbnail: _thumbnail(snippet['thumbnails']),
-            songs: await _fetchPlaylistSongs(id, accessToken),
+            songs: await _fetchPlaylistSongs(id, token),
             etag: item['etag']?.toString() ?? '',
           ),
         );
@@ -79,7 +57,7 @@ class YouTubeDataApi {
 
   Future<List<Map<String, dynamic>>> _fetchPlaylistSongs(
     String playlistId,
-    String accessToken,
+    String? token,
   ) async {
     final songs = <Map<String, dynamic>>[];
     String? pageToken;
@@ -91,7 +69,7 @@ class YouTubeDataApi {
         'maxResults': '50',
       };
       if (pageToken != null) query['pageToken'] = pageToken;
-      final page = await _get('playlistItems', accessToken, query);
+      final page = await _get('playlistItems', token, query);
       for (final item in _items(page)) {
         final snippet = _asMap(item['snippet']);
         final resource = _asMap(snippet['resourceId']);
@@ -126,15 +104,16 @@ class YouTubeDataApi {
     return songs;
   }
 
+  @override
   Future<String> createPlaylist({
-    required String accessToken,
+    String? token,
     required String title,
     String description = '',
     String privacyStatus = 'private',
   }) async {
     final body = await _post(
       'playlists',
-      accessToken,
+      token,
       {'part': 'snippet,status'},
       {
         'snippet': {'title': title, 'description': description},
@@ -150,8 +129,9 @@ class YouTubeDataApi {
     return id;
   }
 
+  @override
   Future<void> updatePlaylist({
-    required String accessToken,
+    String? token,
     required String playlistId,
     required String title,
     String? description,
@@ -160,27 +140,29 @@ class YouTubeDataApi {
     if (description != null) snippet['description'] = description;
     await _put(
       'playlists',
-      accessToken,
+      token,
       {'part': 'snippet'},
       {'id': playlistId, 'snippet': snippet},
     );
   }
 
+  @override
   Future<void> deletePlaylist({
-    required String accessToken,
+    String? token,
     required String playlistId,
   }) async {
-    await _delete('playlists', accessToken, {'id': playlistId});
+    await _delete('playlists', token, {'id': playlistId});
   }
 
+  @override
   Future<String> addPlaylistItem({
-    required String accessToken,
+    String? token,
     required String playlistId,
     required String videoId,
   }) async {
     final body = await _post(
       'playlistItems',
-      accessToken,
+      token,
       {'part': 'snippet'},
       {
         'snippet': {
@@ -192,23 +174,27 @@ class YouTubeDataApi {
     return body['id']?.toString().trim() ?? '';
   }
 
+  @override
   Future<void> deletePlaylistItem({
-    required String accessToken,
+    String? token,
+    required String playlistId,
     required String playlistItemId,
   }) async {
-    await _delete('playlistItems', accessToken, {'id': playlistItemId});
+    await _delete('playlistItems', token, {'id': playlistItemId});
   }
 
+  @override
   Future<void> movePlaylistItem({
-    required String accessToken,
+    String? token,
     required String playlistItemId,
     required String playlistId,
     required String videoId,
     required int position,
+    List<String>? orderedRemoteItemIds,
   }) async {
     await _put(
       'playlistItems',
-      accessToken,
+      token,
       {'part': 'snippet'},
       {
         'id': playlistItemId,
@@ -221,22 +207,29 @@ class YouTubeDataApi {
     );
   }
 
+  @override
+  Future<void> movePlaylistItems({
+    String? token,
+    required String playlistId,
+    required List<String> orderedRemoteItemIds,
+  }) async {}
+
   Future<Map<String, dynamic>> _get(
     String resource,
-    String accessToken,
+    String? token,
     Map<String, String> query,
   ) async {
     final uri = Uri.https(_baseUrl, '/youtube/v3/$resource', query);
     final response = await _client.get(
       uri,
-      headers: {'Authorization': 'Bearer $accessToken'},
+      headers: {'Authorization': 'Bearer $token'},
     );
     return _decodeResponse(response);
   }
 
   Future<Map<String, dynamic>> _post(
     String resource,
-    String accessToken,
+    String? token,
     Map<String, String> query,
     Map<String, dynamic> payload,
   ) async {
@@ -244,7 +237,7 @@ class YouTubeDataApi {
     final response = await _client.post(
       uri,
       headers: {
-        'Authorization': 'Bearer $accessToken',
+        'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
       },
       body: jsonEncode(payload),
@@ -254,7 +247,7 @@ class YouTubeDataApi {
 
   Future<Map<String, dynamic>> _put(
     String resource,
-    String accessToken,
+    String? token,
     Map<String, String> query,
     Map<String, dynamic> payload,
   ) async {
@@ -262,7 +255,7 @@ class YouTubeDataApi {
     final response = await _client.put(
       uri,
       headers: {
-        'Authorization': 'Bearer $accessToken',
+        'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
       },
       body: jsonEncode(payload),
@@ -272,13 +265,13 @@ class YouTubeDataApi {
 
   Future<void> _delete(
     String resource,
-    String accessToken,
+    String? token,
     Map<String, String> query,
   ) async {
     final uri = Uri.https(_baseUrl, '/youtube/v3/$resource', query);
     final response = await _client.delete(
       uri,
-      headers: {'Authorization': 'Bearer $accessToken'},
+      headers: {'Authorization': 'Bearer $token'},
     );
     if (response.statusCode == 404) return;
     _decodeResponse(response, allowEmpty: true);
@@ -361,6 +354,7 @@ class YouTubeDataApi {
     return const {};
   }
 
+  @override
   void close() {
     if (_ownsClient) _client.close();
   }

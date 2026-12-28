@@ -268,6 +268,15 @@ Future<void> main() async {
 
       GetIt.I.registerSingleton<YTMusic>(ytMusic);
 
+      try {
+        await YouTubeSyncService.instance.initialize().timeout(
+          const Duration(seconds: 4),
+        );
+      } catch (e, st) {
+        talker.error('YouTube session initialization failed: $e');
+        talker.handle(e, st, 'YouTube session initialization failed');
+      }
+
       // ------------------------------------------------------------
       // VIDEO INFO PROVIDER
       // ------------------------------------------------------------

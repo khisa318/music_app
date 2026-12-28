@@ -941,7 +941,10 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
         for (final song in removed) {
           final itemId = song['remotePlaylistItemId']?.toString();
           if (itemId != null && itemId.isNotEmpty) {
-            await YouTubeSyncService.instance.queueItemDelete(itemId);
+            await YouTubeSyncService.instance.queueItemDelete(
+              itemId,
+              playlistId: remotePlaylistId,
+            );
           }
         }
       }
@@ -965,7 +968,12 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
         for (final s in removed) {
           final itemId = s['remotePlaylistItemId']?.toString();
           if (itemId != null && itemId.isNotEmpty) {
-            unawaited(YouTubeSyncService.instance.pushRemoveSong(itemId));
+            unawaited(
+              YouTubeSyncService.instance.pushRemoveSong(
+                itemId,
+                playlistId: remotePlaylistId,
+              ),
+            );
           }
         }
       }
@@ -1040,6 +1048,10 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
               remotePlaylistItemId: remoteItemId,
               videoId: videoId,
               position: insertIndex,
+              orderedRemoteItemIds: songs
+                  .map((s) => s['remotePlaylistItemId']?.toString() ?? '')
+                  .where((s) => s.isNotEmpty)
+                  .toList(),
             ),
           );
         }

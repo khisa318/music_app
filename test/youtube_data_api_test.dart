@@ -135,38 +135,36 @@ void main() {
       final api = YouTubeDataApi(client: client);
 
       final id = await api.createPlaylist(
-        accessToken: 'test-access-token',
+        token: 'test-access-token',
         title: 'New playlist',
       );
       expect(id, 'PL-created');
 
       await api.updatePlaylist(
-        accessToken: 'test-access-token',
+        token: 'test-access-token',
         playlistId: id,
         title: 'Renamed playlist',
       );
       final itemId = await api.addPlaylistItem(
-        accessToken: 'test-access-token',
+        token: 'test-access-token',
         playlistId: id,
         videoId: 'video-one',
       );
       expect(itemId, 'PI-added');
 
       await api.movePlaylistItem(
-        accessToken: 'test-access-token',
+        token: 'test-access-token',
         playlistItemId: itemId,
         playlistId: id,
         videoId: 'video-one',
         position: 0,
       );
       await api.deletePlaylistItem(
-        accessToken: 'test-access-token',
+        token: 'test-access-token',
+        playlistId: id,
         playlistItemId: itemId,
       );
-      await api.deletePlaylist(
-        accessToken: 'test-access-token',
-        playlistId: id,
-      );
+      await api.deletePlaylist(token: 'test-access-token', playlistId: id);
 
       expect(requests.map((r) => r.method), [
         'POST',
@@ -238,7 +236,8 @@ void main() {
 
     await expectLater(
       api.deletePlaylistItem(
-        accessToken: 'test-access-token',
+        token: 'test-access-token',
+        playlistId: 'PL-one',
         playlistItemId: 'already-deleted',
       ),
       completes,

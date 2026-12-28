@@ -7,6 +7,7 @@ import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/services/youtube_cookie_service.dart';
+import '../../../../core/services/youtube_sync_service.dart';
 import '../../../../shared/components/app_snackbar.dart';
 import '../widgets/settings_surface.dart';
 
@@ -55,10 +56,11 @@ class _YouTubeCookiesScreenState extends State<YouTubeCookiesScreen> {
           padding: const EdgeInsets.all(AppDimens.paddingXl),
           children: [
             Text(
-              'Paste cookies from a browser signed in to YouTube Music for local '
-              'testing. Cookies are stored only in this device\'s secure storage '
-              'and are never uploaded. Anyone with these cookies can access your '
-              'Google session, so do not share them.',
+              'Paste cookies from a browser signed in to YouTube Music to sign '
+              'requests and sync playlists on this device. Cookies are stored '
+              'encrypted in secure storage and sent only to Google endpoints. '
+              'Anyone with these cookies can access your Google session, so do '
+              'not share them.',
               style: ImmersiveTokens.body.copyWith(
                 color: ImmersiveTokens.textSecondary,
               ),
@@ -222,8 +224,10 @@ class _YouTubeCookiesScreenState extends State<YouTubeCookiesScreen> {
             ),
             const SizedBox(height: AppDimens.spacingLg),
             Text(
-              'For playlist sync, connect your Google account instead: it uses '
-              'the official YouTube Data API and does not require cookies.',
+              'You can also sign in inside MusiX from Settings > YouTube Music '
+              'instead of pasting cookies manually. Disconnecting clears the '
+              'stored session and sync state; imported playlists stay on this '
+              'device.',
               style: ImmersiveTokens.caption.copyWith(
                 color: ImmersiveTokens.textSecondary,
               ),
@@ -279,19 +283,32 @@ class _YouTubeCookiesScreenState extends State<YouTubeCookiesScreen> {
     }
 
     setState(() => _saving = true);
-    await settingsProvider.setYouTubeCookie(normalized);
-    YouTubeCookieService.applyToYtMusicClient(normalized);
-    if (!mounted) return;
-    setState(() {
-      _controller.text = normalized.replaceAll('; ', ';\n');
-      _saving = false;
-    });
-    AppSnackBar.showSuccess(context, 'YouTube cookies saved.');
+    try {
+      final info = await YouTubeSyncService.instance.connectWithCookie(
+        normalized,
+      );
+      await settingsProvider.setYouTubeCookie(normalized);
+      YouTubeCookieService.applySession(info);
+      if (!mounted) return;
+      setState(() {
+        _controller.text = normalized.replaceAll('; ', ';\n');
+        _saving = false;
+      });
+      AppSnackBar.showSuccess(
+        context,
+        'YouTube session connected and cookies saved.',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppSnackBar.showError(context, YouTubeSyncService.describeAuthError(e));
+    }
   }
 
   Future<void> _clearCookies() async {
     final settingsProvider = context.read<SettingsProvider>();
     setState(() => _saving = true);
+    await YouTubeSyncService.instance.disconnect();
     await settingsProvider.setYouTubeCookie(null);
     YouTubeCookieService.applyToYtMusicClient(null);
     if (!mounted) return;

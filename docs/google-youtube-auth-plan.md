@@ -1,119 +1,79 @@
-﻿# Google/YouTube Two-Way Sync
+﻿# YouTube / Spotify Session Sync (BitChord-style)
 
-**Status:** Implementation complete; focused tests pass; Android/device verification pending
-**Platform:** Android first (Google Sign-In)  
-**Goal:** Make MusiX behave like a mirror of YouTube playlists for a connected Google account: changes made in MusiX sync to YouTube, and YouTube changes sync into MusiX.
+**Status:** Cookie session auth + Innertube playlist sync implemented; Android/device verification pending
+**Platform:** Android first (WebView Google login or pasted browser cookies)
+**Goal:** Make MusiX behave like BitChord: a persistent signed-in YouTube session that powers playback and two-way playlist sync without Google Cloud OAuth configuration, plus Spotify session import via `sp_dc`.
 
 ## Confirmed product decisions
 
-- Two-way sync for playlists (all playlist actions).
-- Auto-sync on app start when connected and authorized.
-- Remove favorite-artist onboarding step and replace it with a YouTube connect step.
-- Onboarding flow: connect YouTube -> Continue with Google -> choose Google account -> done (skippable).
-
-## Scope (what “mirror” means here)
-
-### Supported (implemented via YouTube Data API v3)
-- Import owned YouTube playlists and their items into MusiX local library.
-- Create local playlist in MusiX -> create YouTube playlist (when connected).
-- Rename/delete local synced playlist -> update/delete YouTube playlist.
-- Add/remove/reorder songs in a synced local playlist -> insert/delete/move YouTube playlist items.
-- On app start (connected): pull remote playlists/items and reconcile with local state; push pending local changes.
-
-### Not fully supported / explicit limitations
-- YouTube Music-specific surfaces (Home feed, YTM Daily Mixes/recs, radio mixes, some YTM-only liked/library collections) are not fully exposed by YouTube Data API.
-- Liked songs sync is best-effort only if mapped to a Data-API-accessible playlist; otherwise local liked songs remain local unless a safe mapping is added.
-- Playback remains subject to YouTube availability/verification/rate limits; MusiX cannot bypass bot checks.
-- No background periodic sync (Android/background limits/quotas); auto-sync means app-start + manual refresh + sync after local mutations.
-
-## Conflict rule (decision 2)
-
-Use merge with deterministic timestamps and IDs:
-- Every synced playlist/song mapping stores `remotePlaylistId`, `remotePlaylistItemId` (per song entry), `localUpdatedAt`, remote etag/fingerprint snapshots, and `syncState` (`clean|dirty`). Pending deletes are stored separately; conflicts are preserved as local copies.
-- On sync:
-  1. If remote-mapped playlists are dirty, capture the remote snapshot and preserve divergent versions before pushing.
-  2. Push locally dirty changes first (safe for user actions just made).
-  3. Pull the latest remote snapshot and merge by ID mapping.
-  4. If same item changed both sides since last sync, **local wins on tie** but keep a non-destructive conflict copy when deletion/content differs (duplicate title suffix "(Conflict)" for playlists; reinsert song for item conflicts) and log.
-- If remote is missing but local is clean -> delete local mirror.
-- If a dirty local playlist's remote copy is missing, preserve its content as a local-only playlist.
-- If local is deleted-dirty -> delete remote (after confirming mapping exists).
-- Partial failures never wipe existing local data; only apply after successful per-resource operations.
+- No cookie→OAuth conversion; Google provides no supported way to exchange a browser session for an OAuth token.
+- YouTube auth uses the BitChord model: real Google session cookies + `SAPISIDHASH` signature + `WEB_REMIX` Innertube requests. Tokens are never minted or persisted.
+- Two ways to establish a session:
+  1. **In-app WebView sign-in** (`accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&prompt=select_account&continue=https%3A%2F%2Fmusic.youtube.com%2F`), including 2FA/passkeys, capturing the cookie jar and `ytcfg` identity once redirected to `music.youtube.com`.
+  2. **Paste a browser Cookie header / cookies.txt / JSON export** on the YouTube cookies screen.
+- Cookies are stored encrypted at rest via `FlutterSecureStorage` (`youtube_cookie`) and restored on app start. Only the session cookie and derived non-secret identity hints (`authUser`, `pageId`, `visitorData`, `clientVersion`) are kept; no OAuth refresh tokens.
+- Two-way sync for playlists; auto-sync on app start when signed in; manual sync in Settings.
 
 ## Auth / security
 
-- Use official Google Sign-In + YouTube Data API scopes.
-- Scope: `https://www.googleapis.com/auth/youtube` (write needed for two-way playlist sync).
-- Keep access tokens in memory; do not persist tokens/credentials/cookies.
-- No client secrets in app; configure platform OAuth (google-services.json injected at build time, not committed).
-- Disconnect clears in-memory auth and sync state; local imported content remains unless user deletes it.
-- Required Google setup (fixes `Could not connect to YouTube. Check Google setup and try again.` / `GoogleSignInExceptionCode.clientConfigurationError`):
-  1. Google Cloud Console: enable **YouTube Data API v3**, configure the OAuth consent screen (test users if in Testing).
-  2. Create an **OAuth 2.0 Web application** client ID and an **Android** client ID for package `com.khisa318.musiX` with the debug/release signing SHA-1.
-  3. Either place `google-services.json` in `android/app/` (must include a web OAuth client entry with `client_type: 3`), or build with `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>` (read by `lib/core/services/google_auth_config.dart` and passed to `GoogleSignIn.initialize(serverClientId: ...)`).
-  4. Without either setting, Google Sign-In initialization fails on Android and sign-in cannot proceed; `YouTubeSyncService.describeAuthError` now shows these setup steps in the login page and the Settings account screen.
+- Signing secret resolution uses exact cookie names (`SAPISID`, `__Secure-3PAPISID`, `__Secure-1PAPISID`), never substring matching; a valid signing secret is required before any authenticated call.
+- `Authorization: SAPISIDHASH <unix_seconds>_<sha1("<unix_seconds> <signing_secret> https://music.youtube.com")>`, recomputed per request; cookies never leave the device except to Google endpoints.
+- Identity headers: `Cookie`, `X-Goog-AuthUser` (from `SESSION_INDEX` or cookie, default `0`), optional `X-Goog-PageId` / `DELEGATED_SESSION_ID` for brand channels, `X-Goog-Visitor-Id`, `X-Origin: https://music.youtube.com`, `X-YouTube-Client-Name: 67`, `X-YouTube-Client-Version` from live `ytcfg` when available.
+- `context.user.onBehalfOfUser` is only sent when read from a signed-in `music.youtube.com` shell (`DATASYNC_ID`), never guessed; `X-Goog-PageId` picks brand channels.
+- `account/account_menu` verifies the session and supplies the signed-in name/email for the account screen.
+- Disconnect clears the stored cookie, in-memory headers, sync state, and WebView cookies; imported local playlists remain unless deleted by the user.
+- No client secret or Google Cloud OAuth client is required for YouTube sync. Google Sign-In / YouTube Data API v3 remains only as a legacy fallback transport for existing OAuth-linked accounts.
+- Spotify uses `sp_dc` from `accounts.spotify.com/login` → `open.spotify.com`, stored encrypted; OAuth client secrets are still not embedded.
+
+## Scope (what "mirror" means here)
+
+### Supported (Innertube `youtubei/v1` with signed session)
+- Import owned YouTube/YouTube Music playlists and their items into MusiX local library (`FEmusic_liked_playlists`, `VL<playlistId>`, continuations).
+- Create local playlist in MusiX → `playlist/create` (private).
+- Rename/delete local synced playlist → `browse/edit_playlist` (`ACTION_SET_PLAYLIST_NAME`) / `playlist/delete`.
+- Add/remove/reorder songs → `browse/edit_playlist` (`ACTION_ADD_VIDEO`, `ACTION_REMOVE_VIDEO`, `ACTION_MOVE_VIDEO_BEFORE`). Per-entry `setVideoId` is paired with `videoId` as `setVideoId|videoId` in `remotePlaylistItemId`.
+- On app start (signed in): pull remote playlists/items and reconcile with local state; push pending local changes; queue failed deletes for retry.
+- Same signed cookie powers `yt_music_api.dart` (artist/home/radio/browse) and `yt_stream.dart` (YoutubeExplode manifest requests), including `SAPISIDHASH` for stream resolution.
+
+### Explicit limitations
+- Session cookies expire or can be invalidated by Google; MusiX shows a reconnect prompt and never bypasses bot checks or verification.
+- Playback remains subject to YouTube availability, signature/visitor-id requirements, and rate limits.
+- No background periodic sync (Android limits); auto-sync means app-start + manual refresh + sync after local mutations.
+- Liked Music / YTM-only collections are mapped best-effort to their playlist IDs rather than a separate Data API surface.
+- Spotify session import is future work; current Spotify OAuth remains unchanged until wired to `sp_dc`.
+
+## Conflict rule
+
+Unchanged from the existing merge engine:
+- Synced playlists store `remotePlaylistId`, `remotePlaylistItemId` (per song entry), `localUpdatedAt`, remote snapshot fingerprint, `syncState`, and pending deletes in `app_settings.youtube_sync_state`.
+- Capture remote conflicts before pushing dirty locals; push dirty locals, pull remote, merge by ID mapping; local wins on tie with non-destructive "(Conflict)" copies; partial failures never wipe local data.
 
 ## Data model changes
 
-- `saved_playlists` entries for YouTube-synced playlists gain:
-  - `source`: `youtube_data_api`
-  - `remotePlaylistId`
-  - `remoteEtag`, `remoteSnapshotFingerprint`, and `lastSyncedTitle`
-  - `syncState`, `localUpdatedAt`, `lastSyncedAt`, and `orderDirty`
-- `playlist_songs` rows for synced playlists gain per-item metadata:
-  - `remotePlaylistItemId` (YouTube playlistItem id)
-  - `videoId`/`id`
-  - `localUpdatedAt`
-- `youtube_data_api_conflict` entries preserve a remote snapshot separately
-  when a remote change conflicts with dirty local playlist changes.
-- Locally created playlists reconcile by remote ID rather than being imported
-  twice. Clean mirrors are removed when deleted remotely; dirty mirrors with
-  deleted remotes are kept as local-only playlists.
-- The `app_settings.youtube_sync_state` string stores pending remote
-  playlist/item deletes. Access tokens are never persisted.
+- `youtube_cookie` secure storage now holds a normalized Cookie header suitable for SAPISIDHASH signing; derived identity hints are cached in memory.
+- `playlist_songs.remotePlaylistItemId` for Innertube-synced rows is `setVideoId|videoId` (Data API rows remain plain playlistItem IDs).
+- `app_settings.youtube_connected_email` stores the account display/email hint from `account/account_menu` (no tokens).
+- `app_settings.youtube_sync_state` stores pending remote playlist/item deletes.
 
 ## Work sequence
 
-1. [x] Inspect existing uncommitted one-way import work and plan.
-2. [x] Upgrade plan + API surface to write-capable two-way sync.
-3. [x] Implement YouTube Data API write/read methods (playlists/items insert/delete/update/move/list).
-4. [x] Implement sync metadata + merge engine and hook into playlist provider mutations. Failed mutations remain dirty and retry; delete queues are persisted; remote divergence preserves a conflict copy.
-5. [x] Replace favorite-artist onboarding step with YouTube connect step (skippable, Continue with Google, account picker).
-6. [x] Add auto-sync on Android app start after the playlist library loads; keep manual sync in Settings.
-7. [x] Update UI states/messages for sync/conflicts/errors.
-8. [x] Add/adjust tests (API mapping, merge/sync logic, playlist provider sync metadata).
-9. [~] Run analysis/tests/build diagnostics; targeted analysis and focused API/sync tests pass. Android APK and device verification remain pending.
-
-## Files expected to change
-
-- `docs/google-youtube-auth-plan.md`
-- `lib/core/services/youtube_data_api.dart`
-- `lib/core/services/youtube_sync_service.dart` (new)
-- `lib/features/playlists/data/providers/playlist_album_library_provider.dart`
-- `lib/features/playlist_album_content/...` (sync-aware mutations / read-only rules)
-- `lib/features/onboarding/presentation/screens/intro_screen.dart`
-- `lib/features/onboarding/presentation/screens/youtube_connect_onboarding_screen.dart` (new)
-- `lib/features/settings/presentation/screens/youtube_account_screen.dart`
-- `lib/main.dart` / startup wiring
-- tests under `test/`
+1. [x] Map existing OAuth sync and cookie wiring; study BitChord-PC and BitChord Android session auth.
+2. [x] Replace OAuth-only plan with cookie session + `SAPISIDHASH` design.
+3. [x] Add SAPISIDHASH/session-header helpers to `YouTubeCookieService` and `yt_music_api.dart`; sign `yt_stream.dart`.
+4. [x] Add `YouTubeSyncApi` abstraction and `YouTubeInnertubeApi` implementing read/write playlist operations.
+5. [x] Wire `YouTubeSyncService`, startup auto-sync, account screen, login screen, and cookie screen to the signed session.
+6. [x] Add/adjust focused tests for signing secret validation, SAPISIDHASH, Innertube requests/responses, and cookie screen.
+7. [ ] Run `dart format`, `flutter analyze`, focused `flutter test`, and Android device verification.
 
 ## Verification
 
 - `dart format` touched Dart files
-- `flutter analyze` (or targeted analyze) passes for touched code
-- focused `flutter test` for YouTube API/sync/provider tests passes
-- manual sanity: onboarding shows YouTube connect; connect/import works; local playlist mutation pushes; restart triggers auto-sync.
-
-Current validation:
-- `flutter analyze lib\core\services\youtube_sync_service.dart lib\features\settings\presentation\screens\youtube_account_screen.dart test\youtube_playlist_import_test.dart test\youtube_data_api_test.dart` passes.
-- `flutter test --no-pub test\youtube_data_api_test.dart test\youtube_playlist_import_test.dart` passes (13 tests).
-- `flutter build apk --debug` was stopped after free C: space fell during native plugin compilation; Gradle, AGP, and Kotlin notices are warnings, not the cause.
-- Manual device verification remains pending while the SM A065F is off.
+- `flutter analyze` passes for touched code
+- focused `flutter test` for cookie/sync/API/provider tests passes
+- manual sanity: paste cookies or WebView sign-in → account detected → playlists import → restart restores session and auto-syncs → local rename/add/remove/reorder mirrors to YouTube.
 
 ## Notes
 
-- Do not collect browser cookies or automate bot checks.
-- Do not log access tokens.
-- Keep existing local playlists usable when not connected.
-- The SM A065F is currently off. Profiling is pending until a device is
-  available and an Android build can complete. This repository has no iOS target.
+- Never log cookies, SAPISIDHASH values, or secrets.
+- Keep existing local playlists usable when signed out.
+- This repository has no iOS target; Android verification is pending until a device is available and an Android build completes.

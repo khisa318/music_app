@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_tokens.dart';
+import '../../../../core/services/youtube_cookie_service.dart';
 import '../../../../core/services/youtube_sync_service.dart';
 import '../../../../shared/components/app_snackbar.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
+import 'youtube_cookies_screen.dart';
 
 class YouTubeLoginScreen extends StatefulWidget {
   const YouTubeLoginScreen({super.key, this.onFinish, this.showSkip = true});
@@ -31,23 +36,70 @@ class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
 
   Future<void> _connect() async {
     if (_busy) return;
+    final cookie = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const _YouTubeWebViewSignInPage()),
+    );
+    if (cookie == null || !mounted) return;
+    await _finishWithCookie(cookie);
+  }
+
+  Future<void> _pasteCookies() async {
+    if (_busy) return;
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => const YouTubeCookiesScreen()),
+    );
+    if (!mounted) return;
+    if (!await YouTubeSyncService.instance.isConnected) return;
+    await _syncAndFinish();
+  }
+
+  Future<void> _syncAndFinish() async {
     final playlistLibrary = context.read<PlaylistAlbumLibraryProvider>();
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final connection = await YouTubeSyncService.instance.connectInteractive();
       await YouTubeSyncService.instance.syncFromYouTube(
         playlistLibrary,
         interactive: true,
-        accessToken: connection.accessToken,
       );
       if (!mounted) return;
       final count = playlistLibrary.importedYouTubePlaylists.length;
       AppSnackBar.showSuccess(
         context,
-        'Connected to YouTube. Imported $count playlists.',
+        'Connected to YouTube Music. Imported $count playlists.',
+      );
+      await _finish(connected: true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = YouTubeSyncService.describeAuthError(e);
+        _busy = false;
+      });
+    }
+  }
+
+  Future<void> _finishWithCookie(String cookie) async {
+    final playlistLibrary = context.read<PlaylistAlbumLibraryProvider>();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final info = await YouTubeSyncService.instance.connectWithCookie(cookie);
+      await YouTubeSyncService.instance.syncFromYouTube(
+        playlistLibrary,
+        interactive: true,
+      );
+      if (!mounted) return;
+      final count = playlistLibrary.importedYouTubePlaylists.length;
+      AppSnackBar.showSuccess(
+        context,
+        'Connected as ${info.email ?? info.displayName ?? 'YouTube'}. '
+        'Imported $count playlists.',
       );
       await _finish(connected: true);
     } catch (e) {
@@ -102,9 +154,9 @@ class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Choose your Google account to sync your YouTube playlists with '
-                'MusiX. Changes you make here can mirror to YouTube when '
-                'connected.',
+                'Sign in with your Google account in the in-app browser to sync '
+                'your YouTube playlists with MusiX. Changes you make here can '
+                'mirror to YouTube when connected.',
                 style: ImmersiveTokens.body.copyWith(
                   color: ImmersiveTokens.textSecondary,
                   height: 1.5,
@@ -112,9 +164,10 @@ class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Uses the official Google Sign-In and YouTube Data API '
-                '(youtube scope). MusiX does not see your password or store '
-                'access tokens.',
+                'MusiX uses your YouTube Music session cookies on this device '
+                'to sign requests (SAPISIDHASH), like BitChord. No Google Cloud '
+                'OAuth project or client secret is required; cookies are stored '
+                'encrypted and sent only to Google endpoints.',
                 style: ImmersiveTokens.caption.copyWith(
                   color: ImmersiveTokens.textSecondary,
                 ),
@@ -135,26 +188,6 @@ class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
                     _error!,
                     style: const TextStyle(color: Colors.redAccent),
                   ),
-                ),
-                const SizedBox(height: 12),
-                ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  title: const Text('Google setup help'),
-                  children: [
-                    Text(
-                      '1. In Google Cloud Console, enable YouTube Data API v3 '
-                      'and configure the OAuth consent screen.\n'
-                      '2. Create a Web OAuth client ID and an Android OAuth '
-                      'client for com.khisa318.musiX with your signing SHA-1.\n'
-                      '3. Place google-services.json in android/app/ (with a '
-                      'web OAuth client, client_type: 3), or rebuild with '
-                      '--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>.',
-                      style: ImmersiveTokens.caption.copyWith(
-                        color: ImmersiveTokens.textSecondary,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
                 ),
               ],
               const SizedBox(height: 32),
@@ -183,6 +216,15 @@ class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
                   label: Text(_busy ? 'Connecting...' : 'Continue with Google'),
                 ),
               ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _busy ? null : _pasteCookies,
+                  icon: const Icon(Icons.cookie_outlined),
+                  label: const Text('Paste browser cookies instead'),
+                ),
+              ),
               if (widget.showSkip) ...[
                 const SizedBox(height: 12),
                 SizedBox(
@@ -198,6 +240,124 @@ class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _YouTubeWebViewSignInPage extends StatefulWidget {
+  const _YouTubeWebViewSignInPage();
+
+  @override
+  State<_YouTubeWebViewSignInPage> createState() =>
+      _YouTubeWebViewSignInPageState();
+}
+
+class _YouTubeWebViewSignInPageState extends State<_YouTubeWebViewSignInPage> {
+  static const String _signInUrl =
+      'https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube'
+      '&prompt=select_account&continue=https%3A%2F%2Fmusic.youtube.com%2F';
+  static const String _chromeUserAgent =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
+
+  bool _loading = true;
+  bool _capturing = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_clearWebCookies());
+  }
+
+  Future<void> _clearWebCookies() async {
+    try {
+      await CookieManager.instance().deleteAllCookies();
+    } catch (_) {}
+  }
+
+  Future<void> _maybeCapture(InAppWebViewController controller) async {
+    if (_capturing) return;
+    final url = await controller.getUrl();
+    final host = url?.host ?? '';
+    if (host != 'music.youtube.com') return;
+
+    try {
+      final cookies = await CookieManager.instance().getCookies(
+        url: WebUri(YouTubeCookieService.musicOrigin),
+        webViewController: controller,
+      );
+      final header = cookies
+          .map((cookie) => '${cookie.name}=${cookie.value}')
+          .join('; ');
+      if (!YouTubeCookieService.hasApiSid(header)) return;
+      _capturing = true;
+      if (!mounted) return;
+      Navigator.pop(context, YouTubeCookieService.normalize(header));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'Could not read the YouTube session: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: const Text('Sign in to Google'),
+        bottom: _loading
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(2),
+                child: LinearProgressIndicator(minHeight: 2),
+              )
+            : null,
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
+              ),
+            Expanded(
+              child: InAppWebView(
+                initialUrlRequest: URLRequest(url: WebUri(_signInUrl)),
+                initialSettings: InAppWebViewSettings(
+                  javaScriptEnabled: true,
+                  thirdPartyCookiesEnabled: true,
+                  userAgent: _chromeUserAgent,
+                ),
+                onLoadStart: (controller, url) {
+                  if (mounted) setState(() => _loading = true);
+                },
+                onLoadStop: (controller, url) async {
+                  if (mounted) setState(() => _loading = false);
+                  await _maybeCapture(controller);
+                },
+                onReceivedError: (controller, request, error) {
+                  if (error.type == WebResourceErrorType.CONNECTION_ABORTED) {
+                    return;
+                  }
+                  if (mounted) {
+                    setState(
+                      () => _error =
+                          'Sign-in page failed to load. Check your connection '
+                          'or paste browser cookies instead.',
+                    );
+                  }
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

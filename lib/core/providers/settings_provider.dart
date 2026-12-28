@@ -230,7 +230,9 @@ class SettingsProvider with ChangeNotifier {
   Future<void> setYouTubeCookie(String? raw) async {
     final normalized = YouTubeCookieService.normalize(raw);
     _youtubeCookie = normalized;
-    YouTubeCookieService.applyToYtMusicApi(normalized);
+    YouTubeCookieService.applySession(
+      normalized == null ? null : YouTubeSessionInfo(cookie: normalized),
+    );
     await YouTubeCookieService.writeStored(normalized);
     notifyListeners();
   }
@@ -473,8 +475,11 @@ class SettingsProvider with ChangeNotifier {
     _crossfadeEnabled = (box.get(_crossfadeEnabledKey) as bool?) ?? false;
     _crossfadeDuration = (box.get(_crossfadeDurationKey) as int?) ?? 5;
 
-    _youtubeCookie = await YouTubeCookieService.readStored();
-    YouTubeCookieService.applyToYtMusicApi(_youtubeCookie);
+    final cookie = await YouTubeCookieService.readStored();
+    _youtubeCookie = cookie;
+    YouTubeCookieService.applySession(
+      cookie == null ? null : YouTubeSessionInfo(cookie: cookie),
+    );
 
     notifyListeners();
   }
