@@ -191,12 +191,13 @@ class _CreatePlaylistBottomSheetState extends State<CreatePlaylistBottomSheet>
     final SpotifyPlaylist playlist;
     try {
       final auth = SpotifyAuthService.instance;
-      final accessToken = await auth.accessToken();
-      playlist = accessToken == null
+      final tokens = await auth.tokens();
+      playlist = tokens == null
           ? await _spotifyService.getPlaylist(playlistId)
           : await _spotifyService.getAuthenticatedPlaylist(
               playlistId: playlistId,
-              accessToken: accessToken,
+              accessToken: tokens.accessToken,
+              clientToken: tokens.clientToken,
             );
     } on SpotifyImportException catch (e) {
       if (!mounted) return;

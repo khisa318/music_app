@@ -34,7 +34,7 @@ class _YouTubeLoginScreenState extends State<YouTubeLoginScreen> {
   Future<void> _openBrowser() async {
     final opened = await launchUrl(
       Uri.parse('https://music.youtube.com/'),
-      mode: LaunchMode.externalApplication,
+      mode: LaunchMode.inAppBrowserView,
     );
     if (!opened && mounted) {
       setState(() => _error = 'Could not open YouTube Music in your browser.');

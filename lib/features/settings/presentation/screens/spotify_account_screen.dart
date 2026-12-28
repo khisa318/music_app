@@ -44,8 +44,8 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
 
   Future<bool> _loadLibrary() async {
     try {
-      final accessToken = await _auth.accessToken();
-      if (accessToken == null) {
+      final tokens = await _auth.tokens();
+      if (tokens == null) {
         if (!mounted) return false;
         setState(() {
           _connected = false;
@@ -56,7 +56,8 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
       }
 
       final playlists = await _spotify.getCurrentUserPlaylists(
-        accessToken: accessToken,
+        accessToken: tokens.accessToken,
+        clientToken: tokens.clientToken,
       );
       if (!mounted) return false;
       setState(() {
@@ -178,17 +179,21 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
     );
 
     try {
-      final accessToken = await _auth.accessToken();
-      if (accessToken == null) {
+      final tokens = await _auth.tokens();
+      if (tokens == null) {
         throw const SpotifyAuthException(
           'Your Spotify session has expired. Reconnect Spotify and try again.',
         );
       }
       final fullPlaylist = playlist.id == _likedSongs.id
-          ? await _spotify.getLikedSongs(accessToken: accessToken)
+          ? await _spotify.getLikedSongs(
+              accessToken: tokens.accessToken,
+              clientToken: tokens.clientToken,
+            )
           : await _spotify.getAuthenticatedPlaylist(
               playlistId: playlist.id,
-              accessToken: accessToken,
+              accessToken: tokens.accessToken,
+              clientToken: tokens.clientToken,
             );
       final result = await _importer.importPlaylist(fullPlaylist, provider);
 
@@ -221,7 +226,7 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
         SpotifyImportError.unauthorized =>
           'Spotify authorization expired. Reconnect Spotify and try again.',
         SpotifyImportError.forbidden =>
-          'Spotify denied access. Reconnect and approve the requested read permissions.',
+          'Spotify denied access to your library. Reconnect and try again.',
         SpotifyImportError.network =>
           'Could not load Spotify data. ${error.details ?? ''}'.trim(),
         SpotifyImportError.parse => 'Spotify returned an unreadable response.',

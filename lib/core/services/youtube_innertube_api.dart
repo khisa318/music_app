@@ -62,15 +62,10 @@ class YouTubeInnertubeApi implements YouTubeSyncApi {
     if (visitorData != null && visitorData.isNotEmpty) {
       client['visitorData'] = visitorData;
     }
-    final user = <String, dynamic>{'lockedSafetyMode': false};
-    final dataSyncId = activeInfo?.dataSyncId;
-    if (dataSyncId != null && dataSyncId.isNotEmpty) {
-      user['onBehalfOfUser'] = dataSyncId;
-    }
     return {
       'context': {
         'client': client,
-        'user': user,
+        'user': {'lockedSafetyMode': false},
         'request': {'useSsl': true},
       },
     };
