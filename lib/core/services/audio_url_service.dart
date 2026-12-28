@@ -200,6 +200,7 @@ class AudioUrlService {
           title: song.name,
           artist: song.artists.map((a) => a.name).join(', '),
           jioSaavnEnabled: settingsProvider.jioSaavnEnabled,
+          youtubeCookie: settingsProvider.youtubeCookie,
         );
 
         if (result['success'] == true) {

@@ -246,7 +246,7 @@ Future<void> main() async {
 
       try {
         await ytMusic
-            .initialize(hl: 'en')
+            .initialize(cookies: settingsProvider.youtubeCookie, hl: 'en')
             .timeout(
               const Duration(seconds: 3),
               onTimeout: () {

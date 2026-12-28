@@ -9,12 +9,16 @@ import 'jiosaavn_isolate.dart';
 Future<Map<String, dynamic>> _fetchYoutubeUrl(
   String videoId,
   String streamingQuality,
-  bool forDownloading,
-) async {
+  bool forDownloading, {
+  String? youtubeCookie,
+}) async {
   try {
     debugPrint('Fetching from YouTube for videoId: $videoId');
 
-    final streamProvider = await stream_provider.StreamProvider.fetch(videoId);
+    final streamProvider = await stream_provider.StreamProvider.fetch(
+      videoId,
+      cookie: youtubeCookie,
+    );
 
     if (!streamProvider.playable) {
       return {
@@ -197,6 +201,8 @@ Future<Map<String, dynamic>> _fetchManifestDirect(
 
     final jioSaavnEnabled = params['jioSaavnEnabled'] as bool? ?? true;
 
+    final youtubeCookie = params['youtubeCookie'] as String?;
+
     final title = params['title'] as String?;
     final artist = params['artist'] as String?;
 
@@ -255,6 +261,7 @@ Future<Map<String, dynamic>> _fetchManifestDirect(
       videoId,
       streamingQuality,
       forDownloading,
+      youtubeCookie: youtubeCookie,
     );
 
     if (youtubeResult['success'] == true) {
@@ -295,6 +302,7 @@ class AudioUrlIsolate {
     String? artist,
     bool forDownloading = false,
     bool jioSaavnEnabled = true,
+    String? youtubeCookie,
   }) async {
     // ----------------------------------------------------------
     // EXISTING REQUEST
@@ -338,6 +346,7 @@ class AudioUrlIsolate {
         'artist': artist,
         'forDownloading': forDownloading,
         'jioSaavnEnabled': jioSaavnEnabled,
+        'youtubeCookie': youtubeCookie,
         'rootIsolateToken': RootIsolateToken.instance,
       }).timeout(timeout);
 

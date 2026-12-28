@@ -33,6 +33,7 @@ import 'about_screen.dart';
 import 'export_import_settings.dart';
 import 'spotify_account_screen.dart';
 import 'youtube_account_screen.dart';
+import 'youtube_cookies_screen.dart';
 import '../../../../core/utils/rtl_utils.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
@@ -230,6 +231,21 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                         accentColor: accentColor,
                                       ),
                                     ],
+                                    _buildSectionLabel('YouTube testing'),
+                                    _buildGlassAction(
+                                      icon: Icons.cookie_rounded,
+                                      title: 'YouTube cookies',
+                                      subtitle:
+                                          'Paste browser cookies for testing',
+                                      onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const YouTubeCookiesScreen(),
+                                        ),
+                                      ),
+                                      accentColor: accentColor,
+                                    ),
                                     _buildSectionLabel('connect_with_us'.tr()),
                                     _buildConnectCard(
                                       isDarkMode: isDarkMode,

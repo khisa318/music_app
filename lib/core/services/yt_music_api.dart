@@ -25,13 +25,24 @@ const String userAgent =
 // HEADERS
 // ============================================================
 
+const String defaultCookie = 'CONSENT=YES+1';
+
+String _activeCookie = defaultCookie;
+
+void setYouTubeMusicCookie(String? cookie) {
+  _activeCookie = cookie != null && cookie.trim().isNotEmpty
+      ? cookie.trim()
+      : defaultCookie;
+  headers['cookie'] = _activeCookie;
+}
+
 final Map<String, String> headers = {
   'user-agent': userAgent,
   'accept': '*/*',
   'accept-encoding': 'gzip, deflate',
   'content-type': 'application/json',
   'origin': domain,
-  'cookie': 'CONSENT=YES+1',
+  'cookie': defaultCookie,
 };
 
 // ============================================================
@@ -49,14 +60,23 @@ final Map<String, dynamic> apiContext = {
 // DIO
 // ============================================================
 
-final Dio _dio = Dio(
-  BaseOptions(
-    headers: headers,
-    connectTimeout: const Duration(seconds: 15),
-    receiveTimeout: const Duration(seconds: 20),
-    sendTimeout: const Duration(seconds: 15),
-  ),
-);
+final Dio _dio =
+    Dio(
+        BaseOptions(
+          headers: headers,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 20),
+          sendTimeout: const Duration(seconds: 15),
+        ),
+      )
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            options.headers['cookie'] = _activeCookie;
+            handler.next(options);
+          },
+        ),
+      );
 
 // ============================================================
 // CONTENT CACHE

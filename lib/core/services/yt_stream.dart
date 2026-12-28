@@ -17,8 +17,12 @@ class StreamProvider {
     this.errorType = '',
   });
 
-  static Future<StreamProvider> fetch(String videoId) async {
-    final yt = YoutubeExplode();
+  static Future<StreamProvider> fetch(String videoId, {String? cookie}) async {
+    final yt = YoutubeExplode(
+      httpClient: cookie != null && cookie.isNotEmpty
+          ? _CookieYoutubeHttpClient(cookie)
+          : null,
+    );
 
     try {
       debugPrint('StreamProvider.fetch: fetching manifest for $videoId');
@@ -200,6 +204,18 @@ class StreamProvider {
       orElse: () => audioFormats!.first,
     );
   }
+}
+
+class _CookieYoutubeHttpClient extends YoutubeHttpClient {
+  _CookieYoutubeHttpClient(this.cookie);
+
+  final String cookie;
+
+  @override
+  Map<String, String> get headers => {
+    ...YoutubeHttpClient.defaultHeaders,
+    'cookie': cookie,
+  };
 }
 
 class _AudioMappingException implements Exception {

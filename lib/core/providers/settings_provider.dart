@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import '../constants/app_locales.dart';
 import '../services/push_notification_service.dart';
 import '../services/settings_storage_service.dart';
+import '../services/youtube_cookie_service.dart';
 import '../../features/search/data/search_screen_services.dart';
 
 class SettingsProvider with ChangeNotifier {
@@ -58,6 +59,7 @@ class SettingsProvider with ChangeNotifier {
   String _lyricsProvider = 'LRCLib';
   String? _geminiApiKeyValue;
   String? _openAiApiKeyValue;
+  String? _youtubeCookie;
   String _aiProvider = 'Gemini';
 
   String _audioQuality = 'High';
@@ -115,6 +117,7 @@ class SettingsProvider with ChangeNotifier {
 
   String? get geminiApiKeyValue => _geminiApiKeyValue;
   String? get openAiApiKeyValue => _openAiApiKeyValue;
+  String? get youtubeCookie => _youtubeCookie;
   String get aiProvider => _aiProvider;
   int get maxConcurrentDownloads => _maxConcurrentDownloads;
   String get updateChannel => _updateChannel;
@@ -221,6 +224,14 @@ class SettingsProvider with ChangeNotifier {
   set aiProvider(String value) {
     _aiProvider = value;
     _saveToPrefs(_aiProviderKey, value);
+    notifyListeners();
+  }
+
+  Future<void> setYouTubeCookie(String? raw) async {
+    final normalized = YouTubeCookieService.normalize(raw);
+    _youtubeCookie = normalized;
+    YouTubeCookieService.applyToYtMusicApi(normalized);
+    await YouTubeCookieService.writeStored(normalized);
     notifyListeners();
   }
 
@@ -461,6 +472,9 @@ class SettingsProvider with ChangeNotifier {
     _gaplessPlaybackEnabled = (box.get(_gaplessPlaybackKey) as bool?) ?? true;
     _crossfadeEnabled = (box.get(_crossfadeEnabledKey) as bool?) ?? false;
     _crossfadeDuration = (box.get(_crossfadeDurationKey) as int?) ?? 5;
+
+    _youtubeCookie = await YouTubeCookieService.readStored();
+    YouTubeCookieService.applyToYtMusicApi(_youtubeCookie);
 
     notifyListeners();
   }
