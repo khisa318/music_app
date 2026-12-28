@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -19,7 +20,9 @@ class SpotifyAuthService {
 
   static final SpotifyAuthService instance = SpotifyAuthService._();
 
+  static const _sessionCookieKey = 'spotify_sp_dc_cookie';
   static const _refreshTokenKey = 'spotify_refresh_token';
+  static const _webPlayerTokenUrl = 'https://open.spotify.com/get_access_token';
   static const _scopes = <String>[
     'playlist-read-private',
     'playlist-read-collaborative',
@@ -33,6 +36,21 @@ class SpotifyAuthService {
 
   final FlutterAppAuth _appAuth = FlutterAppAuth();
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  final Dio _webDio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 15),
+      responseType: ResponseType.json,
+      headers: const {
+        'Accept': 'application/json',
+        'Origin': 'https://open.spotify.com',
+        'Referer': 'https://open.spotify.com/',
+        'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+            '(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
+      },
+    ),
+  );
 
   String? _accessToken;
   DateTime? _accessTokenExpiration;
@@ -42,7 +60,38 @@ class SpotifyAuthService {
 
   Future<bool> get isConnected async =>
       _accessToken != null ||
+      await _secureStorage.read(key: _sessionCookieKey) != null ||
       await _secureStorage.read(key: _refreshTokenKey) != null;
+
+  static String? extractSpDcCookie(String cookieHeader) {
+    for (final part in cookieHeader.split(';')) {
+      final separator = part.indexOf('=');
+      if (separator < 0 || part.substring(0, separator).trim() != 'sp_dc') {
+        continue;
+      }
+
+      final value = part.substring(separator + 1).trim();
+      if (value.isEmpty || value.contains('\r') || value.contains('\n')) {
+        return null;
+      }
+      return value;
+    }
+    return null;
+  }
+
+  Future<void> connectWithCookie(String cookieHeader) async {
+    final spDc = extractSpDcCookie(cookieHeader);
+    if (spDc == null) {
+      throw const SpotifyAuthException(
+        'Spotify did not provide a valid session cookie. Sign in again.',
+      );
+    }
+
+    final token = await _requestWebPlayerToken(spDc);
+    await _secureStorage.write(key: _sessionCookieKey, value: spDc);
+    _accessToken = token.accessToken;
+    _accessTokenExpiration = token.expiresAt;
+  }
 
   Future<void> signIn() async {
     _ensureConfigured();
@@ -66,6 +115,7 @@ class SpotifyAuthService {
     if (refreshToken != null && refreshToken.isNotEmpty) {
       await _secureStorage.write(key: _refreshTokenKey, value: refreshToken);
     }
+    await _secureStorage.delete(key: _sessionCookieKey);
     _accessToken = accessToken;
     _accessTokenExpiration =
         result.accessTokenExpirationDateTime ??
@@ -86,7 +136,6 @@ class SpotifyAuthService {
   }
 
   Future<String?> _loadAccessToken() async {
-    _ensureConfigured();
     final expiration = _accessTokenExpiration;
     final accessToken = _accessToken;
     if (accessToken != null &&
@@ -95,8 +144,17 @@ class SpotifyAuthService {
       return accessToken;
     }
 
+    final spDc = await _secureStorage.read(key: _sessionCookieKey);
+    if (spDc != null && spDc.isNotEmpty) {
+      final token = await _requestWebPlayerToken(spDc);
+      _accessToken = token.accessToken;
+      _accessTokenExpiration = token.expiresAt;
+      return token.accessToken;
+    }
+
     final refreshToken = await _secureStorage.read(key: _refreshTokenKey);
     if (refreshToken == null || refreshToken.isEmpty) return null;
+    _ensureConfigured();
 
     final result = await _appAuth.token(
       TokenRequest(
@@ -132,7 +190,51 @@ class SpotifyAuthService {
   Future<void> disconnect() async {
     _accessToken = null;
     _accessTokenExpiration = null;
-    await _secureStorage.delete(key: _refreshTokenKey);
+    await Future.wait([
+      _secureStorage.delete(key: _sessionCookieKey),
+      _secureStorage.delete(key: _refreshTokenKey),
+    ]);
+  }
+
+  Future<_SpotifyWebPlayerToken> _requestWebPlayerToken(String spDc) async {
+    final Response<dynamic> response;
+    try {
+      response = await _webDio.get<dynamic>(
+        _webPlayerTokenUrl,
+        queryParameters: const {
+          'reason': 'transport',
+          'productType': 'web_player',
+        },
+        options: Options(headers: {'Cookie': 'sp_dc=$spDc'}),
+      );
+    } on DioException {
+      throw const SpotifyAuthException(
+        'Could not refresh your Spotify session. Sign in again and retry.',
+      );
+    }
+
+    final data = response.data;
+    if (data is! Map) {
+      throw const SpotifyAuthException(
+        'Spotify returned an invalid session response. Sign in again.',
+      );
+    }
+
+    final accessToken = data['accessToken'];
+    if (accessToken is! String || accessToken.isEmpty) {
+      throw const SpotifyAuthException(
+        'Spotify did not return an access token. Sign in again.',
+      );
+    }
+
+    final expirationValue = data['accessTokenExpirationTimestampMs'];
+    final expirationMs = expirationValue is num
+        ? expirationValue.toInt()
+        : int.tryParse('$expirationValue');
+    final expiresAt = expirationMs == null
+        ? DateTime.now().add(const Duration(minutes: 30))
+        : DateTime.fromMillisecondsSinceEpoch(expirationMs);
+    return _SpotifyWebPlayerToken(accessToken, expiresAt);
   }
 
   static String describeError(Object error) {
@@ -151,4 +253,11 @@ class SpotifyAuthService {
       '${SpotifyAuthConfig.redirectUri} in your Spotify app settings.',
     );
   }
+}
+
+class _SpotifyWebPlayerToken {
+  const _SpotifyWebPlayerToken(this.accessToken, this.expiresAt);
+
+  final String accessToken;
+  final DateTime expiresAt;
 }

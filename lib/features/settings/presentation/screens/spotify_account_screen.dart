@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
-import '../../../../core/services/spotify_auth_config.dart';
 import '../../../../core/services/spotify_auth_service.dart';
 import '../../../../core/services/spotify_playlist_import_service.dart';
 import '../../../../core/services/spotify_playlist_service.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
+import 'spotify_login_screen.dart';
 
 class SpotifyAccountScreen extends StatefulWidget {
   const SpotifyAccountScreen({super.key});
@@ -42,12 +42,6 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
   }
 
   Future<bool> _loadLibrary() async {
-    if (!SpotifyAuthConfig.isConfigured) {
-      if (!mounted) return false;
-      setState(() => _initializing = false);
-      return false;
-    }
-
     try {
       final accessToken = await _auth.accessToken();
       if (accessToken == null) {
@@ -88,7 +82,14 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
       _message = null;
     });
     try {
-      await _auth.signIn();
+      await SpotifyLoginScreen.clearWebSession();
+      if (!mounted) return;
+      final cookie = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(builder: (_) => const SpotifyLoginScreen()),
+      );
+      if (cookie == null || !mounted) return;
+      await _auth.connectWithCookie(cookie);
       final loaded = await _loadLibrary();
       if (!mounted) return;
       if (!loaded) return;
@@ -114,6 +115,7 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
       _message = null;
     });
     try {
+      await SpotifyLoginScreen.clearWebSession();
       await _auth.disconnect();
       if (!mounted) return;
       setState(() {
@@ -269,18 +271,6 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
                       icon: const Icon(Icons.link_off_rounded),
                       label: const Text('Disconnect Spotify'),
                     ),
-                  if (!_auth.isConfigured) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      'Configure Spotify OAuth with '
-                      '--dart-define=SPOTIFY_CLIENT_ID=<client id>, and register '
-                      '${SpotifyAuthConfig.redirectUri} as a redirect URI in '
-                      'your Spotify developer app.',
-                      style: ImmersiveTokens.caption.copyWith(
-                        color: ImmersiveTokens.textSecondary,
-                      ),
-                    ),
-                  ],
                   if (_message != null) ...[
                     const SizedBox(height: 12),
                     Text(
