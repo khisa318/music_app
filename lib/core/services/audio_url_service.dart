@@ -196,7 +196,7 @@ class AudioUrlService {
           videoId: song.videoId,
           streamingQuality: streamingQuality,
           timeout: Duration(seconds: isPreloading ? 20 : 20),
-          allowCancellation: true,
+          allowCancellation: false,
           title: song.name,
           artist: song.artists.map((a) => a.name).join(', '),
           jioSaavnEnabled: settingsProvider.jioSaavnEnabled,

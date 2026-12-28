@@ -9,6 +9,7 @@ class MediaKitPlayerAdapter {
   Player? _nextPlayer;
 
   bool _nextPlayerReady = false;
+  int _prebufferGeneration = 0;
 
   final StreamController<bool> _playingSC = StreamController<bool>.broadcast();
   final StreamController<Duration> _positionSC =
@@ -97,26 +98,50 @@ class MediaKitPlayerAdapter {
   }
 
   Future<void> prebufferUri(String uri, {double? volume}) async {
-    await _initNextPlayer(volume: volume);
+    Player? nextPlayer;
     try {
-      await _nextPlayer!.open(Media(uri), play: false);
+      final next = await _initNextPlayer(volume: volume);
+      nextPlayer = next.player;
+      if (!_isCurrentPrebuffer(next.player, next.generation)) {
+        await _disposeUnusedPrebuffer(next.player);
+        return;
+      }
+      await next.player.open(Media(uri), play: false);
+      if (!_isCurrentPrebuffer(next.player, next.generation)) {
+        await _disposeUnusedPrebuffer(next.player);
+        return;
+      }
       _nextPlayerReady = true;
       debugPrint('[Prebuffer] URI ready');
     } catch (e) {
       debugPrint('[Prebuffer] Failed to prebuffer URI: $e');
-      _cancelPrebuffer();
+      if (nextPlayer != null) {
+        _cancelPrebuffer(expectedPlayer: nextPlayer);
+      }
     }
   }
 
   Future<void> prebufferPath(String path, {double? volume}) async {
-    await _initNextPlayer(volume: volume);
+    Player? nextPlayer;
     try {
-      await _nextPlayer!.open(Media(path), play: false);
+      final next = await _initNextPlayer(volume: volume);
+      nextPlayer = next.player;
+      if (!_isCurrentPrebuffer(next.player, next.generation)) {
+        await _disposeUnusedPrebuffer(next.player);
+        return;
+      }
+      await next.player.open(Media(path), play: false);
+      if (!_isCurrentPrebuffer(next.player, next.generation)) {
+        await _disposeUnusedPrebuffer(next.player);
+        return;
+      }
       _nextPlayerReady = true;
       debugPrint('[Prebuffer] Path ready');
     } catch (e) {
       debugPrint('[Prebuffer] Failed to prebuffer path: $e');
-      _cancelPrebuffer();
+      if (nextPlayer != null) {
+        _cancelPrebuffer(expectedPlayer: nextPlayer);
+      }
     }
   }
 
@@ -254,7 +279,11 @@ class MediaKitPlayerAdapter {
     }
   }
 
-  void _cancelPrebuffer() {
+  void _cancelPrebuffer({Player? expectedPlayer}) {
+    if (expectedPlayer != null && !identical(_nextPlayer, expectedPlayer)) {
+      return;
+    }
+    _prebufferGeneration++;
     _nextPlayerReady = false;
     if (_nextPlayer != null) {
       final old = _nextPlayer!;
@@ -270,15 +299,39 @@ class MediaKitPlayerAdapter {
     }
   }
 
-  Future<void> _initNextPlayer({double? volume}) async {
+  Future<({Player player, int generation})> _initNextPlayer({
+    double? volume,
+  }) async {
     _cancelPrebuffer();
-    _nextPlayer = Player(
+    final player = Player(
       configuration: const PlayerConfiguration(bufferSize: 24 * 1024 * 1024),
     );
-    if (volume != null) {
-      final clamped = volume.clamp(0.0, 1.5);
-      await _nextPlayer!.setVolume(clamped * 100.0);
+    _nextPlayer = player;
+    final generation = _prebufferGeneration;
+    try {
+      if (volume != null) {
+        final clamped = volume.clamp(0.0, 1.5);
+        await player.setVolume(clamped * 100.0);
+      }
+    } catch (_) {
+      _cancelPrebuffer(expectedPlayer: player);
+      rethrow;
     }
+    return (player: player, generation: generation);
+  }
+
+  bool _isCurrentPrebuffer(Player player, int generation) =>
+      generation == _prebufferGeneration && identical(_nextPlayer, player);
+
+  Future<void> _disposeUnusedPrebuffer(Player player) async {
+    if (identical(_nextPlayer, player)) {
+      _cancelPrebuffer(expectedPlayer: player);
+      return;
+    }
+    try {
+      await player.stop();
+      await player.dispose();
+    } catch (_) {}
   }
 
   void _bindPlayerStreams(Player player) {

@@ -337,7 +337,8 @@ class PlayerService {
       return;
     }
 
-    final wasPlaying = _isPlaying;
+    final wasPlaying =
+        _isPlaying || _processingState == ProcessingState.buffering;
     final currentPos = _position;
 
     debugPrint(
@@ -346,7 +347,12 @@ class PlayerService {
     );
 
     try {
-      await _openSong(currentSong, playWhenReady: false, forceRefresh: true);
+      await _openSong(
+        currentSong,
+        playWhenReady: false,
+        forceRefresh: true,
+        generation: generation,
+      );
 
       if (generation != _playGeneration) return;
 
@@ -454,10 +460,7 @@ class PlayerService {
 
     if (_position <= Duration.zero) return;
 
-    await QueueStorage.savePosition(
-      song.videoId,
-      _position.inMilliseconds,
-    );
+    await QueueStorage.savePosition(song.videoId, _position.inMilliseconds);
   }
 
   Future<void> _stopPositionSaveTimer() async {
@@ -597,14 +600,24 @@ class PlayerService {
     AppSnackBar.showWarning(context, message);
   }
 
+  bool _isCurrentPlayback(int? generation) =>
+      generation == null || generation == _playGeneration;
+
+  void _ensureCurrentPlayback(int? generation) {
+    if (!_isCurrentPlayback(generation)) {
+      throw CanceledException('A newer playback selection was made');
+    }
+  }
+
   Future<void> _openSong(
     SongInfo song, {
     required bool playWhenReady,
     bool forceRefresh = false,
+    int? generation,
     void Function(String errorType, String message)? onStreamError,
   }) async {
+    _ensureCurrentPlayback(generation);
     _prebufferStarted = false;
-
     _prebufferedSong = null;
 
     isFetchingStreamUrlNotifier.value = true;
@@ -615,10 +628,12 @@ class PlayerService {
 
     if (playWhenReady) {
       await _setAudioSessionActive(true);
+      _ensureCurrentPlayback(generation);
 
       // A fresh manual (or auto-next) start begins at position 0, so any
       // previously saved position for this song is stale.
       await QueueStorage.clearPosition();
+      _ensureCurrentPlayback(generation);
     }
 
     try {
@@ -633,29 +648,35 @@ class PlayerService {
         // Podcasts already carry a playable RSS enclosure URL, so skip the
         // YouTube/JioSaavn resolver and open the stream directly.
         await _mediaKitAdapter.openUri(directUrl, play: playWhenReady);
+        _ensureCurrentPlayback(generation);
       } else {
         final downloadedPath = await downloadProvider.getDownloadedSongPath(
           song.videoId,
         );
+        _ensureCurrentPlayback(generation);
 
         if (downloadedPath != null) {
           await _mediaKitAdapter.openPath(downloadedPath, play: playWhenReady);
+          _ensureCurrentPlayback(generation);
         } else {
           final cachedFile = isTempCacheEnabled
               ? await _tempAudioCacheService.getCachedFile(song)
               : null;
+          _ensureCurrentPlayback(generation);
 
           if (cachedFile != null) {
             await _mediaKitAdapter.openPath(
               cachedFile.path,
               play: playWhenReady,
             );
+            _ensureCurrentPlayback(generation);
           } else {
             final audioData = await _audioUrlService.getAudioUrl(
               song,
               forceRefresh: forceRefresh,
               onError: onStreamError ?? _handleStreamFetchError,
             );
+            _ensureCurrentPlayback(generation);
 
             final audioUrl = audioData?['url'] as String?;
 
@@ -664,12 +685,15 @@ class PlayerService {
             }
 
             await _mediaKitAdapter.openUri(audioUrl, play: playWhenReady);
+            _ensureCurrentPlayback(generation);
 
             if (isTempCacheEnabled) {
               unawaited(() async {
                 try {
-                  await _tempAudioCacheService
-                      .downloadAndCacheFile(audioUrl, song);
+                  await _tempAudioCacheService.downloadAndCacheFile(
+                    audioUrl,
+                    song,
+                  );
                 } catch (e) {
                   debugPrint('Failed to cache song in background: $e');
                 }
@@ -679,6 +703,7 @@ class PlayerService {
         }
       }
 
+      _ensureCurrentPlayback(generation);
       if (GetIt.I.isRegistered<EqualizerService>()) {
         unawaited(GetIt.I<EqualizerService>().applyToBoundPlayer());
       }
@@ -696,15 +721,17 @@ class PlayerService {
     } catch (e) {
       // The open did not complete, so media_kit must not be treated as holding
       // a valid track (it may still hold the previous song or a broken one).
-      _loadedSongId = null;
-
-      _processingState = ProcessingState.idle;
-
-      _emitState();
+      if (_isCurrentPlayback(generation)) {
+        _loadedSongId = null;
+        _processingState = ProcessingState.idle;
+        _emitState();
+      }
 
       rethrow;
     } finally {
-      isFetchingStreamUrlNotifier.value = false;
+      if (_isCurrentPlayback(generation)) {
+        isFetchingStreamUrlNotifier.value = false;
+      }
     }
   }
 
@@ -774,6 +801,8 @@ class PlayerService {
           await _openSong(
             song,
             playWhenReady: true,
+            forceRefresh: attempt > 1,
+            generation: activeGeneration,
             onStreamError: (errorType, message) {
               if (errorType == 'bot_check') botCheckEncountered = true;
               _handleStreamFetchError(errorType, message);
@@ -787,7 +816,9 @@ class PlayerService {
 
             _currentStatsSongTitle = song.name;
 
-            _currentStatsSongArtist = song.artists.map((a) => a.name).join(', ');
+            _currentStatsSongArtist = song.artists
+                .map((a) => a.name)
+                .join(', ');
 
             _currentStatsSessionStartPosition =
                 (await getCurrentPosition()).inSeconds;
@@ -810,6 +841,11 @@ class PlayerService {
           isExplicitlySettingSong = false;
 
           debugPrint('✓ Successfully started ${song.name}');
+
+          final nextSong = queueProvider.peekNext();
+          if (nextSong != null) {
+            unawaited(_prefetchNextStream(nextSong, activeGeneration));
+          }
 
           return true;
         } catch (e) {
@@ -1077,6 +1113,14 @@ class PlayerService {
       return;
     }
 
+    final queuedNext = queueProvider.peekNext();
+    if (queuedNext != null &&
+        _prebufferedSong?.videoId == queuedNext.videoId &&
+        _mediaKitAdapter.isNextTrackReady &&
+        await _playPrebufferedNext(queuedNext)) {
+      return;
+    }
+
     final nextSong = queueProvider.getNextSong();
 
     if (nextSong != null) {
@@ -1090,6 +1134,64 @@ class PlayerService {
         debugPrint('⚠ playNext: song could not be played.');
       }
     }
+  }
+
+  Future<bool> _playPrebufferedNext(SongInfo song) async {
+    final generation = _beginPlaybackTransition();
+    await _recordCurrentPlaybackEnd();
+    if (generation != _playGeneration ||
+        queueProvider.peekNext()?.videoId != song.videoId) {
+      return false;
+    }
+
+    isExplicitlySettingSong = true;
+    try {
+      final swapped = await _mediaKitAdapter.swapToPrebuffered();
+      if (!swapped || generation != _playGeneration) return false;
+    } catch (error) {
+      debugPrint('[Prebuffer] Manual next swap failed: $error');
+      return false;
+    } finally {
+      isExplicitlySettingSong = false;
+    }
+
+    queueProvider.getNextSong();
+    playerProvider.setCurrentSong(song);
+    _loadedSongId = song.videoId;
+    _isPlaying = true;
+    _processingState = ProcessingState.ready;
+    _duration = song.duration;
+    _durationController.add(_duration);
+    _emitState();
+
+    if (GetIt.I.isRegistered<EqualizerService>()) {
+      unawaited(GetIt.I<EqualizerService>().bindPlayer(_mediaKitAdapter));
+    }
+
+    if (!song.isPodcast) {
+      _currentStatsSongId = song.videoId;
+      _currentStatsSongTitle = song.name;
+      _currentStatsSongArtist = song.artists.map((a) => a.name).join(', ');
+      _currentStatsSessionStartPosition = 0;
+      statsProvider.recordPlayStart(
+        _currentStatsSongId!,
+        _currentStatsSongTitle!,
+        _currentStatsSongArtist!,
+        0,
+      );
+    }
+
+    updateBackgroundColor(
+      song.thumbnails.isNotEmpty ? song.thumbnails.first.url : null,
+    );
+    _prebufferStarted = false;
+    _prebufferedSong = null;
+    try {
+      await QueueStorage.clearPosition();
+    } catch (error) {
+      debugPrint('[Prebuffer] Could not clear previous song position: $error');
+    }
+    return true;
   }
 
   // ===========================================================================
@@ -1483,8 +1585,7 @@ class PlayerService {
           final hasLocalSong = playerProvider.currentLocalSong != null;
 
           if (!hasLocalSong &&
-              (currentSong == null ||
-                  _loadedSongId != currentSong.videoId)) {
+              (currentSong == null || _loadedSongId != currentSong.videoId)) {
             debugPrint(
               '[AudioSession] skipping resume: no matching loaded track',
             );
@@ -1661,6 +1762,21 @@ class PlayerService {
   // PREBUFFER
   // ===========================================================================
 
+  Future<void> _prefetchNextStream(SongInfo song, int generation) async {
+    if (!_isCurrentPlayback(generation) ||
+        playerProvider.currentLocalSong != null ||
+        song.isPodcast ||
+        song.audioUrl?.trim().isNotEmpty == true) {
+      return;
+    }
+
+    try {
+      await _audioUrlService.getAudioUrl(song, isPreloading: true);
+    } catch (error) {
+      debugPrint('[Prebuffer] URL prefetch failed for ${song.videoId}: $error');
+    }
+  }
+
   void _checkAndTriggerPrebuffer(Duration position, Duration? duration) {
     if (_prebufferStarted) {
       return;
@@ -1784,8 +1900,10 @@ class PlayerService {
       return;
     }
 
-    debugPrint('[Crossfade] Starting ${duration.inSeconds}s fade to '
-        '${nextSong.name}');
+    debugPrint(
+      '[Crossfade] Starting ${duration.inSeconds}s fade to '
+      '${nextSong.name}',
+    );
 
     await _recordCurrentPlaybackEnd();
 
@@ -1921,8 +2039,10 @@ class PlayerService {
             if (isTempCacheEnabled) {
               unawaited(() async {
                 try {
-                  await _tempAudioCacheService
-                      .downloadAndCacheFile(audioUrl, song);
+                  await _tempAudioCacheService.downloadAndCacheFile(
+                    audioUrl,
+                    song,
+                  );
                 } catch (_) {
                   // Background caching is best-effort.
                 }
