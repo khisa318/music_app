@@ -113,6 +113,40 @@ Future<Map<String, dynamic>> _fetchYoutubeUrl(
   }
 }
 
+Future<Map<String, dynamic>> _fetchSaavnUrl(String title, String artist) async {
+  try {
+    debugPrint('Attempting JioSaavn search for: $title - $artist');
+    final result = await JioSaavnIsolate.searchSong(
+      title: title,
+      artist: artist,
+      timeout: const Duration(seconds: 8),
+    );
+    if (result['success'] == true) {
+      debugPrint('JioSaavn URL found');
+      return {
+        'success': true,
+        'url': result['url'],
+        'expiry': null,
+        'bitrate': null,
+        'size': null,
+        'source': 'jiosaavn',
+        'similarity_score': result['similarity_score'],
+        'duration': result['duration'],
+      };
+    }
+
+    debugPrint('JioSaavn search failed: ${result['error']}');
+    return {
+      'success': false,
+      'source': 'jiosaavn',
+      'error': result['error'] ?? 'No suitable JioSaavn match was found.',
+    };
+  } catch (error) {
+    debugPrint('JioSaavn search error: $error');
+    return {'success': false, 'source': 'jiosaavn', 'error': error.toString()};
+  }
+}
+
 bool _looksLikeBotCheck(String message) {
   return message.contains('not a bot') ||
       message.contains('confirm you') ||
@@ -206,56 +240,33 @@ Future<Map<String, dynamic>> _fetchManifestDirect(
     final title = params['title'] as String?;
     final artist = params['artist'] as String?;
 
-    // ----------------------------------------------------------
-    // TRY JIOSAAVN
-    // ----------------------------------------------------------
-
+    // Resolve both sources together. A slow or unmatched Saavn search should
+    // not hold back a YouTube video ID that is already known and playable.
     if (jioSaavnEnabled &&
         title != null &&
         artist != null &&
         title.isNotEmpty &&
         artist.isNotEmpty) {
-      try {
-        debugPrint(
-          'Attempting JioSaavn search for: '
-          '$title - $artist',
-        );
+      final saavnFuture = _fetchSaavnUrl(title, artist);
+      final youtubeFuture = _fetchYoutubeUrl(
+        videoId,
+        streamingQuality,
+        forDownloading,
+        youtubeCookie: youtubeCookie,
+      );
+      final first = await Future.any([
+        saavnFuture.then((result) => (source: 'jiosaavn', result: result)),
+        youtubeFuture.then((result) => (source: 'youtube', result: result)),
+      ]);
+      if (first.result['success'] == true) return first.result;
 
-        final saavnResult = await JioSaavnIsolate.searchSong(
-          title: title,
-          artist: artist,
-          timeout: const Duration(seconds: 8),
-        );
+      final second = first.source == 'jiosaavn'
+          ? await youtubeFuture
+          : await saavnFuture;
+      if (second['success'] == true) return second;
 
-        if (saavnResult['success'] == true) {
-          final saavnUrl = saavnResult['url'] as String;
-
-          debugPrint('JioSaavn URL found');
-
-          return {
-            'success': true,
-            'url': saavnUrl,
-            'expiry': null,
-            'bitrate': null,
-            'size': null,
-            'source': 'jiosaavn',
-            'similarity_score': saavnResult['similarity_score'],
-            'duration': saavnResult['duration'],
-          };
-        }
-
-        debugPrint(
-          'JioSaavn search failed: '
-          '${saavnResult['error']}',
-        );
-      } catch (e) {
-        debugPrint('JioSaavn search error: $e');
-      }
+      return first.source == 'youtube' ? first.result : second;
     }
-
-    // ----------------------------------------------------------
-    // FALLBACK TO YOUTUBE
-    // ----------------------------------------------------------
 
     final youtubeResult = await _fetchYoutubeUrl(
       videoId,

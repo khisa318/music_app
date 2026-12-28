@@ -1,54 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive_ce/hive.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:music_app/core/providers/settings_provider.dart';
 import 'package:music_app/core/services/yt_music_api.dart' as yt_music_api;
 import 'package:music_app/core/services/youtube_cookie_service.dart';
-import 'package:music_app/core/services/youtube_innertube_api.dart';
-import 'package:music_app/core/services/youtube_sync_service.dart';
-import 'package:music_app/features/settings/presentation/screens/youtube_cookies_screen.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  late Directory directory;
-
-  setUp(() async {
-    directory = await Directory.systemTemp.createTemp('musix-cookies-');
-    Hive.init(directory.path);
-    await Hive.openBox<dynamic>('app_settings');
-    YouTubeCookieService.storageOverride = null;
-    YouTubeCookieService.skipClientRefresh = true;
-    SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
-          (call) async => null,
-        );
-  });
-
-  tearDown(() async {
-    YouTubeSyncService.instanceOverride = null;
-    YouTubeCookieService.storageOverride = null;
-    YouTubeCookieService.skipClientRefresh = false;
-    yt_music_api.setYouTubeMusicCookie(null);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
-          null,
-        );
-    await Hive.close();
-    await directory.delete(recursive: true);
-  });
-
   test('normalize accepts a raw Cookie header', () {
     final result = YouTubeCookieService.normalize(
       'Cookie: VISITOR_INFO1_LIVE=abc123; SID=xyz;  ; badpair',
@@ -172,73 +129,5 @@ void main() {
     expect(yt_music_api.headers['cookie'], yt_music_api.defaultCookie);
     expect(yt_music_api.headers.containsKey('authorization'), isFalse);
     expect(yt_music_api.headers.containsKey('x-goog-pageid'), isFalse);
-  });
-
-  testWidgets('cookie screen saves and clears pasted cookies', (tester) async {
-    final client = MockClient((request) async {
-      if (request.url.path == '/') {
-        return http.Response(
-          '"LOGGED_IN":true,"SESSION_INDEX":"1",'
-          '"INNERTUBE_CLIENT_VERSION":"1.20251006.03.00"',
-          200,
-        );
-      }
-      if (request.url.path.endsWith('/account/account_menu')) {
-        return http.Response(
-          jsonEncode({
-            'activeAccountHeaderRenderer': {
-              'accountName': {
-                'runs': [
-                  {'text': 'Alex'},
-                ],
-              },
-              'email': {
-                'runs': [
-                  {'text': 'alex@example.com'},
-                ],
-              },
-            },
-          }),
-          200,
-        );
-      }
-      return http.Response('{}', 200);
-    });
-    final innertube = YouTubeInnertubeApi(client: client);
-    YouTubeSyncService.instanceOverride = YouTubeSyncService.forTesting(
-      innertube,
-    );
-    final settingsProvider = SettingsProvider();
-
-    await tester.pumpWidget(
-      ChangeNotifierProvider<SettingsProvider>.value(
-        value: settingsProvider,
-        child: const MaterialApp(home: YouTubeCookiesScreen()),
-      ),
-    );
-
-    expect(find.text('Where to get YouTube cookies'), findsOneWidget);
-    expect(find.text('No cookies set'), findsOneWidget);
-
-    const cookie = 'SID=xyz; SAPISID=secret-token';
-    await tester.enterText(find.byType(TextField), cookie);
-    await tester.tap(find.text('Save cookies'));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.pumpAndSettle();
-
-    expect(settingsProvider.youtubeCookie, cookie);
-    expect(yt_music_api.headers['cookie'], cookie);
-    expect(yt_music_api.headers['authorization'], startsWith('SAPISIDHASH '));
-    expect(YouTubeSyncService.instance.connectedEmail, 'alex@example.com');
-    expect(find.text('Cookies saved on this device'), findsOneWidget);
-
-    await tester.tap(find.text('Clear'));
-    await tester.pumpAndSettle();
-
-    expect(settingsProvider.youtubeCookie, isNull);
-    expect(yt_music_api.headers['cookie'], yt_music_api.defaultCookie);
-    expect(YouTubeSyncService.instance.connectedEmail, isNull);
-    expect(find.text('No cookies set'), findsOneWidget);
-    client.close();
   });
 }

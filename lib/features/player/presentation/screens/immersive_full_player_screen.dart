@@ -867,6 +867,9 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
   void _handleArtistTap() {
     final song = _playerProvider.currentSong;
     if (song == null) return;
+    final thumbnailUrl = song.thumbnails.isEmpty
+        ? ''
+        : song.thumbnails.first.url;
     if (song.artists.length == 1) {
       final artist = song.artists.first;
       Navigator.push(
@@ -877,11 +880,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
               artistId: artist.id,
               name: artist.name,
               thumbnails: [
-                ThumbnailFull(
-                  url: song.thumbnails.first.url,
-                  width: 0,
-                  height: 0,
-                ),
+                ThumbnailFull(url: thumbnailUrl, width: 0, height: 0),
               ],
               type: '',
             ),
@@ -915,11 +914,7 @@ class _ImmersiveFullPlayerScreenState extends State<ImmersiveFullPlayerScreen> {
               artistId: selected.id,
               name: selected.name,
               thumbnails: [
-                ThumbnailFull(
-                  url: song.thumbnails.first.url,
-                  width: 0,
-                  height: 0,
-                ),
+                ThumbnailFull(url: thumbnailUrl, width: 0, height: 0),
               ],
               type: '',
             ),

@@ -128,9 +128,11 @@ class PlayerUIState extends State<PlayerUI>
         final songId = currentSong.videoId;
         if (_lastBgColorSongId != songId) {
           _lastBgColorSongId = songId;
-          _playerService.updateBackgroundColor(
-            currentSong.thumbnails.first.url,
-          );
+          if (currentSong.thumbnails.isNotEmpty) {
+            _playerService.updateBackgroundColor(
+              currentSong.thumbnails.first.url,
+            );
+          }
           _favoriteSongProvider.setCurrentSong(currentSong);
         }
       }

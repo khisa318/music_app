@@ -292,7 +292,16 @@ class MusicSearch extends SearchDelegate<String> {
 
   Widget _buildThumbnail(dynamic song, QueueProvider queueProvider) {
     final playlistId = queueProvider.playlistId;
-    final thumbnailUrl = song.thumbnails.first.url;
+    final thumbnails = song.thumbnails;
+    final thumbnailUrl = thumbnails.isEmpty ? '' : thumbnails.first.url;
+    if (thumbnailUrl.isEmpty) {
+      return Image.asset(
+        'assets/app_icon.png',
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
+      );
+    }
 
     if (playlistId == 'local_music' || playlistId == 'downloaded_music') {
       if (thumbnailUrl.isNotEmpty) {

@@ -93,7 +93,16 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
 
   Widget _buildThumbnail(dynamic song, QueueProvider queueProvider) {
     final playlistId = queueProvider.playlistId;
-    final thumbnailUrl = song.thumbnails.first.url;
+    final thumbnails = song.thumbnails;
+    final thumbnailUrl = thumbnails.isEmpty ? '' : thumbnails.first.url;
+    if (thumbnailUrl.isEmpty) {
+      return Image.asset(
+        'assets/app_icon.png',
+        width: AppDimens.thumbnailDefault,
+        height: AppDimens.thumbnailDefault,
+        fit: BoxFit.cover,
+      );
+    }
 
     if (playlistId == 'local_music') {
       if (thumbnailUrl.isNotEmpty) {

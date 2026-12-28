@@ -304,8 +304,8 @@ class SearchScreenServices {
           .map(
             (t) => Thumbnail(
               url: t.url?.toString() ?? '',
-              width: _toInt(t.width, 1280),
-              height: _toInt(t.height, 720),
+              width: _thumbnailDimension(t, 'width', 1280),
+              height: _thumbnailDimension(t, 'height', 720),
             ),
           )
           .where((t) => t.url.isNotEmpty)
@@ -314,6 +314,18 @@ class SearchScreenServices {
       debugPrint('Thumbnail conversion failed: $e');
 
       return [];
+    }
+  }
+
+  int _thumbnailDimension(dynamic thumbnail, String property, int fallback) {
+    if (thumbnail is Map) {
+      return _toInt(thumbnail[property], fallback);
+    }
+    try {
+      final value = property == 'width' ? thumbnail.width : thumbnail.height;
+      return _toInt(value, fallback);
+    } on NoSuchMethodError {
+      return fallback;
     }
   }
 
