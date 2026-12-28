@@ -196,34 +196,14 @@ class YouTubeInnertubeApi implements YouTubeSyncApi {
       dataSyncId: dataSyncId,
       visitorData: visitorData,
       clientVersion: clientVersion,
-      loggedIn: false,
+      loggedIn: loggedIn,
     );
     if (!loggedIn) {
       return hints;
     }
 
-    final accountMenu = await _post(
-      'account/account_menu',
-      {},
-      cookie: activeCookie,
-      info: hints,
-    );
-    final account = _firstMap(accountMenu, 'activeAccountHeaderRenderer');
-    final name = _runsText(account?['accountName']);
-    final email = _runsText(account?['email']);
-
-    final info = YouTubeSessionInfo(
-      cookie: activeCookie,
-      authUser: authUser,
-      pageId: pageId,
-      dataSyncId: dataSyncId,
-      visitorData: visitorData,
-      clientVersion: clientVersion,
-      displayName: name.isEmpty ? null : name,
-      email: email.isEmpty ? null : email,
-    );
-    setSession(info);
-    return info;
+    setSession(hints);
+    return hints;
   }
 
   @override

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
@@ -63,20 +64,90 @@ class SpotifyAuthService {
       await _secureStorage.read(key: _sessionCookieKey) != null ||
       await _secureStorage.read(key: _refreshTokenKey) != null;
 
-  static String? extractSpDcCookie(String cookieHeader) {
-    for (final part in cookieHeader.split(';')) {
-      final separator = part.indexOf('=');
-      if (separator < 0 || part.substring(0, separator).trim() != 'sp_dc') {
+  static String? extractSpDcCookie(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) return null;
+
+    String? validValue(Object? value) {
+      if (value is! String) return null;
+      final trimmed = value.trim();
+      if (trimmed.isEmpty ||
+          trimmed.contains('\r') ||
+          trimmed.contains('\n') ||
+          trimmed.contains(';')) {
+        return null;
+      }
+      return trimmed;
+    }
+
+    String? fromJsonItem(Object? item) {
+      if (item is! Map ||
+          item['name']?.toString() != 'sp_dc' ||
+          !_isSpotifyDomain(item['domain']?.toString())) {
+        return null;
+      }
+      return validValue(item['value']);
+    }
+
+    if (text.startsWith('[') || text.startsWith('{')) {
+      try {
+        final decoded = jsonDecode(text);
+        if (decoded is Map && decoded['sp_dc'] is String) {
+          final directValue = validValue(decoded['sp_dc']);
+          if (directValue != null) return directValue;
+        }
+        final items = decoded is List
+            ? decoded
+            : decoded is Map && decoded['cookies'] is List
+            ? decoded['cookies'] as List
+            : const <Object?>[];
+        for (final item in items) {
+          final value = fromJsonItem(item);
+          if (value != null) return value;
+        }
+      } on FormatException {
+        // Continue with cookie-header and Netscape parsing.
+      }
+    }
+
+    for (final line in text.split(RegExp(r'[\r\n]+'))) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty ||
+          (trimmed.startsWith('#') && !trimmed.startsWith('#HttpOnly_'))) {
         continue;
       }
 
-      final value = part.substring(separator + 1).trim();
-      if (value.isEmpty || value.contains('\r') || value.contains('\n')) {
-        return null;
+      if (trimmed.contains('\t')) {
+        final columns = trimmed.split('\t');
+        if (columns.length >= 7 &&
+            _isSpotifyDomain(
+              columns[0].replaceFirst('#HttpOnly_', '').trim(),
+            ) &&
+            columns[5].trim() == 'sp_dc') {
+          final value = validValue(columns[6]);
+          if (value != null) return value;
+        }
+        continue;
       }
-      return value;
+
+      final cookieLine = trimmed.toLowerCase().startsWith('cookie:')
+          ? trimmed.substring('cookie:'.length).trim()
+          : trimmed;
+      for (final part in cookieLine.split(';')) {
+        final separator = part.indexOf('=');
+        if (separator <= 0 || part.substring(0, separator).trim() != 'sp_dc') {
+          continue;
+        }
+        return validValue(part.substring(separator + 1));
+      }
     }
     return null;
+  }
+
+  static bool _isSpotifyDomain(String? domain) {
+    final normalized = domain?.toLowerCase().replaceFirst(RegExp(r'^\.'), '');
+    return normalized == 'spotify.com' ||
+        (normalized?.endsWith('.spotify.com') ?? false);
   }
 
   Future<void> connectWithCookie(String cookieHeader) async {

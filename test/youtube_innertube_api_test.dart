@@ -43,35 +43,6 @@ void main() {
             200,
           );
         }
-        if (request.url.path.endsWith('/account/account_menu')) {
-          expect(request.headers['cookie'], _testCookie);
-          expect(request.headers['authorization'], startsWith('SAPISIDHASH '));
-          expect(request.headers['x-goog-authuser'], '1');
-          expect(request.headers['x-goog-pageid'], 'page-7');
-          expect(request.headers['x-goog-visitor-id'], 'visitor-7');
-          expect(request.headers['x-youtube-client-version'], '1.9.9');
-          expect(
-            (_body(request)['context']['client'] as Map)['clientVersion'],
-            '1.9.9',
-          );
-          return http.Response(
-            jsonEncode({
-              'activeAccountHeaderRenderer': {
-                'accountName': {
-                  'runs': [
-                    {'text': 'Alex'},
-                  ],
-                },
-                'email': {
-                  'runs': [
-                    {'text': 'alex@example.com'},
-                  ],
-                },
-              },
-            }),
-            200,
-          );
-        }
         return http.Response('{}', 404);
       });
       final api = YouTubeInnertubeApi(client: client);
@@ -80,8 +51,8 @@ void main() {
 
       expect(info, isNotNull);
       expect(info!.loggedIn, isTrue);
-      expect(info.email, 'alex@example.com');
-      expect(info.displayName, 'Alex');
+      expect(info.email, isNull);
+      expect(info.displayName, isNull);
       expect(info.authUser, '1');
       expect(info.pageId, 'page-7');
       expect(info.dataSyncId, 'sync-7');
@@ -90,7 +61,7 @@ void main() {
       expect(api.session, info);
       expect(yt_music_api.headers['x-goog-pageid'], 'page-7');
       expect(yt_music_api.headers['authorization'], startsWith('SAPISIDHASH '));
-      expect(requests, hasLength(2));
+      expect(requests, hasLength(1));
       client.close();
     },
   );
@@ -432,18 +403,7 @@ void main() {
       if (request.url.path == '/') {
         return http.Response('"LOGGED_IN":true', 200);
       }
-      return http.Response(
-        jsonEncode({
-          'activeAccountHeaderRenderer': {
-            'email': {
-              'runs': [
-                {'text': 'alex@example.com'},
-              ],
-            },
-          },
-        }),
-        200,
-      );
+      return http.Response('{}', 404);
     });
     final api = YouTubeInnertubeApi(client: client);
     final sync = YouTubeSyncService.forTesting(api);
@@ -451,8 +411,8 @@ void main() {
     final info = await sync
         .connectWithCookie(_testCookie)
         .timeout(const Duration(seconds: 3));
-    expect(info.email, 'alex@example.com');
-    expect(sync.connectedEmail, 'alex@example.com');
+    expect(info.email, isNull);
+    expect(sync.connectedEmail, 'YouTube session');
     client.close();
   });
 

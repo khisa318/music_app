@@ -7,6 +7,7 @@ import '../../../../core/services/spotify_auth_service.dart';
 import '../../../../core/services/spotify_playlist_import_service.dart';
 import '../../../../core/services/spotify_playlist_service.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
+import 'spotify_cookies_screen.dart';
 import 'spotify_login_screen.dart';
 
 class SpotifyAccountScreen extends StatefulWidget {
@@ -128,6 +129,35 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
       if (!mounted) return;
       setState(() {
         _message = 'Could not disconnect Spotify: $error';
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _pasteCookies() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      final connected = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => const SpotifyCookiesScreen()),
+      );
+      if (connected != true || !mounted) return;
+      final loaded = await _loadLibrary();
+      if (!mounted || !loaded) return;
+      setState(() {
+        _message = 'Spotify connected. Choose a playlist to import.';
+        _messageIsError = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = SpotifyAuthService.describeError(error);
         _messageIsError = true;
       });
     } finally {
@@ -258,12 +288,23 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
                   ),
                   const SizedBox(height: 16),
                   if (!_connected)
-                    FilledButton.icon(
-                      onPressed: _initializing || _busy || !_auth.isConfigured
-                          ? null
-                          : _connect,
-                      icon: const Icon(Icons.login_rounded),
-                      label: const Text('Connect Spotify'),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: _initializing || _busy ? null : _connect,
+                          icon: const Icon(Icons.login_rounded),
+                          label: const Text('Sign in to Spotify'),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: _initializing || _busy
+                              ? null
+                              : _pasteCookies,
+                          icon: const Icon(Icons.cookie_outlined),
+                          label: const Text('Paste browser cookies'),
+                        ),
+                      ],
                     )
                   else
                     TextButton.icon(
