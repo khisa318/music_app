@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
@@ -14,7 +13,7 @@ class SpotifyCookiesScreen extends StatefulWidget {
 
 class _SpotifyCookiesScreenState extends State<SpotifyCookiesScreen> {
   final _controller = TextEditingController();
-  bool _obscure = true;
+  bool _obscure = false;
   bool _saving = false;
   String? _error;
 
@@ -51,22 +50,12 @@ class _SpotifyCookiesScreenState extends State<SpotifyCookiesScreen> {
     }
   }
 
-  Future<void> _openSpotify() async {
-    final opened = await launchUrl(
-      Uri.parse('https://open.spotify.com/'),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!opened && mounted) {
-      setState(() => _error = 'Could not open Spotify in your browser.');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Spotify browser cookies'),
+        title: const Text('Paste Spotify cookies'),
         backgroundColor: Colors.transparent,
       ),
       body: SafeArea(
@@ -74,10 +63,8 @@ class _SpotifyCookiesScreenState extends State<SpotifyCookiesScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(
-              'Paste a Spotify Cookie header, Netscape cookies.txt, or JSON '
-              'export from a browser signed in to Spotify. MusiX extracts and '
-              'stores only the sp_dc session cookie in encrypted device '
-              'storage.',
+              'Paste a Spotify browser export. Cookie headers, JSON, and '
+              'Netscape cookies.txt are supported.',
               style: ImmersiveTokens.body.copyWith(
                 color: ImmersiveTokens.textSecondary,
               ),
@@ -92,7 +79,7 @@ class _SpotifyCookiesScreenState extends State<SpotifyCookiesScreen> {
                     controller: _controller,
                     obscureText: _obscure,
                     maxLines: _obscure ? 1 : 8,
-                    minLines: _obscure ? 1 : 4,
+                    minLines: _obscure ? 1 : 5,
                     keyboardType: TextInputType.multiline,
                     textInputAction: TextInputAction.newline,
                     autocorrect: false,
@@ -101,12 +88,29 @@ class _SpotifyCookiesScreenState extends State<SpotifyCookiesScreen> {
                       fontFamily: 'monospace',
                     ),
                     decoration: InputDecoration(
-                      hintText:
-                          'Cookie: sp_dc=...\n'
-                          'or paste a Spotify cookies.txt / JSON export',
+                      hintText: 'Paste cookie export here',
                       hintStyle: ImmersiveTokens.caption.copyWith(
                         color: ImmersiveTokens.textTertiary,
                       ),
+                      filled: true,
+                      fillColor: ImmersiveTokens.raisedSurface,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: ImmersiveTokens.separator,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: ImmersiveTokens.separator,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: Colors.white),
+                      ),
+                      contentPadding: const EdgeInsets.all(14),
                       suffixIcon: IconButton(
                         tooltip: _obscure ? 'Show cookies' : 'Hide cookies',
                         icon: Icon(
@@ -146,20 +150,10 @@ class _SpotifyCookiesScreenState extends State<SpotifyCookiesScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Export the cookies locally from a browser already signed in to '
-              'Spotify, then paste the full export here. Cookie exports grant '
-              'account access: never share them. If a cookie was exposed, sign '
-              'out everywhere in Spotify and reconnect with a new session.',
+              'Only the sp_dc session cookie is stored encrypted on this '
+              'device. Don’t share your cookie export.',
               style: ImmersiveTokens.caption.copyWith(
                 color: ImmersiveTokens.textSecondary,
-              ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _openSpotify,
-                icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                label: const Text('Open Spotify in browser'),
               ),
             ),
           ],

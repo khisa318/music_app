@@ -191,7 +191,7 @@ class _CreatePlaylistBottomSheetState extends State<CreatePlaylistBottomSheet>
     final SpotifyPlaylist playlist;
     try {
       final auth = SpotifyAuthService.instance;
-      final accessToken = auth.isConfigured ? await auth.accessToken() : null;
+      final accessToken = await auth.accessToken();
       playlist = accessToken == null
           ? await _spotifyService.getPlaylist(playlistId)
           : await _spotifyService.getAuthenticatedPlaylist(
@@ -224,6 +224,10 @@ class _CreatePlaylistBottomSheetState extends State<CreatePlaylistBottomSheet>
           );
           break;
       }
+      return;
+    } on SpotifyAuthException catch (error) {
+      if (!mounted) return;
+      AppSnackBar.showError(context, SpotifyAuthService.describeError(error));
       return;
     }
 
