@@ -254,6 +254,105 @@ class ImmersiveHomeCardGrid extends StatelessWidget {
   }
 }
 
+class ImmersiveHomeMixGrid extends StatelessWidget {
+  const ImmersiveHomeMixGrid({super.key, required this.cards, this.title = ''});
+
+  final List<ImmersiveHomeCard> cards;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    if (cards.isEmpty) return const SizedBox.shrink();
+    final accent = _accentOf(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (title.isNotEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              ImmersiveTokens.gutter,
+              16,
+              ImmersiveTokens.gutter,
+              8,
+            ),
+            child: Text(title, style: ImmersiveTokens.title),
+          ),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(
+            horizontal: ImmersiveTokens.gutter,
+          ),
+          itemCount: cards.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 14,
+            mainAxisExtent: 146,
+          ),
+          itemBuilder: (context, index) {
+            final card = cards[index];
+            return Semantics(
+              button: true,
+              label: '${card.title}, ${card.subtitle}',
+              child: GestureDetector(
+                onTap: card.onTap,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          ImmersiveTokens.coverMediumRadius,
+                        ),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _Artwork(
+                              url: card.imageUrl,
+                              size: double.infinity,
+                              borderRadius: BorderRadius.circular(
+                                ImmersiveTokens.coverMediumRadius,
+                              ),
+                            ),
+                            if (card.icon != null)
+                              ColoredBox(
+                                color: accent.withValues(alpha: 0.18),
+                                child: Icon(card.icon, color: accent, size: 30),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      card.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ImmersiveTokens.body.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (card.subtitle.isNotEmpty)
+                      Text(
+                        card.subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ImmersiveTokens.caption,
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
 class ImmersiveHeroCarousel extends StatefulWidget {
   const ImmersiveHeroCarousel({
     super.key,

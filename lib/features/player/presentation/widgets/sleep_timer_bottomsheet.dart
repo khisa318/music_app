@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -19,6 +20,32 @@ class SleepTimerBottomSheet extends StatefulWidget {
 
 class _SleepTimerBottomSheetState extends State<SleepTimerBottomSheet> {
   Duration _selectedDuration = const Duration(minutes: 30);
+  final TextEditingController _durationController = TextEditingController(
+    text: '30',
+  );
+  bool _useHours = false;
+
+  bool get _canSetTimer {
+    final value = int.tryParse(_durationController.text);
+    if (value == null || value <= 0) return false;
+    return _useHours ? value <= 24 : value <= 1440;
+  }
+
+  @override
+  void dispose() {
+    _durationController.dispose();
+    super.dispose();
+  }
+
+  void _selectDuration(Duration duration) {
+    setState(() {
+      _selectedDuration = duration;
+      _useHours = duration.inMinutes >= 60 && duration.inMinutes % 60 == 0;
+      _durationController.text = _useHours
+          ? '${duration.inHours}'
+          : '${duration.inMinutes}';
+    });
+  }
 
   Color getTextColorForBackground(Color backgroundColor) {
     return backgroundColor.computeLuminance() > 0.5
@@ -141,159 +168,95 @@ class _SleepTimerBottomSheetState extends State<SleepTimerBottomSheet> {
             activeThumbColor: accentColor,
           ),
           const SizedBox(height: AppDimens.spacingXxl),
-          GestureDetector(
-            onTap: () async {
-              final initialTime = TimeOfDay(
-                hour: _selectedDuration.inHours,
-                minute: _selectedDuration.inMinutes.remainder(60),
-              );
-              final picked = await showTimePicker(
-                context: context,
-                initialTime: initialTime,
-                initialEntryMode: TimePickerEntryMode.dialOnly,
-                helpText: 'select_duration'.tr(),
-                builder: (context, child) {
-                  final mediaQuery = MediaQuery.of(context);
-                  return MediaQuery(
-                    data: mediaQuery.copyWith(alwaysUse24HourFormat: true),
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        colorScheme: Theme.of(context).colorScheme.copyWith(
-                          primary: accentColor,
-                          onPrimary: getTextColorForBackground(accentColor),
-                          surface: MainScreenColors.getSurfaceColor(isDarkMode),
-                          onSurface: MainScreenColors.getTextColor(isDarkMode),
-                        ),
-                      ),
-                      child: child!,
-                    ),
-                  );
-                },
-              );
-              if (picked != null) {
-                setState(() {
-                  _selectedDuration = Duration(
-                    hours: picked.hour,
-                    minutes: picked.minute,
-                  );
-                });
-              }
-            },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                vertical: AppDimens.spacingXxl,
-                horizontal: AppDimens.spacingXxl,
-              ),
-              decoration: BoxDecoration(
-                color: MainScreenColors.getTextColor(
-                  isDarkMode,
-                ).withValues(alpha: AppDimens.opacitySubtle),
-                borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-                border: Border.all(
-                  color: accentColor.withValues(
-                    alpha: AppDimens.opacityOverlay,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              'select_duration'.tr(),
+              style: AppTextStyles.subtitle(
+                isDarkMode: isDarkMode,
+              ).copyWith(color: MainScreenColors.getTextColor(isDarkMode)),
+            ),
+          ),
+          const SizedBox(height: AppDimens.spacingMd),
+          Wrap(
+            spacing: AppDimens.spacingSm,
+            runSpacing: AppDimens.spacingSm,
+            children: [
+              for (final preset in const [
+                Duration(minutes: 15),
+                Duration(minutes: 30),
+                Duration(minutes: 45),
+                Duration(hours: 1),
+                Duration(hours: 2),
+              ])
+                ChoiceChip(
+                  label: Text(
+                    preset.inMinutes < 60
+                        ? '${preset.inMinutes} min'
+                        : '${preset.inHours} hr',
                   ),
-                  width: AppDimens.borderWidthThin,
+                  selected: _selectedDuration == preset,
+                  selectedColor: accentColor.withValues(alpha: 0.24),
+                  onSelected: (_) => _selectDuration(preset),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppDimens.spacingLg),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _durationController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  onChanged: (value) {
+                    final amount = int.tryParse(value);
+                    setState(() {
+                      _selectedDuration = Duration(
+                        minutes: amount == null
+                            ? 0
+                            : amount * (_useHours ? 60 : 1),
+                      );
+                    });
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Custom duration',
+                    hintText: _useHours ? '1' : '30',
+                    suffixText: _useHours ? 'hr' : 'min',
+                    errorText: _canSetTimer ? null : 'Enter a valid duration',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+                    ),
+                  ),
                 ),
               ),
-              child: Column(
-                children: [
-                  Text(
-                    'select_duration'.tr(),
-                    style: AppTextStyles.caption(isDarkMode: isDarkMode)
-                        .copyWith(
-                          color: MainScreenColors.getTextColor(
-                            isDarkMode,
-                          ).withValues(alpha: AppDimens.opacityMuted),
-                        ),
+              const SizedBox(width: AppDimens.spacingSm),
+              ToggleButtons(
+                isSelected: [!_useHours, _useHours],
+                borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+                selectedColor: getTextColorForBackground(accentColor),
+                fillColor: accentColor,
+                onPressed: (index) {
+                  setState(() {
+                    _useHours = index == 1;
+                    final amount = int.tryParse(_durationController.text) ?? 30;
+                    _selectedDuration = Duration(
+                      minutes: amount * (_useHours ? 60 : 1),
+                    );
+                  });
+                },
+                children: const [
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text('min'),
                   ),
-                  const SizedBox(height: AppDimens.spacingSm),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        _selectedDuration.inHours.toString().padLeft(2, '0'),
-                        style: AppTextStyles.displayLg(
-                          isDarkMode: isDarkMode,
-                        ).copyWith(color: accentColor),
-                      ),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          bottom: AppDimens.spacingSmMd,
-                          start: AppDimens.spacingXxs,
-                          end: AppDimens.spacingXxs,
-                        ),
-                        child: Text(
-                          ':',
-                          style: AppTextStyles.titleLg(isDarkMode: isDarkMode)
-                              .copyWith(
-                                color: MainScreenColors.getTextColor(
-                                  isDarkMode,
-                                ).withValues(alpha: AppDimens.opacityMuted),
-                              ),
-                        ),
-                      ),
-                      Text(
-                        _selectedDuration.inMinutes
-                            .remainder(60)
-                            .toString()
-                            .padLeft(2, '0'),
-                        style: AppTextStyles.displayLg(
-                          isDarkMode: isDarkMode,
-                        ).copyWith(color: accentColor),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppDimens.spacingXs),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: AppDimens.spacing4Xl + AppDimens.spacingXxl,
-                        child: Center(
-                          child: Text(
-                            'hrs',
-                            style: AppTextStyles.caption(isDarkMode: isDarkMode)
-                                .copyWith(
-                                  color: MainScreenColors.getTextColor(
-                                    isDarkMode,
-                                  ).withValues(alpha: AppDimens.opacitySemi),
-                                ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(
-                        width: AppDimens.spacingMd + AppDimens.spacingXxs,
-                      ),
-                      SizedBox(
-                        width: AppDimens.spacing4Xl + AppDimens.spacingXxl,
-                        child: Center(
-                          child: Text(
-                            'min',
-                            style: AppTextStyles.caption(isDarkMode: isDarkMode)
-                                .copyWith(
-                                  color: MainScreenColors.getTextColor(
-                                    isDarkMode,
-                                  ).withValues(alpha: AppDimens.opacitySemi),
-                                ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppDimens.spacingSm),
-                  Icon(
-                    Icons.edit_outlined,
-                    size: AppDimens.iconSm,
-                    color: accentColor.withValues(
-                      alpha: AppDimens.opacityMuted,
-                    ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text('hr'),
                   ),
                 ],
               ),
-            ),
+            ],
           ),
           const SizedBox(height: AppDimens.spacingXxxl),
           Row(
@@ -301,13 +264,15 @@ class _SleepTimerBottomSheetState extends State<SleepTimerBottomSheet> {
             children: [
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () {
-                    playerProvider.startSleepTimer(
-                      _selectedDuration,
-                      fade: settingsProvider.sleepTimerFadeEnabled,
-                    );
-                    Navigator.pop(context);
-                  },
+                  onPressed: _canSetTimer
+                      ? () {
+                          playerProvider.startSleepTimer(
+                            _selectedDuration,
+                            fade: settingsProvider.sleepTimerFadeEnabled,
+                          );
+                          Navigator.pop(context);
+                        }
+                      : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: accentColor,
                     foregroundColor: getTextColorForBackground(accentColor),

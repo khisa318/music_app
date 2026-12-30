@@ -115,6 +115,31 @@ void main() {
     expect(opened, isTrue);
   });
 
+  testWidgets('Immersive mix grid shows three columns', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 400,
+          child: ImmersiveHomeMixGrid(
+            title: 'Daily Mix',
+            cards: List.generate(
+              9,
+              (index) =>
+                  ImmersiveHomeCard(title: 'Mix ${index + 1}', imageUrl: ''),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    final delegate =
+        grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    expect(delegate.crossAxisCount, 3);
+    expect(delegate.mainAxisExtent, 146);
+    expect(find.text('Mix 9'), findsOneWidget);
+  });
+
   testWidgets('Immersive hero carousel shows featured card', (tester) async {
     await tester.pumpWidget(
       _wrap(

@@ -11,9 +11,11 @@ import '../../../../core/models/song_model.dart';
 import '../../../../core/providers/favorite_artist_provider.dart';
 import '../../../../core/providers/favorite_song_provider.dart';
 import '../../../../core/providers/player_provider.dart';
+import '../../../../core/services/spotify_auth_service.dart';
+import '../../../../core/services/spotify_playlist_import_service.dart';
+import '../../../../core/services/spotify_playlist_service.dart';
 import '../../../../core/services/spotify_sync_service.dart';
 import '../../../../core/services/youtube_sync_service.dart';
-import '../../data/services/daily_mix_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/content_router.dart';
 import '../../../../shared/components/app_snackbar.dart';
@@ -51,7 +53,7 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
   bool _collapsed = false;
   bool _coversLoadScheduled = false;
   bool _mixesLoading = false;
-  List<DailyMix> _dailyMixes = [];
+  List<SpotifyPlaylist> _spotifyDailyMixes = const [];
   Timer? _mixesRefreshTimer;
 
   @override
@@ -144,7 +146,7 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
     await Future.wait(futures);
     if (!mounted) return;
     _scheduleCoversLoad();
-    await _loadDailyMixes(force: true);
+    await _loadDailyMixes();
   }
 
   String _translateWithFallback(String key) {
@@ -299,7 +301,11 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
   ) {
     return home.carouselSections.where((section) {
       final title = _sectionTitleOf(section).toLowerCase();
-      if (title.contains('india') || title.contains('all hits')) return false;
+      if (title.contains('india') ||
+          title.contains('all hits') ||
+          title.contains('mix')) {
+        return false;
+      }
 
       return _contentsOf(section).any(
         (content) =>
@@ -330,25 +336,30 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
         .toList();
   }
 
-  static const int _quickAccessLimit = 12;
-
-  Future<void> _loadDailyMixes({bool force = false}) async {
+  Future<void> _loadDailyMixes() async {
     if (_mixesLoading) return;
     _mixesLoading = true;
     try {
-      final library = context.read<PlaylistAlbumLibraryProvider>();
-      final recentSongs = context.read<PlayerProvider>().lastPlayedSongs;
-      final seedSongs = await DailyMixService.collectSeedSongs(
-        library,
-        recentSongs,
-      );
-      final mixes = await DailyMixService().ensureDailyMixes(
-        seedSongs,
-        force: force,
-      );
+      final tokens = await SpotifyAuthService.instance.tokens();
+      final mixes = tokens == null
+          ? const <SpotifyPlaylist>[]
+          : await SpotifyPlaylistService().getCurrentUserPlaylists(
+              accessToken: tokens.accessToken,
+              clientToken: tokens.clientToken,
+            );
       if (!mounted) return;
-      setState(() => _dailyMixes = mixes);
-    } catch (_) {
+      final seen = <String>{};
+      setState(() {
+        _spotifyDailyMixes = mixes
+            .where(
+              (playlist) =>
+                  playlist.name.toLowerCase().contains('daily mix') &&
+                  seen.add(playlist.id),
+            )
+            .toList();
+      });
+    } catch (error) {
+      debugPrint('Could not load Spotify Daily Mix playlists: $error');
     } finally {
       _mixesLoading = false;
     }
@@ -356,63 +367,58 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
 
   List<ImmersiveHomeCard> _quickAccessCards(
     PlaylistAlbumLibraryProvider library,
-    bool hasLikedSongs,
   ) {
+    final cards = _importedPlaylistCards(library);
+    cards.add(
+      ImmersiveHomeCard(
+        title: 'create_playlist'.tr(),
+        imageUrl: '',
+        icon: Icons.add_rounded,
+        onTap: () => unawaited(_createPlaylist()),
+      ),
+    );
+    return cards;
+  }
+
+  List<ImmersiveHomeCard> _dailyMixCards(HomeScreenProvider home) {
     final cards = <ImmersiveHomeCard>[];
-
-    for (final mix in _dailyMixes.take(3)) {
-      final title = 'daily_mix_number'.tr(args: ['${mix.index}']);
-      cards.add(
-        ImmersiveHomeCard(
-          title: title,
-          imageUrl: mix.thumbnailUrl,
-          onTap: () => _openLocalPlaylist(mix.id, title, mix.thumbnailUrl),
-        ),
-      );
+    final seen = <String>{};
+    for (final section in home.homeSections) {
+      final sectionName = _sectionTitleOf(section);
+      final sectionIsMix = sectionName.toLowerCase().contains('mix');
+      for (final content in _contentsOf(section)) {
+        if (!_typeOf(content).contains('playlist')) continue;
+        final title = _nameOf(content);
+        if (!sectionIsMix && !title.toLowerCase().contains('mix')) continue;
+        final id = content.playlistId?.toString() ?? title;
+        if (!seen.add('youtube:$id')) continue;
+        cards.add(
+          ImmersiveHomeCard(
+            title: title,
+            subtitle: 'YouTube Music',
+            imageUrl: _artworkUrlOf(content),
+            onTap: () => _openContent(content),
+          ),
+        );
+      }
     }
 
-    if (hasLikedSongs) {
+    for (final playlist in _spotifyDailyMixes) {
+      if (!seen.add('spotify:${playlist.id}')) continue;
       cards.add(
         ImmersiveHomeCard(
-          title: 'liked_songs'.tr(),
-          imageUrl: '',
-          icon: Icons.favorite_rounded,
-          onTap: () => _openLocalPlaylist('liked_songs', 'liked_songs'.tr()),
-        ),
-      );
-    }
-
-    final remaining = _quickAccessLimit - cards.length;
-    if (remaining > 0) {
-      cards.addAll(_importedPlaylistCards(library, remaining));
-    }
-    if (cards.length < _quickAccessLimit) {
-      cards.add(
-        ImmersiveHomeCard(
-          title: 'create_playlist'.tr(),
-          imageUrl: '',
-          icon: Icons.add_rounded,
-          onTap: () => unawaited(_createPlaylist()),
+          title: playlist.name,
+          subtitle: 'Spotify',
+          imageUrl: playlist.thumbnail ?? '',
+          onTap: () => unawaited(_openSpotifyDailyMix(playlist)),
         ),
       );
     }
     return cards;
   }
 
-  List<ImmersiveHomeCard> _dailyMixCards() {
-    return _dailyMixes.map((mix) {
-      final title = 'daily_mix_number'.tr(args: ['${mix.index}']);
-      return ImmersiveHomeCard(
-        title: title,
-        imageUrl: mix.thumbnailUrl,
-        onTap: () => _openLocalPlaylist(mix.id, title, mix.thumbnailUrl),
-      );
-    }).toList();
-  }
-
   List<ImmersiveHomeCard> _importedPlaylistCards(
     PlaylistAlbumLibraryProvider library,
-    int limit,
   ) {
     final entries =
         <
@@ -477,18 +483,6 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
         ),
       );
     }
-    for (final album in library.savedAlbums) {
-      add(
-        key: 'album',
-        title: (album['name'] ?? album['title'] ?? '').toString(),
-        imageUrl: (album['thumbnail'] ?? '').toString(),
-        timestamp: (album['saved_at'] as num?)?.toInt() ?? 0,
-        onOpen: () => _openRecentPlaylist(
-          Map<String, dynamic>.from(album)..['isPlaylist'] = false,
-        ),
-      );
-    }
-
     entries.sort((a, b) {
       final imported = (b.isImported ? 1 : 0).compareTo(a.isImported ? 1 : 0);
       return imported != 0 ? imported : b.timestamp.compareTo(a.timestamp);
@@ -504,9 +498,58 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
           onTap: entry.onOpen,
         ),
       );
-      if (cards.length >= limit) break;
     }
     return cards;
+  }
+
+  Future<void> _openSpotifyDailyMix(SpotifyPlaylist summary) async {
+    final library = context.read<PlaylistAlbumLibraryProvider>();
+    final imported = library.importedSpotifyPlaylists
+        .where(
+          (playlist) => playlist['spotifyPlaylistId']?.toString() == summary.id,
+        )
+        .firstOrNull;
+    if (imported != null) {
+      _openCreatedPlaylist(imported);
+      return;
+    }
+
+    try {
+      final tokens = await SpotifyAuthService.instance.tokens();
+      if (tokens == null) {
+        if (mounted) {
+          AppSnackBar.showError(
+            context,
+            'Connect Spotify to import this Daily Mix.',
+          );
+        }
+        return;
+      }
+      final playlist = await SpotifyPlaylistService().getAuthenticatedPlaylist(
+        playlistId: summary.id,
+        accessToken: tokens.accessToken,
+        clientToken: tokens.clientToken,
+      );
+      final result = await const SpotifyPlaylistImportService().importPlaylist(
+        playlist,
+        library,
+      );
+      if (!mounted) return;
+      if (result.emptyMatch) {
+        AppSnackBar.showError(context, 'No songs could be matched.');
+        return;
+      }
+      _openLocalPlaylist(
+        result.playlistName,
+        playlist.name,
+        playlist.thumbnail ?? '',
+      );
+    } catch (error) {
+      debugPrint('Could not open Spotify Daily Mix "${summary.name}": $error');
+      if (mounted) {
+        AppSnackBar.showError(context, 'Could not open this Spotify mix.');
+      }
+    }
   }
 
   void _openLocalPlaylist(
@@ -527,45 +570,6 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
       ),
     );
   }
-
-  List<ImmersiveHomeCard> _recentMediaCards(
-    List<Map<String, dynamic>> playlists,
-    List<SongInfo> songs,
-    String? playingSongId,
-  ) {
-    final cards = <ImmersiveHomeCard>[];
-    for (var index = 0; index < 6; index++) {
-      if (index < playlists.length) {
-        final playlist = playlists[index];
-        cards.add(
-          ImmersiveHomeCard(
-            title: (playlist['name'] ?? playlist['title'] ?? '').toString(),
-            imageUrl: (playlist['thumbnailUrl'] ?? playlist['thumbnail'] ?? '')
-                .toString(),
-            onTap: () => _openRecentPlaylist(playlist),
-          ),
-        );
-      }
-      if (index < songs.length) {
-        final song = songs[index];
-        cards.add(
-          ImmersiveHomeCard(
-            title: song.name,
-            imageUrl: _songArtwork(song),
-            isPlaying: playingSongId == song.videoId,
-            onTap: () => unawaited(
-              _playSong(song, 'recently_played', 'recently_played'.tr()),
-            ),
-            onLongPress: () => _showSongOptions(song),
-          ),
-        );
-      }
-    }
-    return cards;
-  }
-
-  String _songArtwork(SongInfo song) =>
-      song.thumbnails.isEmpty ? '' : song.thumbnails.last.url;
 
   Future<void> _createPlaylist() async {
     final result = await showImmersiveModalBottomSheet<dynamic>(
@@ -775,28 +779,20 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
 
     final playingSongId = player.currentSong?.videoId;
     final accent = context.accentColor;
-    final favorites = context.watch<FavoriteSongProvider>();
-
-    if (_dailyMixes.isEmpty &&
-        !_mixesLoading &&
-        player.lastPlayedSongs.isNotEmpty) {
-      unawaited(_loadDailyMixes());
-    }
-
     final sections = _sectionsForFacet(home, _facet);
     final recentPlayedSongs = player.lastPlayedSongs
         .map(SongInfo.fromHistoryMap)
         .whereType<SongInfo>()
-        .take(8)
+        .take(4)
         .toList();
-    final quickAccessCards = _quickAccessCards(
-      playlistLibrary,
-      favorites.likedSongs.isNotEmpty,
-    );
-    final recentMediaCards = _recentMediaCards(
-      player.recentPlaylists,
+    final quickAccessCards = _quickAccessCards(playlistLibrary);
+    final dailyMixCards = _dailyMixCards(home);
+    final recentMediaCards = _songCards(
       recentPlayedSongs,
-      playingSongId,
+      playlistId: 'recently_played',
+      playlistName: 'recently_played'.tr(),
+      playingSongId: playingSongId,
+      limit: 4,
     );
 
     return Scaffold(
@@ -865,11 +861,11 @@ class _ImmersiveHomeScreenState extends State<ImmersiveHomeScreen> {
               ),
             if (_facet == ImmersiveHomeFacet.all ||
                 _facet == ImmersiveHomeFacet.music) ...[
-              if (_dailyMixes.isNotEmpty)
+              if (dailyMixCards.isNotEmpty)
                 SliverToBoxAdapter(
-                  child: ImmersiveHomeShelf(
+                  child: ImmersiveHomeMixGrid(
                     title: 'daily_mix'.tr(),
-                    cards: _dailyMixCards(),
+                    cards: dailyMixCards,
                   ),
                 ),
               if (home.isHomeSectionsLoading && home.homeSections.isEmpty)

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
+import 'dart:ui' as ui;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,6 @@ import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
-import '../../../../core/utils/rtl_utils.dart';
 import '../../../../core/widgets/glass_modal.dart';
 
 /// A single word (or syllable) inside a lyric line. Word timings are only
@@ -618,10 +618,7 @@ class _LyricsDisplayState extends State<LyricsDisplay>
         return Opacity(
           opacity: v,
           child: Transform.translate(
-            offset: Offset(
-              (isRtl(context) ? -18 : 18) * (1 - v),
-              24 * (1 - v),
-            ),
+            offset: Offset(18 * (1 - v), 24 * (1 - v)),
             child: Transform.scale(
               scale: 0.972 + 0.028 * v,
               child: ImageFiltered(
@@ -1060,14 +1057,17 @@ class _LyricsDisplayState extends State<LyricsDisplay>
       ],
     );
 
-    return widget.embedded
-        ? content
-        : ClipRRect(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppDimens.radiusXxxl),
+    return Directionality(
+      textDirection: ui.TextDirection.ltr,
+      child: widget.embedded
+          ? content
+          : ClipRRect(
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppDimens.radiusXxxl),
+              ),
+              child: content,
             ),
-            child: content,
-          );
+    );
   }
 
   @override

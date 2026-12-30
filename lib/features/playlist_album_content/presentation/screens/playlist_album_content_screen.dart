@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -18,10 +20,19 @@ import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/providers/download_provider.dart' as dp;
 import '../../../../core/providers/favorite_song_provider.dart';
 import '../../../../core/services/related_song_service.dart';
+import '../../../../core/utils/palette_generator.dart';
 import '../../data/providers/playlist_album_content_provider.dart';
 import '../../data/models/local_playlist_content.dart';
 import '../widgets/search_song_delegate.dart';
 import '../../../../shared/components/app_snackbar.dart';
+
+// Adapted under GPL-3.0 from BitChord and MySpoti; see THIRD_PARTY_NOTICES.md.
+enum _PlaylistSortOrder {
+  playlist,
+  titleAscending,
+  titleDescending,
+  artistAscending,
+}
 
 class PlaylistAlbumContent extends StatefulWidget {
   final dynamic content;
@@ -40,6 +51,8 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   bool _isLocal = false;
   bool _isSystemPlaylist = false;
   bool _isReadOnly = false;
+  Color _coverColor = const Color(0xFF20232A);
+  _PlaylistSortOrder _sortOrder = _PlaylistSortOrder.playlist;
   String _playlistName = '';
   final RelatedSongService _relatedSongService = RelatedSongService();
   List<SongInfo> _suggestions = [];
@@ -78,10 +91,76 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
       favoriteSongProvider: _favoriteSongProvider,
     );
     _provider.checkIfSaved(widget.content, _libraryProvider);
+    unawaited(_loadCoverColor());
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _maybeLoadSuggestions(),
     );
   }
+
+  String _coverUrl() {
+    try {
+      final thumbnails = widget.content.thumbnails;
+      if (thumbnails is List && thumbnails.isNotEmpty) {
+        return (thumbnails.last.url ?? '').toString();
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  Future<void> _loadCoverColor() async {
+    final imageUrl = _coverUrl();
+    if (imageUrl.isEmpty) return;
+    final colors = await ColorPaletteService.generatePaletteColors(imageUrl);
+    if (!mounted || colors.isEmpty) return;
+    setState(() => _coverColor = colors.first);
+  }
+
+  List<dynamic> _sortedSongs(Iterable<dynamic> source) {
+    if (_sortOrder == _PlaylistSortOrder.playlist && source is List<dynamic>) {
+      return source;
+    }
+    final songs = source.toList();
+    switch (_sortOrder) {
+      case _PlaylistSortOrder.playlist:
+        return songs;
+      case _PlaylistSortOrder.titleAscending:
+        songs.sort(
+          (a, b) => a.name.toString().toLowerCase().compareTo(
+            b.name.toString().toLowerCase(),
+          ),
+        );
+      case _PlaylistSortOrder.titleDescending:
+        songs.sort(
+          (a, b) => b.name.toString().toLowerCase().compareTo(
+            a.name.toString().toLowerCase(),
+          ),
+        );
+      case _PlaylistSortOrder.artistAscending:
+        songs.sort(
+          (a, b) => _artistName(
+            a,
+          ).toLowerCase().compareTo(_artistName(b).toLowerCase()),
+        );
+    }
+    return songs;
+  }
+
+  String _artistName(dynamic song) {
+    try {
+      final artists = song.artists;
+      if (artists is Iterable) {
+        return artists.map((artist) => artist.name.toString()).join(', ');
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  String get _sortLabel => switch (_sortOrder) {
+    _PlaylistSortOrder.playlist => 'Playlist order',
+    _PlaylistSortOrder.titleAscending => 'Title A-Z',
+    _PlaylistSortOrder.titleDescending => 'Title Z-A',
+    _PlaylistSortOrder.artistAscending => 'Artist A-Z',
+  };
 
   void _onProviderChanged() {
     if (!mounted) return;
@@ -163,7 +242,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
         song,
         playerProvider,
         queueProvider,
-        _provider.allSongs,
+        _sortedSongs(_provider.allSongs),
         widget.content.playlistId,
       );
     } catch (e) {
@@ -368,205 +447,153 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   Widget _buildHeader({bool isDesktop = false}) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.of(context).size.width;
-    final double effectiveWidth = isDesktop ? screenWidth * 0.45 : screenWidth;
-
     final imageSize = isDesktop
-        ? AppDimens.headerImageMd
-        : (effectiveWidth < AppDimens.breakpointMobile
-              ? AppDimens.headerImageSm
-              : AppDimens.headerImageMd);
-
-    final TextStyle titleStyle = isDesktop
-        ? ImmersiveTokens.largeTitle
-        : (effectiveWidth < AppDimens.breakpointMobile
-              ? ImmersiveTokens.title
-              : ImmersiveTokens.title);
-
-    final TextStyle subtitleStyle = ImmersiveTokens.subhead;
-
-    final padding = isDesktop
-        ? AppDimens.paddingXl
-        : (effectiveWidth < AppDimens.breakpointMobile
-              ? AppDimens.paddingMd
-              : AppDimens.paddingLg);
-    final margin = isDesktop
-        ? AppDimens.spacingLg
-        : (effectiveWidth < AppDimens.breakpointMobile
-              ? AppDimens.spacingSm
-              : AppDimens.spacingLg);
-
-    Widget headerContent = Column(
-      crossAxisAlignment: isDesktop
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (isDesktop) ...[
-          Hero(
-            tag: 'content-image-${widget.content.name}',
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-                child: CachedNetworkImage(
-                  imageUrl: widget.content.thumbnails.last.url,
-                  width: imageSize,
-                  height: imageSize,
-                  fit: BoxFit.cover,
-                  memCacheWidth: (imageSize * 2).toInt(),
-                  memCacheHeight: (imageSize * 2).toInt(),
-                  placeholder: (context, url) => Container(
-                    width: imageSize,
-                    height: imageSize,
-                    color: ImmersiveTokens.raisedSurface,
-                    child: const Center(
-                      child: Icon(
-                        Icons.my_library_music,
-                        size: AppDimens.iconHero,
-                      ),
-                    ),
-                  ),
-                  errorWidget: (context, url, error) => Container(
-                    width: imageSize,
-                    height: imageSize,
-                    color: ImmersiveTokens.raisedSurface,
-                    child: const Icon(Icons.error, size: AppDimens.iconHero),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: AppDimens.spacingXl),
-          Text(
-            widget.content.name,
-            style: titleStyle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppDimens.spacingS),
-          Text(
-            _provider.contentDescription,
-            style: subtitleStyle,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppDimens.spacingXs),
-          Text(
-            '${_provider.songs.length} songs • ${_provider.formatTotalDuration()}',
-            style: subtitleStyle,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppDimens.spacingXl),
-          _buildActionButtons(isDarkMode, isDesktop: true),
-        ] else ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Hero(
-                tag: 'content-image-${widget.content.name}',
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-                    child: CachedNetworkImage(
-                      imageUrl: widget.content.thumbnails.last.url,
-                      width: imageSize,
-                      height: imageSize,
-                      fit: BoxFit.cover,
-                      memCacheWidth: (imageSize * 2).toInt(),
-                      memCacheHeight: (imageSize * 2).toInt(),
-                      placeholder: (context, url) => Container(
-                        color: ImmersiveTokens.raisedSurface,
-                        child: const Center(
-                          child: Icon(Icons.my_library_music),
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        color: ImmersiveTokens.raisedSurface,
-                        child: const Icon(Icons.error),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: effectiveWidth < AppDimens.breakpointMobile
-                    ? AppDimens.spacingMd
-                    : AppDimens.spacingLg,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.content.name,
-                      style: titleStyle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(
-                      height: effectiveWidth < AppDimens.breakpointMobile
-                          ? AppDimens.spacingXxs
-                          : AppDimens.paddingXs,
-                    ),
-                    Text(
-                      _provider.contentDescription,
-                      style: subtitleStyle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(
-                      height: effectiveWidth < AppDimens.breakpointMobile
-                          ? AppDimens.spacingXxs
-                          : AppDimens.paddingXs,
-                    ),
-                    Text(
-                      '${_provider.songs.length} songs • ${_provider.formatTotalDuration()}',
-                      style: subtitleStyle,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: effectiveWidth < AppDimens.breakpointMobile
-                ? AppDimens.spacingMd
-                : AppDimens.spacingLg,
-          ),
-          _buildActionButtons(isDarkMode),
-        ],
-      ],
-    );
+        ? 248.0
+        : (screenWidth * 0.68).clamp(190.0, 248.0).toDouble();
+    final coverUrl = _coverUrl();
 
     return Container(
-      margin: EdgeInsets.all(margin),
+      margin: EdgeInsets.all(
+        isDesktop ? AppDimens.spacingLg : AppDimens.spacingSm,
+      ),
       decoration: BoxDecoration(
-        color: ImmersiveTokens.raisedSurface,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            _coverColor.withValues(alpha: 0.64),
+            _coverColor.withValues(alpha: 0.30),
+            ImmersiveTokens.raisedSurface,
+          ],
+          stops: const [0, 0.58, 1],
+        ),
         borderRadius: BorderRadius.circular(ImmersiveTokens.coverLargeRadius),
         border: Border.all(color: ImmersiveTokens.separator),
       ),
-      child: Padding(padding: EdgeInsets.all(padding), child: headerContent),
+      child: Padding(
+        padding: EdgeInsets.all(
+          isDesktop ? AppDimens.paddingXl : AppDimens.paddingLg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Hero(
+              tag: 'content-image-${widget.content.name}',
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.34),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppDimens.radiusXl),
+                  child: coverUrl.isEmpty
+                      ? SizedBox(
+                          width: imageSize,
+                          height: imageSize,
+                          child: const Icon(
+                            Icons.my_library_music_rounded,
+                            size: AppDimens.iconHero,
+                          ),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: coverUrl,
+                          width: imageSize,
+                          height: imageSize,
+                          fit: BoxFit.cover,
+                          memCacheWidth: (imageSize * 2).toInt(),
+                          memCacheHeight: (imageSize * 2).toInt(),
+                          placeholder: (context, url) => SizedBox(
+                            width: imageSize,
+                            height: imageSize,
+                            child: const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => SizedBox(
+                            width: imageSize,
+                            height: imageSize,
+                            child: const Icon(Icons.music_note_rounded),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+            SizedBox(height: AppDimens.spacingXl),
+            Text(
+              widget.content.name.toString(),
+              style: isDesktop
+                  ? ImmersiveTokens.largeTitle
+                  : ImmersiveTokens.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: AppDimens.spacingXs),
+            Text(
+              _provider.contentDescription,
+              style: ImmersiveTokens.subhead,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: AppDimens.spacingXs),
+            Text(
+              '${_provider.songs.length} songs • ${_provider.formatTotalDuration()}',
+              style: ImmersiveTokens.subhead,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppDimens.spacingSm),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: PopupMenuButton<_PlaylistSortOrder>(
+                initialValue: _sortOrder,
+                tooltip: 'Sort playlist',
+                onSelected: (order) => setState(() => _sortOrder = order),
+                itemBuilder: (context) => [
+                  for (final order in _PlaylistSortOrder.values)
+                    PopupMenuItem(
+                      value: order,
+                      child: Row(
+                        children: [
+                          if (order == _sortOrder)
+                            Icon(
+                              Icons.check_rounded,
+                              color: context.accentColor,
+                            )
+                          else
+                            const SizedBox(width: 24),
+                          const SizedBox(width: 8),
+                          Text(switch (order) {
+                            _PlaylistSortOrder.playlist => 'Playlist order',
+                            _PlaylistSortOrder.titleAscending => 'Title A-Z',
+                            _PlaylistSortOrder.titleDescending => 'Title Z-A',
+                            _PlaylistSortOrder.artistAscending => 'Artist A-Z',
+                          }),
+                        ],
+                      ),
+                    ),
+                ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_sortLabel, style: ImmersiveTokens.subhead),
+                    const Icon(Icons.arrow_drop_down_rounded),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: AppDimens.spacingSm),
+            _buildActionButtons(isDarkMode, isDesktop: isDesktop),
+          ],
+        ),
+      ),
     );
   }
 
@@ -585,7 +612,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
             child: ElevatedButton.icon(
               onPressed: _provider.songs.isEmpty
                   ? null
-                  : () => _playSong(_provider.songs.first),
+                  : () => _playSong(_sortedSongs(_provider.songs).first),
               icon: const Icon(
                 Icons.play_arrow_rounded,
                 color: ImmersiveTokens.lightPrimaryText,
@@ -627,7 +654,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                     return;
                   }
                   queueProvider.addAllToQueue(
-                    _provider.allSongs.cast<SongInfo>(),
+                    _sortedSongs(_provider.allSongs).cast<SongInfo>(),
                   );
                   AppSnackBar.showInfo(
                     context,
@@ -732,7 +759,9 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               AppSnackBar.showError(context, 'cannot_add_songs_to_queue'.tr());
               return;
             }
-            queueProvider.addAllToQueue(_provider.allSongs.cast<SongInfo>());
+            queueProvider.addAllToQueue(
+              _sortedSongs(_provider.allSongs).cast<SongInfo>(),
+            );
             AppSnackBar.showInfo(
               context,
               'added_all_songs_to_queue'.tr(),
@@ -764,7 +793,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
           child: ElevatedButton(
             onPressed: _provider.songs.isEmpty
                 ? null
-                : () => _playSong(_provider.songs.first),
+                : () => _playSong(_sortedSongs(_provider.songs).first),
             style: ElevatedButton.styleFrom(
               backgroundColor: accentColor,
               foregroundColor: ImmersiveTokens.lightPrimaryText,
@@ -1012,7 +1041,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                       onPressed: () => showSearch(
                         context: context,
                         delegate: SongSearchDelegate(
-                          songs: _provider.songs,
+                          songs: _sortedSongs(_provider.songs),
                           onPlay: _playSong,
                         ),
                       ),
@@ -1067,7 +1096,11 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   }
 
   Future<void> _onReorderItem(int oldIndex, int newIndex) async {
-    if (!_isLocal || _isSystemPlaylist) return;
+    if (!_isLocal ||
+        _isSystemPlaylist ||
+        _sortOrder != _PlaylistSortOrder.playlist) {
+      return;
+    }
     final songs = _provider.songs;
     if (oldIndex >= songs.length || newIndex > songs.length) return;
     final library = _libraryProvider;
@@ -1092,6 +1125,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
   }
 
   Widget _buildSongList(PlayerProvider playerProvider, bool isDarkMode) {
+    final songs = _sortedSongs(_provider.songs);
     return CustomScrollView(
       controller: _scrollController,
       physics: const BouncingScrollPhysics(
@@ -1100,16 +1134,20 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.spacingLg),
-          sliver: _isLocal && !_isReadOnly
+          sliver:
+              _isLocal &&
+                  !_isReadOnly &&
+                  !_isSystemPlaylist &&
+                  _sortOrder == _PlaylistSortOrder.playlist
               ? SliverReorderableList(
                   itemBuilder: (context, index) {
-                    if (index == _provider.songs.length) {
+                    if (index == songs.length) {
                       return KeyedSubtree(
                         key: const ValueKey('playlist-load-more'),
                         child: _buildLoadMoreButton(isDarkMode),
                       );
                     }
-                    final song = _provider.songs[index];
+                    final song = songs[index];
                     final settingsProvider = Provider.of<SettingsProvider>(
                       context,
                       listen: false,
@@ -1151,15 +1189,15 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                       },
                     );
                   },
-                  itemCount: _provider.songs.length + 1,
+                  itemCount: songs.length + 1,
                   onReorderItem: _onReorderItem,
                 )
               : SliverList(
                   delegate: SliverChildBuilderDelegate((context, index) {
-                    if (index == _provider.songs.length) {
+                    if (index == songs.length) {
                       return _buildLoadMoreButton(isDarkMode);
                     }
-                    final song = _provider.songs[index];
+                    final song = songs[index];
                     final settingsProvider = Provider.of<SettingsProvider>(
                       context,
                       listen: false,
@@ -1192,7 +1230,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                         );
                       },
                     );
-                  }, childCount: _provider.songs.length + 1),
+                  }, childCount: songs.length + 1),
                 ),
         ),
         if (_suggestions.isNotEmpty || _loadingSuggestions)
@@ -1223,6 +1261,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= _desktopBreakpoint;
+        final songs = _sortedSongs(_provider.songs);
 
         if (isDesktop) {
           return Row(
@@ -1252,16 +1291,20 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimens.spacingLg,
               ),
-              sliver: _isLocal && !_isReadOnly
+              sliver:
+                  _isLocal &&
+                      !_isReadOnly &&
+                      !_isSystemPlaylist &&
+                      _sortOrder == _PlaylistSortOrder.playlist
                   ? SliverReorderableList(
                       itemBuilder: (context, index) {
-                        if (index == _provider.songs.length) {
+                        if (index == songs.length) {
                           return KeyedSubtree(
                             key: const ValueKey('playlist-load-more'),
                             child: _buildLoadMoreButton(isDarkMode),
                           );
                         }
-                        final song = _provider.songs[index];
+                        final song = songs[index];
                         final settingsProvider = Provider.of<SettingsProvider>(
                           context,
                           listen: false,
@@ -1303,15 +1346,15 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                           },
                         );
                       },
-                      itemCount: _provider.songs.length + 1,
+                      itemCount: songs.length + 1,
                       onReorderItem: _onReorderItem,
                     )
                   : SliverList(
                       delegate: SliverChildBuilderDelegate((context, index) {
-                        if (index == _provider.songs.length) {
+                        if (index == songs.length) {
                           return _buildLoadMoreButton(isDarkMode);
                         }
-                        final song = _provider.songs[index];
+                        final song = songs[index];
                         final settingsProvider = Provider.of<SettingsProvider>(
                           context,
                           listen: false,
@@ -1344,7 +1387,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                             );
                           },
                         );
-                      }, childCount: _provider.songs.length + 1),
+                      }, childCount: songs.length + 1),
                     ),
             ),
             if (_suggestions.isNotEmpty || _loadingSuggestions)
