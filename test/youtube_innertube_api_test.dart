@@ -144,6 +144,23 @@ void main() {
             200,
           );
         }
+        if (body['browseId'] == 'FEmusic_library_privately_owned_playlists') {
+          return http.Response(
+            jsonEncode({
+              'musicTwoRowItemRenderer': {
+                'title': {
+                  'runs': [
+                    {'text': 'Late Night Drive'},
+                  ],
+                },
+                'navigationEndpoint': {
+                  'browseEndpoint': {'browseId': 'VLPL-three'},
+                },
+              },
+            }),
+            200,
+          );
+        }
         if (body['browseId'] == 'VLPL-one') {
           return http.Response(
             jsonEncode({
@@ -197,6 +214,12 @@ void main() {
             200,
           );
         }
+        if (body['browseId'] == 'VLPL-three') {
+          return http.Response(
+            jsonEncode({'musicPlaylistShelfRenderer': {}}),
+            200,
+          );
+        }
         return http.Response(
           jsonEncode({'musicPlaylistShelfRenderer': {}}),
           200,
@@ -206,7 +229,7 @@ void main() {
 
       final playlists = await api.fetchMyPlaylists(_testCookie);
 
-      expect(playlists, hasLength(2));
+      expect(playlists, hasLength(3));
       expect(playlists[0].id, 'PL-one');
       expect(playlists[0].title, 'My Mix');
       expect(playlists[0].thumbnail, 'https://img/large.jpg');
@@ -221,7 +244,16 @@ void main() {
         'SET-one|video-one',
       );
       expect(playlists[1].id, 'PL-two');
-      expect(requests, hasLength(4));
+      expect(playlists[2].id, 'PL-three');
+      expect(playlists[2].title, 'Late Night Drive');
+      expect(requests, hasLength(6));
+      final browseIds = requests
+          .map(_body)
+          .where((body) => body.containsKey('browseId'))
+          .map((body) => body['browseId'])
+          .toList();
+      expect(browseIds, contains('FEmusic_liked_playlists'));
+      expect(browseIds, contains('FEmusic_library_privately_owned_playlists'));
       client.close();
     },
   );

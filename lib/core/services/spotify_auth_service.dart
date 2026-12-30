@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'spotify_sync_service.dart';
 import 'spotify_web_token_harvester.dart';
 
 class SpotifyAuthException implements Exception {
@@ -17,7 +18,7 @@ class SpotifyAuthException implements Exception {
   String toString() => message;
 }
 
-class SpotifyAuthService {
+class SpotifyAuthService implements SpotifySyncAuth {
   SpotifyAuthService._();
 
   static final SpotifyAuthService instance = SpotifyAuthService._();
@@ -158,6 +159,7 @@ class SpotifyAuthService {
     _clientSession = null;
   }
 
+  @override
   Future<SpotifyAuthTokens?> tokens() async {
     final access = await accessToken();
     if (access == null) return null;

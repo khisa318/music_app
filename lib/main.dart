@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -40,6 +39,7 @@ import 'core/services/download_notification_service.dart';
 import 'core/services/intent_service.dart';
 import 'core/services/push_notification_service.dart';
 import 'core/services/related_song_service.dart';
+import 'core/services/spotify_sync_service.dart';
 import 'core/services/youtube_sync_service.dart';
 
 import 'core/theme/app_theme.dart';
@@ -503,12 +503,8 @@ Future<void> main() async {
                   final provider = PlaylistAlbumLibraryProvider();
                   unawaited(() async {
                     await provider.loadAll();
-                    if (!kIsWeb &&
-                        defaultTargetPlatform == TargetPlatform.android) {
-                      await YouTubeSyncService.instance.syncFromYouTube(
-                        provider,
-                      );
-                    }
+                    await YouTubeSyncService.instance.syncFromYouTube(provider);
+                    await SpotifySyncService.instance.sync(provider);
                   }());
                   return provider;
                 },

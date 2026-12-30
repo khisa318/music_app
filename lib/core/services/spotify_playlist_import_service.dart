@@ -24,24 +24,35 @@ class SpotifyPlaylistImportResult {
 }
 
 class SpotifyPlaylistImportService {
-  const SpotifyPlaylistImportService();
-
   static const int _foregroundImportCount = 10;
+
+  const SpotifyPlaylistImportService({
+    this.matcher,
+    this.foregroundCount = _foregroundImportCount,
+  });
+
+  final SpotifyTrackMatcherApi? matcher;
+  final int foregroundCount;
 
   Future<SpotifyPlaylistImportResult> importPlaylist(
     SpotifyPlaylist playlist,
     PlaylistAlbumLibraryProvider provider, {
     void Function(int completed, int total)? onProgress,
+    int? foregroundCount,
+    SpotifyTrackMatcherApi? matcher,
   }) async {
+    final trackMatcher = matcher ?? this.matcher ?? SpotifyTrackMatcher();
+    final foregroundLimit = foregroundCount ?? this.foregroundCount;
     final tracks = playlist.tracks;
     final totalTracks = tracks.length;
     final playlistName = await provider.createPlaylistWithUniqueName(
       playlist.name,
       thumbnail: playlist.thumbnail,
+      spotifyPlaylistId: playlist.id,
     );
-    final foregroundTracks = tracks.take(_foregroundImportCount).toList();
-    final remainingTracks = tracks.skip(_foregroundImportCount).toList();
-    final foregroundSongs = await SpotifyTrackMatcher().matchAll(
+    final foregroundTracks = tracks.take(foregroundLimit).toList();
+    final remainingTracks = tracks.skip(foregroundLimit).toList();
+    final foregroundSongs = await trackMatcher.matchAll(
       foregroundTracks,
       onProgress: (completed, _) => onProgress?.call(completed, totalTracks),
     );
@@ -67,6 +78,7 @@ class SpotifyPlaylistImportService {
         remainingTracks,
         totalTracks: totalTracks,
         alreadyMatched: foregroundSongs.length,
+        matcher: trackMatcher,
       );
     }
 

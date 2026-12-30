@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:hive_ce/hive.dart';
+
+import '../../../playlists/data/providers/playlist_album_library_provider.dart';
 
 class DailyMix {
   const DailyMix({
@@ -120,21 +123,82 @@ class DailyMixService {
   static const _metaBox = 'daily_mixes';
   static const _songsBox = 'playlist_songs';
   static const _metaKey = 'meta';
+  static const int mixCount = 6;
+  static const int _maxSongsPerSourcePlaylist = 25;
+
+  /// Gathers songs from both YouTube and Spotify imported playlists, tagging
+  /// each with its playlist name so generated mixes reflect both accounts.
+  static Future<List<Map<String, dynamic>>> collectSeedSongs(
+    PlaylistAlbumLibraryProvider library,
+    List<Map<String, dynamic>> recentSongs, {
+    int maxSongsPerPlaylist = _maxSongsPerSourcePlaylist,
+  }) async {
+    final combined = <Map<String, dynamic>>[];
+    final seen = <String>{};
+
+    void addSongs(Iterable<Map<String, dynamic>> songs, String? playlistName) {
+      for (final song in songs.take(maxSongsPerPlaylist)) {
+        final id = (song['id'] ?? song['videoId'] ?? '').toString();
+        if (id.isEmpty || !seen.add(id)) continue;
+        final tagged = Map<String, dynamic>.from(song);
+        if (playlistName != null && playlistName.isNotEmpty) {
+          tagged['playlistName'] = playlistName;
+        }
+        combined.add(tagged);
+      }
+    }
+
+    addSongs(recentSongs, null);
+
+    for (final playlist in library.savedPlaylists) {
+      final source = playlist['source']?.toString() ?? '';
+      if (source != 'youtube_data_api' &&
+          source != 'youtube_data_api_conflict') {
+        continue;
+      }
+      final key = (playlist['localSongsKey'] ?? playlist['playlistId'] ?? '')
+          .toString();
+      final name = (playlist['name'] ?? playlist['title'] ?? '').toString();
+      if (key.isEmpty || name.isEmpty) continue;
+      final songs = await library.getPlaylistSongs(key);
+      addSongs(songs, name);
+    }
+
+    for (final playlist in library.importedSpotifyPlaylists) {
+      final key = (playlist['name'] ?? '').toString();
+      if (key.isEmpty) continue;
+      final songs = await library.getPlaylistSongs(key);
+      addSongs(songs, key);
+    }
+
+    return combined;
+  }
+
+  static String _signature(List<Map<String, dynamic>> songs) {
+    final ids = songs
+        .map((song) => (song['id'] ?? song['videoId'] ?? '').toString())
+        .join(',');
+    return sha1.convert(utf8.encode(ids)).toString();
+  }
 
   Future<List<DailyMix>> ensureDailyMixes(
-    List<Map<String, dynamic>> recentSongs, {
+    List<Map<String, dynamic>> seedSongs, {
     bool force = false,
   }) async {
     final mixesBox = Hive.box<String>(_metaBox);
     final songsBox = Hive.box<String>(_songsBox);
     final today = DateTime.now().toIso8601String().substring(0, 10);
 
+    final signature = _signature(seedSongs);
+
     if (!force) {
       final cached = mixesBox.get(_metaKey);
       if (cached != null) {
         try {
           final meta = json.decode(cached) as Map<String, dynamic>;
-          if (meta['date'] == today && meta['ids'] is List) {
+          if (meta['date'] == today &&
+              meta['signature'] == signature &&
+              meta['ids'] is List) {
             final ids = (meta['ids'] as List).cast<String>();
             final matches = <DailyMix>[];
             for (var i = 0; i < ids.length; i++) {
@@ -160,7 +224,7 @@ class DailyMixService {
       }
     }
 
-    final mixes = buildDailyMixes(recentSongs);
+    final mixes = buildDailyMixes(seedSongs, count: mixCount);
     for (final mix in mixes) {
       await songsBox.put(mix.id, json.encode(mix.songs));
     }
@@ -179,6 +243,7 @@ class DailyMixService {
       _metaKey,
       json.encode({
         'date': today,
+        'signature': signature,
         'ids': mixes.map((m) => m.id).toList(),
       }),
     );

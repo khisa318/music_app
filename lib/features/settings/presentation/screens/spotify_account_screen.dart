@@ -6,6 +6,7 @@ import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/services/spotify_auth_service.dart';
 import '../../../../core/services/spotify_playlist_import_service.dart';
 import '../../../../core/services/spotify_playlist_service.dart';
+import '../../../../core/services/spotify_sync_service.dart';
 import '../../../playlists/data/providers/playlist_album_library_provider.dart';
 import 'spotify_cookies_screen.dart';
 import 'spotify_login_screen.dart';
@@ -77,6 +78,40 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
     }
   }
 
+  Future<void> _syncAll() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _message = 'Importing your Spotify library...';
+      _messageIsError = false;
+    });
+    final provider = Provider.of<PlaylistAlbumLibraryProvider>(
+      context,
+      listen: false,
+    );
+    try {
+      await SpotifySyncService.instance.sync(provider, interactive: true);
+      if (!mounted) return;
+      await _loadLibrary();
+      if (!mounted) return;
+      setState(() {
+        _message =
+            'Synced ${provider.importedSpotifyPlaylists.length} Spotify '
+            'playlists. They are available in Quick Access and will keep '
+            'syncing automatically.';
+        _messageIsError = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = _describeError(error);
+        _messageIsError = true;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _connect() async {
     if (_busy) return;
     setState(() {
@@ -93,12 +128,8 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
       if (cookie == null || !mounted) return;
       await _auth.connectWithCookie(cookie);
       final loaded = await _loadLibrary();
-      if (!mounted) return;
-      if (!loaded) return;
-      setState(() {
-        _message = 'Spotify connected. Choose a playlist to import.';
-        _messageIsError = false;
-      });
+      if (!mounted || !loaded) return;
+      await _syncAll();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -151,10 +182,7 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
       if (connected != true || !mounted) return;
       final loaded = await _loadLibrary();
       if (!mounted || !loaded) return;
-      setState(() {
-        _message = 'Spotify connected. Choose a playlist to import.';
-        _messageIsError = false;
-      });
+      await _syncAll();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -246,9 +274,9 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
         actions: [
           if (_connected)
             IconButton(
-              tooltip: 'Refresh playlists',
-              onPressed: _busy ? null : _loadLibrary,
-              icon: const Icon(Icons.refresh_rounded),
+              tooltip: 'Sync playlists now',
+              onPressed: _busy ? null : _syncAll,
+              icon: const Icon(Icons.sync_rounded),
             ),
         ],
       ),
@@ -257,9 +285,9 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(
-              'Sign in to browse your Spotify playlists and Liked Songs. '
-              'MusiX matches their tracks to YouTube Music so they play through '
-              'the existing MusiX player.',
+              'Sign in to automatically import all your Spotify playlists and '
+              'Liked Songs. MusiX matches their tracks to YouTube Music and '
+              'keeps them synced in Quick Access.',
               style: ImmersiveTokens.body.copyWith(
                 color: ImmersiveTokens.textSecondary,
               ),
@@ -333,27 +361,44 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
             ),
             if (_connected) ...[
               const SizedBox(height: 24),
-              Text('Your Spotify library', style: ImmersiveTokens.bodyStrong),
-              const SizedBox(height: 8),
-              _playlistTile(
-                playlist: _likedSongs,
-                icon: Icons.favorite_rounded,
+              Consumer<PlaylistAlbumLibraryProvider>(
+                builder: (context, library, child) {
+                  final importedIds = library.importedSpotifyPlaylists
+                      .map((p) => p['spotifyPlaylistId']?.toString())
+                      .toSet();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Your Spotify library (${importedIds.length} synced)',
+                        style: ImmersiveTokens.bodyStrong,
+                      ),
+                      const SizedBox(height: 8),
+                      _playlistTile(
+                        playlist: _likedSongs,
+                        icon: Icons.favorite_rounded,
+                        isImported: importedIds.contains(_likedSongs.id),
+                      ),
+                      for (final playlist in _playlists)
+                        _playlistTile(
+                          playlist: playlist,
+                          icon: Icons.queue_music_rounded,
+                          isImported: importedIds.contains(playlist.id),
+                        ),
+                      if (!_initializing && _playlists.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Text(
+                            'No Spotify playlists were found.',
+                            style: ImmersiveTokens.caption.copyWith(
+                              color: ImmersiveTokens.textSecondary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
-              for (final playlist in _playlists)
-                _playlistTile(
-                  playlist: playlist,
-                  icon: Icons.queue_music_rounded,
-                ),
-              if (!_initializing && _playlists.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    'No Spotify playlists were found.',
-                    style: ImmersiveTokens.caption.copyWith(
-                      color: ImmersiveTokens.textSecondary,
-                    ),
-                  ),
-                ),
             ],
           ],
         ),
@@ -364,9 +409,12 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
   Widget _playlistTile({
     required SpotifyPlaylist playlist,
     required IconData icon,
+    required bool isImported,
   }) {
-    final subtitle = playlist.trackCount == null
-        ? 'Import and match tracks'
+    final subtitle = isImported
+        ? 'Synced to Quick Access'
+        : playlist.trackCount == null
+        ? 'Importing automatically'
         : '${playlist.trackCount} tracks';
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -387,12 +435,16 @@ class _SpotifyAccountScreenState extends State<SpotifyAccountScreen> {
                 ),
           title: Text(playlist.name),
           subtitle: Text(subtitle),
-          trailing: IconButton(
-            tooltip: 'Import playlist',
-            onPressed: _busy ? null : () => _importPlaylist(playlist),
-            icon: const Icon(Icons.download_rounded),
-          ),
-          onTap: _busy ? null : () => _importPlaylist(playlist),
+          trailing: isImported
+              ? const Icon(Icons.check_circle_rounded, color: Colors.green)
+              : IconButton(
+                  tooltip: 'Import playlist now',
+                  onPressed: _busy ? null : () => _importPlaylist(playlist),
+                  icon: const Icon(Icons.download_rounded),
+                ),
+          onTap: isImported || _busy
+              ? null
+              : () => _importPlaylist(playlist),
         ),
       ),
     );

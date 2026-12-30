@@ -7,12 +7,21 @@ import 'package:get_it/get_it.dart';
 
 import 'spotify_playlist_service.dart';
 
+abstract class SpotifyTrackMatcherApi {
+  Future<List<Map<String, dynamic>>> matchAll(
+    List<SpotifyTrack> tracks, {
+    int concurrency,
+    FutureOr<void> Function(Map<String, dynamic> song)? onMatched,
+    void Function(int completed, int total)? onProgress,
+  });
+}
+
 /// Matches Spotify tracks to playable YouTube Music songs.
 ///
 /// Spotify only provides metadata, so every imported track is searched on
 /// YouTube Music and scored by title, artist and duration before being stored
 /// in the same shape the app's local playlists use.
-class SpotifyTrackMatcher {
+class SpotifyTrackMatcher implements SpotifyTrackMatcherApi {
   final YTMusic _ytMusic;
 
   SpotifyTrackMatcher({YTMusic? ytMusic})
@@ -26,6 +35,7 @@ class SpotifyTrackMatcher {
   /// [onMatched] fires for each track as soon as it is matched, allowing
   /// callers to persist results incrementally. [onProgress] is invoked with the
   /// number of tracks processed so far and the total.
+  @override
   Future<List<Map<String, dynamic>>> matchAll(
     List<SpotifyTrack> tracks, {
     int concurrency = 3,
@@ -82,14 +92,17 @@ class SpotifyTrackMatcher {
 
       if (best == null || bestScore < _minimumScore) return null;
 
-      return _toSongMap(best);
+      return _toSongMap(best, spotifyId: track.spotifyId);
     } catch (e) {
       debugPrint('Spotify match failed for "${track.title}": $e');
       return null;
     }
   }
 
-  static Map<String, dynamic> _toSongMap(SongDetailed song) {
+  static Map<String, dynamic> _toSongMap(
+    SongDetailed song, {
+    String? spotifyId,
+  }) {
     final thumbnail = song.thumbnails.isNotEmpty
         ? song.thumbnails.last.url
         : '';
@@ -101,6 +114,8 @@ class SpotifyTrackMatcher {
       'artistId': song.artist.artistId ?? '',
       'thumbnail': thumbnail,
       'duration': song.duration ?? 0,
+      if (spotifyId != null && spotifyId.isNotEmpty)
+        'spotifyId': spotifyId,
     };
   }
 

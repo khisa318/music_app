@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import 'spotify_sync_service.dart';
+
 /// A single track read from a public Spotify playlist.
 class SpotifyTrack {
   final String title;
@@ -40,6 +42,24 @@ class SpotifyPlaylist {
     required this.tracks,
     this.trackCount,
   });
+
+  SpotifyPlaylist copyWith({
+    String? id,
+    String? name,
+    String? owner,
+    String? thumbnail,
+    List<SpotifyTrack>? tracks,
+    int? trackCount,
+  }) {
+    return SpotifyPlaylist(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      owner: owner ?? this.owner,
+      thumbnail: thumbnail ?? this.thumbnail,
+      tracks: tracks ?? this.tracks,
+      trackCount: trackCount ?? this.trackCount,
+    );
+  }
 }
 
 /// The reason a Spotify playlist could not be loaded.
@@ -57,7 +77,7 @@ class SpotifyImportException implements Exception {
 
 /// Reads public Spotify playlists without authentication by scraping the
 /// JSON embedded in the playlist's embed page.
-class SpotifyPlaylistService {
+class SpotifyPlaylistService implements SpotifySyncLibrary {
   SpotifyPlaylistService({Dio? dio}) : _dio = dio ?? _defaultDio();
 
   final Dio _dio;
@@ -189,6 +209,7 @@ class SpotifyPlaylistService {
     );
   }
 
+  @override
   Future<List<SpotifyPlaylist>> getCurrentUserPlaylists({
     required String accessToken,
     required String clientToken,
@@ -266,6 +287,7 @@ class SpotifyPlaylistService {
     return playlists;
   }
 
+  @override
   Future<SpotifyPlaylist> getAuthenticatedPlaylist({
     required String playlistId,
     required String accessToken,
@@ -326,6 +348,7 @@ class SpotifyPlaylistService {
     );
   }
 
+  @override
   Future<SpotifyPlaylist> getLikedSongs({
     required String accessToken,
     required String clientToken,

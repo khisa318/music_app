@@ -42,6 +42,7 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
   bool _hasLoadedCreatedPlaylists = false;
 
   final Map<String, PlaylistImportProgress> _importProgress = {};
+  Future<void> _backgroundImportQueue = Future<void>.value();
 
   bool isPlaylistsLoading = false;
   bool isAlbumsLoading = false;
@@ -53,6 +54,12 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
       .toList();
   List<Map<String, dynamic>> get savedAlbums => _savedAlbums;
   List<Map<String, dynamic>> get createdPlaylists => _createdPlaylists;
+  List<Map<String, dynamic>> get importedSpotifyPlaylists => _createdPlaylists
+      .where(
+        (playlist) =>
+            (playlist['spotifyPlaylistId']?.toString() ?? '').isNotEmpty,
+      )
+      .toList();
   bool get hasLoadedCreatedPlaylists => _hasLoadedCreatedPlaylists;
 
   Future<void> loadSavedPlaylists({bool notify = true}) async {
@@ -574,7 +581,11 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     await loadSavedAlbums(notify: true);
   }
 
-  Future<void> saveCreatedPlaylist(String name, {String? thumbnail}) async {
+  Future<void> saveCreatedPlaylist(
+    String name, {
+    String? thumbnail,
+    String? spotifyPlaylistId,
+  }) async {
     final exists = _createdPlaylistsBox.values.cast<String>().any((e) {
       final item = json.decode(e) as Map<String, dynamic>;
       return item['name'] == name;
@@ -591,6 +602,8 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
       'source': 'local',
       'syncState': 'dirty',
       'localUpdatedAt': DateTime.now().millisecondsSinceEpoch,
+      if (spotifyPlaylistId != null && spotifyPlaylistId.isNotEmpty)
+        'spotifyPlaylistId': spotifyPlaylistId,
     };
 
     await _createdPlaylistsBox.put(name, json.encode(item));
@@ -605,12 +618,17 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
   Future<String> createPlaylistWithUniqueName(
     String desiredName, {
     String? thumbnail,
+    String? spotifyPlaylistId,
   }) async {
     var candidate = desiredName;
     var index = 2;
     while (true) {
       try {
-        await saveCreatedPlaylist(candidate, thumbnail: thumbnail);
+        await saveCreatedPlaylist(
+          candidate,
+          thumbnail: thumbnail,
+          spotifyPlaylistId: spotifyPlaylistId,
+        );
         return candidate;
       } catch (_) {
         candidate = '$desiredName ($index)';
@@ -635,6 +653,7 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     List<SpotifyTrack> tracks, {
     required int totalTracks,
     int alreadyMatched = 0,
+    SpotifyTrackMatcherApi? matcher,
   }) async {
     if (tracks.isEmpty) return;
 
@@ -645,20 +664,83 @@ class PlaylistAlbumLibraryProvider with ChangeNotifier {
     _importProgress[playlistName] = progress;
     notifyListeners();
 
+    final operation = _backgroundImportQueue.then((_) async {
+      try {
+        await (matcher ?? SpotifyTrackMatcher()).matchAll(
+          tracks,
+          onMatched: (song) async {
+            await saveSongToPlaylist(playlistName, song);
+            progress.matched++;
+            notifyListeners();
+          },
+        );
+      } catch (e) {
+        debugPrint('Background Spotify import failed for $playlistName: $e');
+      } finally {
+        progress.done = true;
+        notifyListeners();
+      }
+    });
+    _backgroundImportQueue = operation.catchError((_) {});
+    return operation;
+  }
+
+  Future<void> removeSongsFromImportedPlaylist(
+    String playlistName,
+    Set<String> songIds,
+  ) async {
+    if (songIds.isEmpty) return;
+    final existingJson = _playlistSongs.get(playlistName);
+    if (existingJson == null) return;
+    final songs = (json.decode(existingJson) as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    final remotePlaylistId = _remoteIdForPlaylistKey(playlistName);
+    final removed = <Map<String, dynamic>>[];
+    final kept = <Map<String, dynamic>>[];
+    for (final song in songs) {
+      final id = (song['id'] ?? song['videoId'] ?? '').toString();
+      if (id.isNotEmpty && songIds.contains(id)) {
+        removed.add(song);
+      } else {
+        kept.add(song);
+      }
+    }
+    if (removed.isEmpty) return;
+
+    await _markDirty(playlistName);
+    if (remotePlaylistId != null && remotePlaylistId.isNotEmpty) {
+      for (final song in removed) {
+        final itemId = song['remotePlaylistItemId']?.toString();
+        if (itemId != null && itemId.isNotEmpty) {
+          await YouTubeSyncService.instance.queueItemDelete(
+            itemId,
+            playlistId: remotePlaylistId,
+          );
+        }
+      }
+    }
+    await _playlistSongs.put(playlistName, json.encode(kept));
     try {
-      await SpotifyTrackMatcher().matchAll(
-        tracks,
-        onMatched: (song) async {
-          await saveSongToPlaylist(playlistName, song);
-          progress.matched++;
-          notifyListeners();
-        },
-      );
+      final thumb = await getTopSongThumbnail(playlistName);
+      await _applyThumbnail(playlistName, thumb);
     } catch (e) {
-      debugPrint('Background Spotify import failed for $playlistName: $e');
-    } finally {
-      progress.done = true;
+      debugPrint('Error updating thumbnail after sync removal: $e');
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
+    });
+    if (remotePlaylistId != null && remotePlaylistId.isNotEmpty) {
+      for (final song in removed) {
+        final itemId = song['remotePlaylistItemId']?.toString();
+        if (itemId != null && itemId.isNotEmpty) {
+          unawaited(
+            YouTubeSyncService.instance.pushRemoveSong(
+              itemId,
+              playlistId: remotePlaylistId,
+            ),
+          );
+        }
+      }
     }
   }
 

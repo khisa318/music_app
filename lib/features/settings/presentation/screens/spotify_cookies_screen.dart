@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/services/spotify_auth_service.dart';
+import '../../../../core/services/spotify_sync_service.dart';
+import '../../../playlists/data/providers/playlist_album_library_provider.dart';
 
 class SpotifyCookiesScreen extends StatefulWidget {
   const SpotifyCookiesScreen({super.key});
@@ -39,6 +42,9 @@ class _SpotifyCookiesScreenState extends State<SpotifyCookiesScreen> {
     });
     try {
       await SpotifyAuthService.instance.connectWithCookie(_controller.text);
+      if (!mounted) return;
+      final library = context.read<PlaylistAlbumLibraryProvider>();
+      await SpotifySyncService.instance.sync(library, interactive: true);
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (error) {

@@ -16,7 +16,10 @@ class YouTubeInnertubeApi implements YouTubeSyncApi {
 
   static const String _host = 'music.youtube.com';
   static const String _basePath = '/youtubei/v1/';
-  static const String _libraryBrowseId = 'FEmusic_liked_playlists';
+  static const List<String> _libraryBrowseIds = [
+    'FEmusic_liked_playlists',
+    'FEmusic_library_privately_owned_playlists',
+  ];
   static const String _userAgent =
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
@@ -205,30 +208,30 @@ class YouTubeInnertubeApi implements YouTubeSyncApi {
   Future<List<YouTubePlaylistImport>> fetchMyPlaylists(String? token) async {
     final cards = <Map<String, dynamic>>[];
     final seenIds = <String>{};
-    String? continuation;
-    var page = 0;
 
-    do {
-      final body = continuation == null
-          ? {'browseId': _libraryBrowseId}
-          : {'continuation': continuation};
-      final response = await _post('browse', body, cookie: token);
-      for (final card in _collect(response, 'gridPlaylistRenderer')) {
-        final id = _playlistId(card['navigationEndpoint']);
-        if (id.isEmpty || !seenIds.add(id)) continue;
-        cards.add(card);
-      }
-      for (final card in _collect(response, 'musicTwoRowItemRenderer')) {
-        final id = _playlistId(card['navigationEndpoint']);
-        if (id.isEmpty || !seenIds.add(id)) continue;
-        final title = _runsText(card['title']);
-        if (title.isEmpty || !title.toLowerCase().contains('playlist')) {
-          continue;
+    for (final browseId in _libraryBrowseIds) {
+      String? continuation;
+      var page = 0;
+
+      do {
+        final body = continuation == null
+            ? {'browseId': browseId}
+            : {'continuation': continuation};
+        final response = await _post('browse', body, cookie: token);
+        for (final card in _collect(response, 'gridPlaylistRenderer')) {
+          final id = _playlistId(card['navigationEndpoint']);
+          if (id.isEmpty || !seenIds.add(id)) continue;
+          cards.add(card);
         }
-        cards.add(card);
-      }
-      continuation = _continuation(response);
-    } while (continuation != null && page++ < 10);
+        for (final card in _collect(response, 'musicTwoRowItemRenderer')) {
+          final id = _playlistId(card['navigationEndpoint']);
+          if (id.isEmpty || !seenIds.add(id)) continue;
+          if (_runsText(card['title']).isEmpty) continue;
+          cards.add(card);
+        }
+        continuation = _continuation(response);
+      } while (continuation != null && page++ < 10);
+    }
 
     final playlists = <YouTubePlaylistImport>[];
     for (final card in cards) {
