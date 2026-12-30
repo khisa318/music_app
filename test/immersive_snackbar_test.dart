@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquidum/liquidum.dart';
-import 'package:music_app/core/immersive/immersive_glass.dart';
 import 'package:music_app/core/immersive/immersive_liquid_glass.dart';
 import 'package:music_app/shared/components/app_snackbar.dart';
 
