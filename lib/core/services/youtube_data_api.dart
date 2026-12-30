@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
@@ -220,11 +221,31 @@ class YouTubeDataApi implements YouTubeSyncApi {
     Map<String, String> query,
   ) async {
     final uri = Uri.https(_baseUrl, '/youtube/v3/$resource', query);
-    final response = await _client.get(
-      uri,
-      headers: {'Authorization': 'Bearer $token'},
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final response = await _client
+            .get(uri, headers: {'Authorization': 'Bearer $token'})
+            .timeout(const Duration(seconds: 30));
+        if (attempt < 2 &&
+            (response.statusCode == 429 || response.statusCode >= 500)) {
+          await Future<void>.delayed(
+            Duration(milliseconds: 500 * (attempt + 1)),
+          );
+          continue;
+        }
+        return _decodeResponse(response);
+      } on TimeoutException {
+        if (attempt == 2) {
+          throw const YouTubeDataApiException(
+            'YouTube request timed out. Check your connection and try again.',
+          );
+        }
+        await Future<void>.delayed(Duration(milliseconds: 500 * (attempt + 1)));
+      }
+    }
+    throw const YouTubeDataApiException(
+      'YouTube request failed after multiple retries.',
     );
-    return _decodeResponse(response);
   }
 
   Future<Map<String, dynamic>> _post(

@@ -175,21 +175,37 @@ class ContentDetailsService {
   }
 
   String? extractPlaylistId(String url) {
-    RegExp regExp = RegExp(
-      r'(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]list=)|youtu\.be\/)([^"&?\/\s]{11,})[^"&?\/\s]*',
-    );
-    RegExp regExpMusic = RegExp(
-      r'music\.youtube\.com\/playlist\?list=([a-zA-Z0-9_-]+)',
-    );
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return null;
 
-    Match? match = regExp.firstMatch(url);
-    if (match != null && match.groupCount >= 1) {
-      return match.group(1);
+    final uri = Uri.tryParse(
+      trimmed.startsWith('http://') || trimmed.startsWith('https://')
+          ? trimmed
+          : 'https://$trimmed',
+    );
+    if (uri == null) return null;
+
+    final host = uri.host.toLowerCase();
+    if (host == 'youtu.be') {
+      if (uri.pathSegments.isNotEmpty) {
+        final id = uri.pathSegments.first.replaceAll(
+          RegExp(r'[^a-zA-Z0-9_-]'),
+          '',
+        );
+        if (id.length >= 11) return id;
+      }
     }
 
-    match = regExpMusic.firstMatch(url);
-    if (match != null && match.groupCount >= 1) {
-      return match.group(1);
+    if (host == 'youtube.com' ||
+        host.endsWith('.youtube.com') ||
+        host == 'youtube-nocookie.com' ||
+        host.endsWith('.youtube-nocookie.com')) {
+      final listId = uri.queryParameters['list']?.trim();
+      if (listId != null &&
+          listId.isNotEmpty &&
+          RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(listId)) {
+        return listId;
+      }
     }
 
     return null;
@@ -198,12 +214,6 @@ class ContentDetailsService {
   Future<Map<String, dynamic>?> getPlaylistDetails(String playlistId) async {
     try {
       final playlist = await _yt.playlists.get(playlistId);
-      final allSongs = await _yt.playlists.getVideos(playlist.id).toList();
-
-      final totalSeconds = allSongs.fold(
-        0,
-        (sum, song) => sum + (song.duration?.inSeconds ?? 0),
-      );
 
       final String rawTitle = playlist.title;
       String contentType = 'Playlist';
@@ -216,25 +226,15 @@ class ContentDetailsService {
             .replaceFirst(RegExp(r'^album\s*-\s*', caseSensitive: false), '')
             .trim();
 
-        if (allSongs.isNotEmpty) {
-          artist = allSongs.first.author.endsWith(' - Topic')
-              ? allSongs.first.author.substring(
-                  0,
-                  allSongs.first.author.length - ' - Topic'.length,
-                )
-              : allSongs.first.author;
-        }
+        artist = 'YouTube';
       }
 
       String thumbnailUrl = playlist.thumbnails.highResUrl;
-      if (allSongs.isNotEmpty) {
-        thumbnailUrl = allSongs.first.thumbnails.highResUrl;
-      }
 
       return {
         'name': name,
         'thumbnail': thumbnailUrl,
-        'duration': totalSeconds,
+        'duration': 0,
         'playlistId': playlist.id.value,
         'contentType': contentType,
         'artist': artist,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -398,65 +399,80 @@ class SpotifyPlaylistService implements SpotifySyncLibrary {
     required String clientToken,
     required Map<String, dynamic> variables,
   }) async {
-    try {
-      final response = await _dio.post<dynamic>(
-        _graphqlUrl,
-        data: {
-          'variables': variables,
-          'operationName': operation,
-          'extensions': {
-            'persistedQuery': {'version': 1, 'sha256Hash': hash},
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final response = await _dio.post<dynamic>(
+          _graphqlUrl,
+          data: {
+            'variables': variables,
+            'operationName': operation,
+            'extensions': {
+              'persistedQuery': {'version': 1, 'sha256Hash': hash},
+            },
           },
-        },
-        options: Options(
-          responseType: ResponseType.json,
-          contentType: 'application/json',
-          headers: {
-            'Authorization': 'Bearer $accessToken',
-            'Client-Token': clientToken,
-            'Accept': 'application/json',
-            'app-platform': 'WebPlayer',
-            'Origin': 'https://open.spotify.com',
-            'Referer': 'https://open.spotify.com/',
-            'User-Agent': _webPlayerUserAgent,
-          },
-        ),
-      );
-      final data = response.data;
-      if (data is! Map) {
-        throw const SpotifyImportException(SpotifyImportError.parse);
-      }
-      final root = Map<String, dynamic>.from(data);
-      final errors = _list(root['errors']);
-      if (errors != null && errors.isNotEmpty) {
-        final firstError = _map(errors.first);
+          options: Options(
+            responseType: ResponseType.json,
+            contentType: 'application/json',
+            headers: {
+              'Authorization': 'Bearer $accessToken',
+              'Client-Token': clientToken,
+              'Accept': 'application/json',
+              'app-platform': 'WebPlayer',
+              'Origin': 'https://open.spotify.com',
+              'Referer': 'https://open.spotify.com/',
+              'User-Agent': _webPlayerUserAgent,
+            },
+          ),
+        );
+        final data = response.data;
+        if (data is! Map) {
+          throw const SpotifyImportException(SpotifyImportError.parse);
+        }
+        final root = Map<String, dynamic>.from(data);
+        final errors = _list(root['errors']);
+        if (errors != null && errors.isNotEmpty) {
+          final firstError = _map(errors.first);
+          throw SpotifyImportException(
+            SpotifyImportError.network,
+            details:
+                _asString(firstError?['message']) ??
+                'Spotify rejected the library request.',
+          );
+        }
+        return root;
+      } on DioException catch (e) {
+        final status = e.response?.statusCode;
+        if (attempt < 2 && (status == null || status == 429 || status >= 500)) {
+          await Future<void>.delayed(
+            Duration(milliseconds: 400 * (attempt + 1)),
+          );
+          continue;
+        }
+        final type = switch (status) {
+          401 => SpotifyImportError.unauthorized,
+          403 => SpotifyImportError.forbidden,
+          404 => SpotifyImportError.notFound,
+          _ => SpotifyImportError.network,
+        };
         throw SpotifyImportException(
-          SpotifyImportError.network,
-          details:
-              _asString(firstError?['message']) ??
-              'Spotify rejected the library request.',
+          type,
+          details: status == null
+              ? e.message
+              : 'Spotify library request failed (HTTP $status).',
         );
       }
-      return root;
-    } on DioException catch (e) {
-      final status = e.response?.statusCode;
-      final type = switch (status) {
-        401 => SpotifyImportError.unauthorized,
-        403 => SpotifyImportError.forbidden,
-        404 => SpotifyImportError.notFound,
-        _ => SpotifyImportError.network,
-      };
-      throw SpotifyImportException(
-        type,
-        details: status == null
-            ? e.message
-            : 'Spotify library request failed (HTTP $status).',
-      );
     }
+    throw const SpotifyImportException(SpotifyImportError.network);
   }
 
   static SpotifyTrack? _playlistTrack(dynamic item) {
-    final data = _map(_map(item)?['itemV2'])?['data'];
+    final wrapper = _map(item);
+    final itemV2 = _map(wrapper?['itemV2']);
+    final trackWrapper = _map(wrapper?['track']);
+    final data =
+        _map(itemV2?['data']) ??
+        _map(trackWrapper?['data']) ??
+        _map(wrapper?['data']);
     return _webPlayerTrack(data, 'duration');
   }
 
@@ -472,18 +488,43 @@ class SpotifyPlaylistService implements SpotifySyncLibrary {
 
   static SpotifyTrack? _webPlayerTrack(dynamic value, String durationKey) {
     final data = _map(value);
-    final title = _asString(data?['name']);
+    final title =
+        _asString(data?['name']) ??
+        _asString(data?['title']) ??
+        _asString(_map(data?['track'])?['name']);
     final uri = _asString(data?['uri']) ?? _asString(data?['_uri']);
     if (data == null || title == null) return null;
 
-    final artists =
-        _list(_map(data['artists'])?['items'])
-            ?.map(
-              (artist) => _asString(_map(_map(artist)?['profile'])?['name']),
-            )
+    var artists = '';
+    final artistGroups = <dynamic>[
+      data['artists'],
+      data['artistsV2'],
+      data['firstArtist'],
+    ];
+    for (final artistGroup in artistGroups) {
+      final map = _map(artistGroup);
+      final items =
+          _list(map?['items']) ?? (artistGroup is List ? artistGroup : null);
+      if (items != null) {
+        artists = items
+            .map((artist) {
+              final artistMap = _map(artist);
+              final profile = _map(artistMap?['profile']);
+              return _asString(profile?['name']) ??
+                  _asString(artistMap?['name']) ??
+                  _asString(artist);
+            })
             .whereType<String>()
-            .join(', ') ??
-        '';
+            .join(', ');
+        if (artists.isNotEmpty) break;
+      } else {
+        final name = _asString(map?['name']);
+        if (name != null) {
+          artists = name;
+          break;
+        }
+      }
+    }
     final duration = _map(data[durationKey]) ?? _map(data['duration']);
     final durationMs = duration?['totalMilliseconds'];
     return SpotifyTrack(

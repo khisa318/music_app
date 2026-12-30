@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
@@ -104,12 +105,35 @@ class YouTubeInnertubeApi implements YouTubeSyncApi {
     final uri = Uri.https(_host, '$_basePath$endpoint', {
       'prettyPrint': 'false',
     });
-    final response = await _client.post(
-      uri,
-      headers: _headers(cookie, info: info),
-      body: jsonEncode({..._context(info: info), ...body}),
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final response = await _client
+            .post(
+              uri,
+              headers: _headers(cookie, info: info),
+              body: jsonEncode({..._context(info: info), ...body}),
+            )
+            .timeout(const Duration(seconds: 30));
+        if (attempt < 2 &&
+            (response.statusCode == 429 || response.statusCode >= 500)) {
+          await Future<void>.delayed(
+            Duration(milliseconds: 500 * (attempt + 1)),
+          );
+          continue;
+        }
+        return _decode(response);
+      } on TimeoutException {
+        if (attempt == 2) {
+          throw const YouTubeDataApiException(
+            'YouTube request timed out. Check your connection and try again.',
+          );
+        }
+        await Future<void>.delayed(Duration(milliseconds: 500 * (attempt + 1)));
+      }
+    }
+    throw const YouTubeDataApiException(
+      'YouTube request failed after multiple retries.',
     );
-    return _decode(response);
   }
 
   Future<Map<String, dynamic>> _getShell(String cookie) async {

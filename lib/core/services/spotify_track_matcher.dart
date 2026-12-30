@@ -27,7 +27,7 @@ class SpotifyTrackMatcher implements SpotifyTrackMatcherApi {
   SpotifyTrackMatcher({YTMusic? ytMusic})
     : _ytMusic = ytMusic ?? GetIt.I<YTMusic>();
 
-  static const double _minimumScore = 0.6;
+  static const double _minimumScore = 0.52;
   static const int _candidateLimit = 8;
 
   /// Matches every track, returning only the ones that could be matched.
@@ -45,9 +45,18 @@ class SpotifyTrackMatcher implements SpotifyTrackMatcherApi {
     final matched = <Map<String, dynamic>>[];
     if (tracks.isEmpty) return matched;
 
-    for (var i = 0; i < tracks.length; i += concurrency) {
-      final end = math.min(i + concurrency, tracks.length);
-      final batch = tracks.sublist(i, end);
+    final uniqueTracks = <SpotifyTrack>[];
+    final seen = <String>{};
+    for (final track in tracks) {
+      final key =
+          '${track.title.trim().toLowerCase()}|'
+          '${track.primaryArtist.trim().toLowerCase()}';
+      if (seen.add(key)) uniqueTracks.add(track);
+    }
+
+    for (var i = 0; i < uniqueTracks.length; i += concurrency) {
+      final end = math.min(i + concurrency, uniqueTracks.length);
+      final batch = uniqueTracks.sublist(i, end);
 
       final results = await Future.wait(batch.map(_matchTrack));
 
@@ -114,8 +123,7 @@ class SpotifyTrackMatcher implements SpotifyTrackMatcherApi {
       'artistId': song.artist.artistId ?? '',
       'thumbnail': thumbnail,
       'duration': song.duration ?? 0,
-      if (spotifyId != null && spotifyId.isNotEmpty)
-        'spotifyId': spotifyId,
+      if (spotifyId != null && spotifyId.isNotEmpty) 'spotifyId': spotifyId,
     };
   }
 
