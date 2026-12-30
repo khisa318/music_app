@@ -1,5 +1,5 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../core/immersive/immersive_liquid_glass.dart';
 
 // --- FLOATING NAV DOCK ---
 class FloatingNavDock extends StatelessWidget {
@@ -16,42 +16,28 @@ class FloatingNavDock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 24, end: 24, bottom: 24),
-      child: ClipRRect(
+      child: ImmersiveLiquidGlass(
         borderRadius: BorderRadius.circular(32),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Container(
-            height: 64,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.15),
-                width: 1.5,
+        tint: Colors.white.withValues(alpha: 0.10),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildNavItem(0, Icons.home_rounded, Icons.home_outlined),
+              _buildNavItem(
+                1,
+                Icons.library_music_rounded,
+                Icons.library_music_outlined,
               ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildNavItem(0, Icons.home_rounded, Icons.home_outlined),
-                _buildNavItem(
-                  1,
-                  Icons.library_music_rounded,
-                  Icons.library_music_outlined,
-                ),
-                _buildNavItem(
-                  2,
-                  Icons.download_rounded,
-                  Icons.download_outlined,
-                ),
-                _buildNavItem(
-                  3,
-                  Icons.person_rounded,
-                  Icons.person_outline_rounded,
-                ),
-              ],
-            ),
+              _buildNavItem(2, Icons.download_rounded, Icons.download_outlined),
+              _buildNavItem(
+                3,
+                Icons.person_rounded,
+                Icons.person_outline_rounded,
+              ),
+            ],
           ),
         ),
       ),

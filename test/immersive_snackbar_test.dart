@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquidum/liquidum.dart';
 import 'package:music_app/core/immersive/immersive_glass.dart';
+import 'package:music_app/core/immersive/immersive_liquid_glass.dart';
 import 'package:music_app/shared/components/app_snackbar.dart';
 
 void main() {
@@ -38,7 +40,8 @@ void main() {
       platform: TargetPlatform.android,
     );
 
-    expect(find.byType(ImmersiveGlass), findsOneWidget);
+    expect(find.byType(ImmersiveLiquidGlass), findsOneWidget);
+    expect(find.byType(Glass), findsOneWidget);
   });
 
   testWidgets('leaves desktop snackbars unchanged', (tester) async {
@@ -48,6 +51,6 @@ void main() {
       platform: TargetPlatform.windows,
     );
 
-    expect(find.byType(ImmersiveGlass), findsNothing);
+    expect(find.byType(ImmersiveLiquidGlass), findsNothing);
   });
 }

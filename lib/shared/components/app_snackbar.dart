@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/errors/network_failure.dart';
-import '../../core/immersive/immersive_glass.dart';
+import '../../core/immersive/immersive_liquid_glass.dart';
 import '../../core/immersive/immersive_tokens.dart';
 
 enum AppSnackBarType { info, success, error, warning }
@@ -123,7 +123,7 @@ class AppSnackBar {
       ..showSnackBar(
         SnackBar(
           content: isMobile
-              ? ImmersiveGlass(
+              ? ImmersiveLiquidGlass(
                   borderRadius: BorderRadius.circular(
                     ImmersiveTokens.cardRadius,
                   ),

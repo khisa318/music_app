@@ -2,11 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
-import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/queued_provider.dart';
@@ -198,10 +198,14 @@ class _QueueBottomSheetState extends State<QueueBottomSheet> {
                   : const BorderRadius.vertical(
                       top: Radius.circular(AppDimens.radiusXxl),
                     ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: widget.embedded ? 0 : 20,
-                  sigmaY: widget.embedded ? 0 : 20,
+              child: ImmersiveLiquidGlass(
+                borderRadius: widget.embedded
+                    ? BorderRadius.zero
+                    : const BorderRadius.vertical(
+                        top: Radius.circular(AppDimens.radiusXxl),
+                      ),
+                tint: backgroundColor.withValues(
+                  alpha: isDarkMode ? 0.82 : 0.88,
                 ),
                 child: Container(
                   decoration: widget.embedded

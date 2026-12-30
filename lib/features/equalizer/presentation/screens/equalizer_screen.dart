@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -7,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/widgets/glass_modal.dart';
@@ -707,12 +706,12 @@ class _EqualizerScreenState extends State<EqualizerScreen>
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(AppDimens.radiusXxl),
               ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  color: pageBackground.withValues(alpha: 0.82),
-                  child: screen,
+              child: ImmersiveLiquidGlass(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppDimens.radiusXxl),
                 ),
+                tint: pageBackground.withValues(alpha: 0.82),
+                child: screen,
               ),
             )
           : screen,

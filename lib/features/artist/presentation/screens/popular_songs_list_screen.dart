@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:dart_ytmusic_api/dart_ytmusic_api.dart';
 import '../widgets/artist_song_list_tile.dart';
 import '../../../../core/immersive/immersive_components.dart';
-import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/models/song_model.dart';
@@ -60,7 +60,7 @@ class SongListScreen extends StatelessWidget {
                     padding: const EdgeInsetsDirectional.only(
                       end: AppDimens.spacingSm,
                     ),
-                    child: ImmersiveGlass(
+                    child: ImmersiveLiquidGlass(
                       borderRadius: BorderRadius.circular(30),
                       child: IconButton(
                         icon: Icon(Icons.search_rounded, color: accentColor),

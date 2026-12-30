@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/providers/player_provider.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -66,7 +66,7 @@ class PodcastPlayerSheet extends StatelessWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 10, 10),
-            child: ImmersiveGlass(
+            child: ImmersiveLiquidGlass(
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(28),
                 bottom: Radius.circular(24),

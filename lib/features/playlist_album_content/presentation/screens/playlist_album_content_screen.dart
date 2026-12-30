@@ -4,7 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/immersive/immersive_components.dart';
-import '../../../../core/immersive/immersive_glass.dart';
+import '../../../../core/immersive/immersive_liquid_glass.dart';
 import '../../../../core/immersive/immersive_tokens.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/models/song_model.dart';
@@ -1002,7 +1002,7 @@ class _PlaylistAlbumContentState extends State<PlaylistAlbumContent> {
                   child: Center(child: ImmersiveBackButton()),
                 ),
                 actions: [
-                  ImmersiveGlass(
+                  ImmersiveLiquidGlass(
                     borderRadius: BorderRadius.circular(30),
                     child: IconButton(
                       icon: const Icon(

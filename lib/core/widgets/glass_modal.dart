@@ -1,11 +1,9 @@
-import 'dart:ui';
-
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:liquidum/liquidum.dart';
 
 import '../constants/app_dimens.dart';
-import '../immersive/immersive_glass.dart';
+import '../immersive/immersive_liquid_glass.dart';
 import '../immersive/immersive_tokens.dart';
 import 'liquid_glass.dart';
 
@@ -52,7 +50,7 @@ class GlassSheet extends StatelessWidget {
         MediaQuery.sizeOf(context).width < 600 &&
         (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
     final glass = isMobile
-        ? ImmersiveGlass(
+        ? ImmersiveLiquidGlass(
             borderRadius: borderRadius,
             fill: ImmersiveTokens.raisedSurface,
             opacity: opacity,
@@ -323,11 +321,8 @@ Future<T?> showGlassDialog<T>({
     pageBuilder: (context, animation, secondaryAnimation) {
       return Stack(
         children: [
-          Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: const SizedBox.expand(),
-            ),
+          const Positioned.fill(
+            child: ImmersiveLiquidGlass(child: SizedBox.expand()),
           ),
           builder(context),
         ],
